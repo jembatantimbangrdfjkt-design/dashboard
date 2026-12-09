@@ -1528,6 +1528,7 @@ function simpanDataSPJ(){
 
     database.unshift(dataBaru);
     setDatabase(database);
+    window.cloudSync?.saveSpj(dataBaru);
 
     return { success:true, message:'Data SPJ berhasil disimpan ke riwayat.' };
   }catch(err){
@@ -1655,6 +1656,7 @@ function updateDataSPJ(){
 
     database[index] = dataBaru;
     setDatabase(database);
+    window.cloudSync?.saveSpj(dataBaru);
 
     showModal('Berhasil Diperbarui', 'Data SPJ berhasil diperbarui!', 'success');
 
@@ -1801,6 +1803,7 @@ function hapusRiwayat(id){
   showModal('Hapus Data', 'Yakin ingin menghapus data SPJ ini dari riwayat? Tindakan ini tidak bisa dibatalkan.', 'danger', () => {
     const database = getDatabase().filter(item => item.id !== id);
     setDatabase(database);
+    window.cloudSync?.removeSpj(id);
     renderRiwayatTable();
     showModal('Berhasil Dihapus', 'Data SPJ berhasil dihapus dari riwayat.', 'success');
   });
@@ -2182,6 +2185,8 @@ function simpanDanCetakBaller(){
     history.unshift(data);
     localStorage.setItem(BALLER_DB_KEY,JSON.stringify(history));
     localStorage.setItem(BALLER_COUNTER_KEY,String(Number(noStruk)+1));
+    window.cloudSync?.saveBaller(data);
+    window.cloudSync?.setCounter(Number(noStruk)+1);
     document.getElementById('ballerNoStruk').value = ambilNomorStrukBaller();
     cetakStrukBaller(data);
   }catch(error){
@@ -2341,6 +2346,7 @@ function simpanKaryawanRFID(){
   const updated=db.filter(x=>normalizeRFID(x.rfid)!==rfid);
   updated.push(record);
   setEmployeeDatabase(updated);
+  window.cloudSync?.saveKaryawan(record);
   document.getElementById('employeeNameInput').value='';
   document.getElementById('employeeIdInput').value='';
   document.getElementById('employeeRfidInput').value='';
@@ -2360,6 +2366,7 @@ function hapusKaryawanRFID(id){
   const target=db.find(x=>x.id===id);
   if(!target || !confirm('Nonaktifkan/hapus kartu '+target.nama+'?')) return;
   setEmployeeDatabase(db.filter(x=>x.id!==id));
+  window.cloudSync?.removeKaryawan(target.rfid);
   renderDaftarKaryawan();
 }
 function initRFIDAuth(){
@@ -2387,6 +2394,105 @@ window.onload = function() {
   initRFIDAuth();
 };
 
+</script>
+
+<!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
+  authDomain: "dashboard-bc1d8.firebaseapp.com",
+  databaseURL: "https://dashboard-bc1d8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dashboard-bc1d8",
+  storageBucket: "dashboard-bc1d8.firebasestorage.app"
+});
+const db = getDatabase(app);
+
+// Key Firebase tidak boleh mengandung . # $ [ ] /
+const safe = s => String(s ?? '').replace(/[.#$\[\]\/]/g, '_');
+const localList = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; } };
+const logErr = label => err => console.error(label, err);
+
+// Sinkron satu arah: cloud -> localStorage (cache). Jika cloud kosong tapi lokal ada, lokal diunggah (migrasi sekali).
+function bindList(path, localKey, keyOf, sortFn, after){
+  const node = ref(db, path);
+  let sudahCek = false;
+  onValue(node, snap => {
+    if(!sudahCek && !snap.exists()){
+      sudahCek = true;
+      const lokal = localList(localKey);
+      if(lokal.length){
+        const obj = {};
+        lokal.forEach(x => { obj[safe(keyOf(x))] = x; });
+        set(node, obj).catch(logErr('Migrasi gagal ' + path));
+      }
+      return;
+    }
+    sudahCek = true;
+    const arr = snap.exists() ? Object.values(snap.val()) : [];
+    arr.sort(sortFn);
+    localStorage.setItem(localKey, JSON.stringify(arr));
+    if(after) after(arr);
+  }, logErr('Listener gagal ' + path));
+}
+
+// Arsip SPJ lebih dari 3 bulan ke /arsipSpj (sekali per pemuatan halaman)
+let arsipSelesai = false;
+function arsipkanSpjLama(list){
+  if(arsipSelesai || !list.length) return;
+  arsipSelesai = true;
+  const batas = new Date();
+  batas.setMonth(batas.getMonth() - 3);
+  const cutoff = batas.getFullYear() + '-' +
+    String(batas.getMonth() + 1).padStart(2, '0') + '-' +
+    String(batas.getDate()).padStart(2, '0');
+  list.filter(r => r.tanggalInput && r.tanggalInput < cutoff).forEach(r => {
+    set(ref(db, 'arsipSpj/' + safe(r.id)), r)
+      .then(() => remove(ref(db, 'spj/' + safe(r.id))))
+      .catch(logErr('Arsip gagal ' + r.id));
+  });
+}
+
+bindList('spj', DB_KEY, x => x.id,
+  (a, b) => String(b.id).localeCompare(String(a.id)),
+  arr => {
+    arsipkanSpjLama(arr);
+    if(document.getElementById('riwayatOverlay').classList.contains('show')) renderRiwayatTable();
+  });
+
+bindList('karyawan', EMPLOYEE_DB_KEY, x => x.rfid,
+  (a, b) => String(a.nama).localeCompare(String(b.nama)),
+  () => {
+    if(document.getElementById('employeeEnrollPanel').style.display === 'block') renderDaftarKaryawan();
+  });
+
+bindList('baller', BALLER_DB_KEY, x => x.noStruk,
+  (a, b) => String(b.waktuSimpan).localeCompare(String(a.waktuSimpan)));
+
+// Counter nomor struk baller
+const counterRef = ref(db, 'counters/nomorStruk');
+onValue(counterRef, snap => {
+  if(snap.exists()){
+    localStorage.setItem(BALLER_COUNTER_KEY, String(snap.val()));
+    const input = document.getElementById('ballerNoStruk');
+    if(input) input.value = ambilNomorStrukBaller();
+  } else {
+    const lokal = localStorage.getItem(BALLER_COUNTER_KEY);
+    if(lokal) set(counterRef, String(lokal)).catch(logErr('Migrasi counter gagal'));
+  }
+}, logErr('Listener counter gagal'));
+
+// Dipanggil dari fungsi simpan/edit/hapus di script utama
+window.cloudSync = {
+  saveSpj: r => set(ref(db, 'spj/' + safe(r.id)), r).catch(logErr('Sync SPJ gagal')),
+  removeSpj: id => remove(ref(db, 'spj/' + safe(id))).catch(logErr('Hapus SPJ gagal')),
+  saveKaryawan: r => set(ref(db, 'karyawan/' + safe(r.rfid)), r).catch(logErr('Sync karyawan gagal')),
+  removeKaryawan: rfid => remove(ref(db, 'karyawan/' + safe(rfid))).catch(logErr('Hapus karyawan gagal')),
+  saveBaller: r => set(ref(db, 'baller/' + safe(r.noStruk)), r).catch(logErr('Sync baller gagal')),
+  setCounter: n => set(counterRef, String(n)).catch(logErr('Sync counter gagal'))
+};
 </script>
 
 </body>
