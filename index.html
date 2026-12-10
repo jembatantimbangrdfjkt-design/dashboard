@@ -736,12 +736,47 @@ th{height:26px}
 .rfid-auth-status.ok{background:#dcfce7;color:#166534}.rfid-auth-status.bad{background:#fee2e2;color:#991b1b}
 .rfid-auth-btn{width:100%;border:0;border-radius:10px;padding:12px 15px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;margin:5px 0}
 .rfid-auth-btn.secondary{background:#e2e8f0;color:#1e293b}.rfid-auth-small{font-size:11px;color:#64748b;text-align:center;line-height:1.5;margin-top:12px}
-#employeeEnrollPanel{display:none;border-top:1px solid #e2e8f0;margin-top:18px;padding-top:16px}
 #employeeList{font-size:12px;color:#334155;margin-top:10px;max-height:130px;overflow:auto}
 .employee-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e2e8f0}
 .employee-row button{border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:4px 8px;cursor:pointer}
 #sessionBar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;margin:0 0 12px;background:#eaf2ff;border:1px solid #bfdbfe;border-radius:10px;color:#12366b;font-size:13px}
 #sessionBar button{border:0;border-radius:7px;background:#1d4ed8;color:#fff;padding:7px 12px;font-weight:700;cursor:pointer}
+
+/* ===== Indikator status sinkron & notifikasi ===== */
+.status-sinkron{position:fixed;right:14px;bottom:14px;z-index:100001;padding:7px 13px;border-radius:999px;font:600 12px/1.2 Arial,sans-serif;color:#fff;background:#64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);user-select:none}
+.status-sinkron.ok{background:#16a34a}
+.status-sinkron.proses{background:#2563eb}
+.status-sinkron.offline{background:#d97706}
+.status-sinkron.gagal{background:#dc2626;cursor:pointer}
+.notif-sinkron{position:fixed;right:14px;bottom:56px;z-index:100002;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.notif-item{padding:10px 14px;border-radius:10px;color:#fff;background:#1e3a8a;font:13px/1.4 Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer}
+.notif-item.error{background:#b91c1c}
+.notif-item.warning{background:#b45309}
+.notif-item.success{background:#15803d}
+@media print{.status-sinkron,.notif-sinkron{display:none!important}}
+
+/* ===== Menu Admin ===== */
+#adminOverlay{z-index:100000}
+#customModal{z-index:100050}
+.admin-box{max-width:1200px;font-family:Arial,sans-serif}
+.admin-login{max-width:360px;margin:30px auto}
+.admin-login label,.admin-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#334155}
+.admin-login input,.admin-form input,.admin-cari{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px;margin-bottom:8px}
+.admin-btn{border:0;border-radius:10px;padding:11px 16px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+.admin-btn.secondary{background:#e2e8f0;color:#1e293b}
+.admin-btn:disabled{opacity:.6;cursor:wait}
+.admin-status{margin-top:10px;font-size:13px;color:#b91c1c;min-height:18px}
+.admin-warning{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.admin-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid #e2e8f0;margin-bottom:16px}
+.admin-tab-btn{border:0;background:transparent;padding:10px 14px;font-weight:700;color:#475569;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.admin-tab-btn.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.admin-section h3{margin:0 0 6px;font-size:16px;color:#0f172a}
+.admin-note{font-size:12px;color:#64748b;margin:0 0 12px}
+.admin-cari{max-width:340px;margin:4px 0 12px}
+#adminOverlay #employeeList{max-height:none;font-size:13px;margin-top:14px}
+.admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
+.admin-section .riwayat-table-wrap{max-height:60vh}
 
 </style>
 </head>
@@ -763,26 +798,16 @@ th{height:26px}
     <input id="rfidLoginInput" type="text" autocomplete="off" placeholder="Menunggu tap kartu RFID..." autofocus>
     <div id="rfidLoginStatus" class="rfid-auth-status">Sistem siap. Silakan tap kartu.</div>
     <button class="rfid-auth-btn" type="button" onclick="prosesLoginRFID()">LOGIN</button>
-    <button class="rfid-auth-btn secondary" type="button" onclick="bukaPanelEnroll()">Kelola / Daftarkan Karyawan</button>
-    <div id="employeeEnrollPanel">
-      <h3 style="margin:0 0 5px;font-size:16px">Pendaftaran Kartu Karyawan</h3>
-      <p style="font-size:11px;color:#64748b;margin:0 0 10px">Menu administrasi. Masukkan nama karyawan, lalu tap kartu pada kolom UID.</p>
-      <label for="employeeNameInput">Nama lengkap karyawan</label>
-      <input id="employeeNameInput" type="text" placeholder="Nama sesuai identitas karyawan">
-      <label for="employeeIdInput">ID Karyawan</label>
-      <input id="employeeIdInput" type="text" placeholder="Nomor ID / NIK internal">
-      <label for="employeeRfidInput">Tap kartu RFID karyawan</label>
-      <input id="employeeRfidInput" type="text" autocomplete="off" placeholder="Tap kartu di sini">
-      <button class="rfid-auth-btn" type="button" onclick="simpanKaryawanRFID()">Simpan Karyawan</button>
-      <div id="employeeList"></div>
-      <button class="rfid-auth-btn secondary" type="button" onclick="tutupPanelEnroll()">Tutup Pengelolaan</button>
-    </div>
+    <button class="rfid-auth-btn secondary" type="button" onclick="bukaMenuAdmin()">🔒 Menu Admin</button>
     <div class="rfid-auth-small">Gunakan kartu RFID karyawan yang telah terdaftar. Kartu yang tidak dikenali tidak dapat mengakses aplikasi.</div>
   </div>
 </div>
 <div id="sessionBar">
   <div>Login sebagai: <strong id="sessionEmployeeName">-</strong> <span id="sessionEmployeeId"></span></div>
-  <button type="button" onclick="logoutRFID()">Logout</button>
+  <div style="display:flex;gap:8px">
+    <button type="button" onclick="bukaMenuAdmin()" style="background:#334155">🔒 Menu Admin</button>
+    <button type="button" onclick="logoutRFID()">Logout</button>
+  </div>
 </div>
 
 
@@ -833,9 +858,6 @@ th{height:26px}
       <!-- Input Khusus Produk -->
       <div id="sectionProdukKiri">
         <input id="rfidTap" placeholder="Tap RFID Truck di sini">
-        <button class="btn-history btn-action" type="button" onclick="bukaDaftarRFID()" style="width:100%;">
-          Daftarkan RFID Truck
-        </button>
         <input id="nopol" placeholder="Nomor Polisi">
         <input id="nopin" placeholder="Nomor Pintu">
         <input id="jenis" placeholder="Jenis Kendaraan">
@@ -1114,11 +1136,121 @@ th{height:26px}
   </div>
 </div>
 
+<!-- ===== MENU ADMIN (dibuka dengan PIN admin; admin tidak memakai kartu RFID) ===== -->
+<div id="adminOverlay" class="riwayat-overlay">
+  <div class="riwayat-box admin-box">
+    <div class="riwayat-header">
+      <img src="png/Logo_DKI.jpg" class="riwayat-logo" alt="Logo DKI">
+      <div>
+        <h2>Menu Admin</h2>
+        <div class="riwayat-sub">Pengelolaan karyawan, RFID truck, SPJ, struk baller, dan arsip</div>
+      </div>
+      <div class="riwayat-header-actions">
+        <button type="button" class="popup-btn popup-btn-secondary" onclick="tutupMenuAdmin()">🔒 Keluar Admin</button>
+      </div>
+    </div>
+
+    <div id="adminLogin" class="admin-login">
+      <label for="adminPinInput">PIN Admin</label>
+      <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN admin">
+      <button type="button" class="admin-btn" id="adminMasukBtn" onclick="masukAdmin()" style="width:100%">Masuk</button>
+      <div id="adminLoginStatus" class="admin-status"></div>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+      <div id="adminPinWarning" class="admin-warning" style="display:none">⚠️ PIN admin masih PIN bawaan. Segera ganti di tab <b>Pengaturan</b>.</div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn" data-tab="karyawan" onclick="pilihTabAdmin('karyawan')">👤 Karyawan</button>
+        <button type="button" class="admin-tab-btn" data-tab="truck" onclick="pilihTabAdmin('truck')">🚚 RFID Truck</button>
+        <button type="button" class="admin-tab-btn" data-tab="spj" onclick="pilihTabAdmin('spj')">📄 Riwayat SPJ</button>
+        <button type="button" class="admin-tab-btn" data-tab="baller" onclick="pilihTabAdmin('baller')">🧾 Struk Baller</button>
+        <button type="button" class="admin-tab-btn" data-tab="arsip" onclick="pilihTabAdmin('arsip')">🗄 Arsip SPJ</button>
+        <button type="button" class="admin-tab-btn" data-tab="pengaturan" onclick="pilihTabAdmin('pengaturan')">⚙️ Pengaturan</button>
+      </div>
+
+      <section id="adminTab-karyawan" class="admin-section">
+        <h3>Kartu Petugas</h3>
+        <p class="admin-note">Masukkan nama petugas, lalu tap kartu pada kolom UID. Hanya kartu yang terdaftar di sini yang bisa login.</p>
+        <div class="admin-form">
+          <div><label for="employeeNameInput">Nama lengkap karyawan</label><input id="employeeNameInput" type="text" placeholder="Nama sesuai identitas karyawan"></div>
+          <div><label for="employeeIdInput">ID Karyawan</label><input id="employeeIdInput" type="text" placeholder="Nomor ID / NIK internal"></div>
+          <div><label for="employeeRfidInput">Tap kartu RFID karyawan</label><input id="employeeRfidInput" type="text" autocomplete="off" placeholder="Tap kartu di sini"></div>
+        </div>
+        <button type="button" class="admin-btn" onclick="simpanKaryawanRFID()">💾 Simpan Karyawan</button>
+        <div id="employeeList"></div>
+      </section>
+
+      <section id="adminTab-truck" class="admin-section">
+        <h3>RFID Truck</h3>
+        <p class="admin-note">Petugas hanya bisa memakai (tap) kartu truck. Pendaftaran dan perubahan dilakukan di sini.</p>
+        <div class="admin-form">
+          <div><label for="adminTruckRfid">Kode RFID</label><input id="adminTruckRfid" type="text" autocomplete="off" placeholder="Tap RFID / ketik kode"></div>
+          <div><label for="adminTruckNopol">Nomor Polisi</label><input id="adminTruckNopol" type="text"></div>
+          <div><label for="adminTruckNopin">Nomor Pintu</label><input id="adminTruckNopin" type="text"></div>
+          <div><label for="adminTruckJenis">Jenis Kendaraan</label><input id="adminTruckJenis" type="text"></div>
+          <div><label for="adminTruckPengemudi">Nama Pengemudi</label><input id="adminTruckPengemudi" type="text"></div>
+        </div>
+        <button type="button" class="admin-btn" id="adminTruckSimpan" onclick="simpanTruckAdmin()">💾 Simpan RFID Truck</button>
+        <button type="button" class="admin-btn secondary" id="adminTruckBatal" onclick="resetFormTruckAdmin()" style="display:none">Batal Edit</button>
+        <input id="adminTruckCari" class="admin-cari" type="search" placeholder="Cari RFID, nopol, pengemudi..." oninput="renderTruckAdmin()">
+        <div class="riwayat-table-wrap"><table>
+          <thead><tr><th>No</th><th>RFID</th><th>No Polisi</th><th>No Pintu</th><th>Jenis</th><th>Pengemudi</th><th>Aksi</th></tr></thead>
+          <tbody id="adminTruckTbody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="adminTab-spj" class="admin-section">
+        <h3>Riwayat SPJ</h3>
+        <p class="admin-note">Petugas dapat melihat, mengedit, dan mencetak ulang SPJ. Penghapusan hanya dapat dilakukan di sini.</p>
+        <input id="adminSpjCari" class="admin-cari" type="search" placeholder="Cari nopol, pengemudi, petugas, tanggal..." oninput="renderSpjAdmin()">
+        <div class="riwayat-table-wrap"><table>
+          <thead><tr><th>No</th><th>Tipe</th><th>Tanggal SPJ</th><th>No Polisi</th><th>No Pintu</th><th>Pengemudi</th><th>Netto</th><th>Petugas</th><th>Waktu Simpan</th><th>Diperbarui</th><th>Aksi</th></tr></thead>
+          <tbody id="adminSpjTbody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="adminTab-baller" class="admin-section">
+        <h3>Struk Penimbangan Baller</h3>
+        <p class="admin-note">Struk bertanda <span class="admin-badge-konflik">KONFLIK</span> berasal dari penggabungan data lokal yang nomor struknya sudah dipakai komputer lain.</p>
+        <input id="adminBallerCari" class="admin-cari" type="search" placeholder="Cari no struk, produk, petugas, tanggal..." oninput="renderBallerAdmin()">
+        <div class="riwayat-table-wrap"><table>
+          <thead><tr><th>No Struk</th><th>Tanggal</th><th>Sumber</th><th>Produk</th><th>Jumlah</th><th>Total Netto</th><th>Petugas</th><th>Waktu Simpan</th><th>Aksi</th></tr></thead>
+          <tbody id="adminBallerTbody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="adminTab-arsip" class="admin-section">
+        <h3>Arsip SPJ (&gt; 3 bulan)</h3>
+        <p class="admin-note">SPJ yang lebih dari 3 bulan dipindahkan otomatis ke arsip server. Arsip hanya dimuat saat dibutuhkan dan memerlukan koneksi internet.</p>
+        <button type="button" class="admin-btn" id="adminArsipMuat" onclick="muatArsipAdmin()">⟳ Muat Arsip dari Server</button>
+        <span id="adminArsipStatus" class="admin-note"></span>
+        <input id="adminArsipCari" class="admin-cari" type="search" placeholder="Cari nopol, pengemudi, petugas, tanggal..." oninput="renderArsipAdmin()">
+        <div class="riwayat-table-wrap"><table>
+          <thead><tr><th>No</th><th>Tipe</th><th>Tanggal SPJ</th><th>No Polisi</th><th>No Pintu</th><th>Pengemudi</th><th>Lokasi / Tujuan</th><th>Netto</th><th>Petugas</th><th>Waktu Simpan</th></tr></thead>
+          <tbody id="adminArsipTbody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="adminTab-pengaturan" class="admin-section">
+        <h3>Ganti PIN Admin</h3>
+        <p class="admin-note">PIN baru berlaku di semua komputer. Penggantian PIN harus dilakukan saat online.</p>
+        <div class="admin-form" style="max-width:420px;grid-template-columns:1fr">
+          <div><label for="adminPinLama">PIN lama</label><input id="adminPinLama" type="password" autocomplete="off"></div>
+          <div><label for="adminPinBaru">PIN baru (minimal 6 karakter)</label><input id="adminPinBaru" type="password" autocomplete="new-password"></div>
+          <div><label for="adminPinKonfirmasi">Ulangi PIN baru</label><input id="adminPinKonfirmasi" type="password" autocomplete="new-password"></div>
+        </div>
+        <button type="button" class="admin-btn" id="adminPinSimpan" onclick="gantiPinAdmin()">💾 Simpan PIN Baru</button>
+        <div id="adminPinStatus" class="admin-status"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div id="rfidPopup" class="rfid-popup">
   <div class="rfid-popup-box">
     <div class="rfid-popup-icon">✖</div>
     <div class="rfid-popup-title">RFID Tidak Terdaftar</div>
-    <div class="rfid-popup-text">Mana Datanya Woyy! Daftarin dulu lah!!!.</div>
+    <div class="rfid-popup-text">Kartu RFID truck ini belum terdaftar. Hubungi admin untuk mendaftarkannya lewat Menu Admin.</div>
     <div class="popup-buttons">
       <button type="button" class="popup-btn popup-btn-danger" onclick="tutupPopupRFID()">Tutup</button>
     </div>
@@ -1226,6 +1358,66 @@ function showModal(title, text, type = 'info', onConfirm = null) {
 function closeModal() {
   document.getElementById('customModal').classList.remove('show');
 }
+
+// ===== Indikator status sinkron & notifikasi (dipanggil dari modul Firebase di akhir halaman) =====
+function elemenSinkron(id, kelas){
+  let el = document.getElementById(id);
+  if(!el){
+    el = document.createElement('div');
+    el.id = id;
+    el.className = kelas;
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+// s = { online, pending, error, menghubungkan, modulGagal }
+function renderStatusSinkron(s){
+  const el = elemenSinkron('statusSinkron', 'status-sinkron');
+  let kelas, teks;
+  if(s.modulGagal){ kelas = 'gagal'; teks = '🔴 Tidak tersambung ke server sinkron'; }
+  else if(s.menghubungkan){ kelas = ''; teks = '⏳ Menghubungkan ke server...'; }
+  else if(!s.online){ kelas = 'offline'; teks = '🟠 Offline' + (s.pending ? ' – ' + s.pending + ' perubahan belum terkirim' : ''); }
+  else if(s.error){ kelas = 'gagal'; teks = '🔴 Gagal sinkron (klik untuk detail)'; }
+  else if(s.pending){ kelas = 'proses'; teks = '🔄 Menyinkronkan ' + s.pending + ' perubahan...'; }
+  else { kelas = 'ok'; teks = '🟢 Tersinkron'; }
+  el.className = 'status-sinkron ' + kelas;
+  el.textContent = teks;
+  el.title = s.error || '';
+  const detail = s.modulGagal
+    ? 'Modul sinkronisasi gagal dimuat (internet mati atau diblokir). Perubahan hanya tersimpan di komputer ini. Periksa koneksi lalu muat ulang halaman.'
+    : (s.error ? s.error + '. Perubahan terakhir mungkin belum tersimpan di server. Periksa koneksi lalu ulangi.' : '');
+  el.onclick = detail ? () => showModal('Gagal Sinkron', detail, 'danger') : null;
+}
+
+function notifSinkron(pesan, tipe = 'info'){
+  const wadah = elemenSinkron('notifSinkron', 'notif-sinkron');
+  const item = document.createElement('div');
+  item.className = 'notif-item ' + tipe;
+  item.textContent = pesan;
+  item.title = 'Klik untuk menutup';
+  item.onclick = () => item.remove();
+  wadah.appendChild(item);
+  setTimeout(() => item.remove(), tipe === 'error' ? 12000 : 5000);
+}
+
+// Menunggu konfirmasi server atas satu perubahan.
+// Hasil: 'ok' | 'gagal' (ditolak server) | 'tertunda' (offline/lambat, akan dikirim otomatis) | 'lokal' (modul sinkron tidak aktif)
+function tungguSinkron(hasil){
+  if(!window.cloudSync || !hasil) return Promise.resolve('lokal');
+  return window.cloudSync.tunggu(hasil);
+}
+
+const PESAN_SINKRON = {
+  tertunda: 'Perubahan tersimpan di komputer ini dan akan dikirim otomatis saat koneksi kembali (juga setelah halaman dimuat ulang). Selama status di pojok kanan bawah belum hijau, perubahan ini belum terlihat di komputer lain.',
+  lokal: 'Tidak tersambung ke server sinkronisasi: perubahan hanya tersimpan di komputer ini dan tidak terlihat di komputer lain.',
+  gagal: 'Server menolak perubahan ini sehingga data TIDAK tersimpan. Lihat notifikasi merah di pojok kanan bawah untuk detailnya, lalu coba lagi.'
+};
+
+// Jika modul Firebase tidak termuat sama sekali (mis. internet mati saat halaman dibuka), tampilkan status merah.
+setTimeout(() => {
+  if(!window.cloudSync) renderStatusSinkron({ modulGagal: true });
+}, 8000);
 
 // Map NOPOL ke NOPIN
 const nomorPintuMap = {
@@ -1461,6 +1653,11 @@ function updatePreviewLive() {
   document.getElementById('pKeteranganNonProdukTable').textContent = document.getElementById('keteranganNonProduk').value;
 }
 
+// ID unik lintas device: timestamp + sufiks acak agar dua PC yang menyimpan di milidetik yang sama tidak bentrok.
+function buatIdUnik(prefix){
+  return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+}
+
 function ambilDataSPJ(){
   const valueKeterangan = document.getElementById('keterangan').value;
   const keteranganFinal = valueKeterangan === 'LAINNYA' 
@@ -1468,7 +1665,7 @@ function ambilDataSPJ(){
     : valueKeterangan;
 
   return {
-    id: editId || 'SPJ-' + Date.now(),
+    id: editId || buatIdUnik('SPJ'),
     tipeSPJ: currentMode,
     waktuSimpan: new Date().toLocaleString('id-ID'),
     tanggalInput: document.getElementById('tanggal').value,
@@ -1528,16 +1725,18 @@ function simpanDataSPJ(){
 
     database.unshift(dataBaru);
     setDatabase(database);
-    window.cloudSync?.saveSpj(dataBaru);
+    const sync = window.cloudSync?.saveSpj(dataBaru);
 
-    return { success:true, message:'Data SPJ berhasil disimpan ke riwayat.' };
+    return { success:true, message:'Data SPJ berhasil disimpan ke riwayat.', id: dataBaru.id, sync };
   }catch(err){
     console.error('Gagal menyimpan SPJ:', err);
     return { success:false, message:'Terjadi kesalahan saat menyimpan data. Pastikan penyimpanan browser tidak penuh atau tidak sedang dalam mode private/incognito.' };
   }
 }
 
-function simpanDanCetak(){
+let spjSedangDisimpan = false;
+async function simpanDanCetak(){
+  if(spjSedangDisimpan) return;
   // Pastikan nama petugas pada lembar cetak mengikuti sesi RFID yang sedang aktif.
   if(currentEmployee){
     document.getElementById('pTtdPetugas').textContent = currentEmployee.nama;
@@ -1550,7 +1749,26 @@ function simpanDanCetak(){
     return;
   }
 
-  showModal('Berhasil Disimpan', hasil.message + ' Dokumen akan dicetak sebentar lagi.', 'success');
+  spjSedangDisimpan = true;
+  showModal('Menyimpan...', 'Mengirim data SPJ ke server, mohon tunggu.', 'info');
+  let status;
+  try{
+    status = await tungguSinkron(hasil.sync);
+  }finally{
+    spjSedangDisimpan = false;
+  }
+
+  if(status === 'gagal'){
+    // Server menolak: buang juga dari cache lokal agar riwayat tidak menampilkan data yang tidak ada di server.
+    setDatabase(getDatabase().filter(item => item.id !== hasil.id));
+    showModal('Gagal Disimpan ke Server', PESAN_SINKRON.gagal + ' Dokumen tidak dicetak.', 'danger');
+    return;
+  }
+  if(status === 'ok'){
+    showModal('Berhasil Disimpan', hasil.message + ' Dokumen akan dicetak sebentar lagi.', 'success');
+  }else{
+    showModal('Tersimpan, Belum Tersinkron', PESAN_SINKRON[status] + ' Dokumen akan dicetak sebentar lagi.', 'warning');
+  }
   setTimeout(() => window.print(), 900);
 }
 
@@ -1625,7 +1843,7 @@ function isiPreview(data){
   }
 }
 
-function updateDataSPJ(){
+async function updateDataSPJ(){
   if(!currentEmployee){ showModal('Akses Ditolak','Silakan login menggunakan ID Card RFID.','danger'); return; }
   if(!editId){
     showModal('Peringatan', 'Tidak ada data yang sedang diedit.', 'warning');
@@ -1656,12 +1874,24 @@ function updateDataSPJ(){
 
     database[index] = dataBaru;
     setDatabase(database);
-    window.cloudSync?.saveSpj(dataBaru);
+    const sync = window.cloudSync?.saveSpj(dataBaru);
 
-    showModal('Berhasil Diperbarui', 'Data SPJ berhasil diperbarui!', 'success');
+    const tombolUpdate = document.getElementById('btnUpdate');
+    tombolUpdate.disabled = true;
+    showModal('Menyimpan...', 'Mengirim perubahan SPJ ke server, mohon tunggu.', 'info');
+    const status = await tungguSinkron(sync);
+    tombolUpdate.disabled = false;
+
+    if(status === 'gagal'){
+      // Mode edit dibiarkan aktif agar petugas bisa langsung mencoba lagi.
+      showModal('Gagal Diperbarui', PESAN_SINKRON.gagal, 'danger');
+      return;
+    }
+    if(status === 'ok') showModal('Berhasil Diperbarui', 'Data SPJ berhasil diperbarui!', 'success');
+    else showModal('Diperbarui, Belum Tersinkron', PESAN_SINKRON[status], 'warning');
 
     editId = null;
-    document.getElementById('btnUpdate').style.display = 'none';
+    tombolUpdate.style.display = 'none';
   }catch(err){
     console.error('Gagal memperbarui SPJ:', err);
     showModal('Gagal Disimpan', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.', 'danger');
@@ -1782,7 +2012,6 @@ function renderRiwayatTable(){
       <td>
         <button class="riwayat-btn riwayat-btn-edit" onclick="editRiwayat('${d.id}')">✏️ Edit</button>
         <button class="riwayat-btn riwayat-btn-print" onclick="printRiwayat('${d.id}')">🖨 Print Ulang</button>
-        <button class="riwayat-btn riwayat-btn-hapus" onclick="hapusRiwayat('${d.id}')">🗑 Hapus</button>
       </td>
     </tr>
   `;
@@ -1799,13 +2028,22 @@ function printRiwayat(id){
   printUlangSPJ(id);
 }
 
+// Hanya dari Menu Admin (petugas tidak boleh menghapus SPJ).
 function hapusRiwayat(id){
-  showModal('Hapus Data', 'Yakin ingin menghapus data SPJ ini dari riwayat? Tindakan ini tidak bisa dibatalkan.', 'danger', () => {
+  if(!adminAktif){ showModal('Akses Ditolak', 'Penghapusan SPJ hanya dapat dilakukan melalui Menu Admin.', 'danger'); return; }
+  showModal('Hapus Data', 'Yakin ingin menghapus data SPJ ini dari riwayat? Tindakan ini tidak bisa dibatalkan.', 'danger', async () => {
     const database = getDatabase().filter(item => item.id !== id);
     setDatabase(database);
-    window.cloudSync?.removeSpj(id);
+    const sync = window.cloudSync?.removeSpj(id);
     renderRiwayatTable();
-    showModal('Berhasil Dihapus', 'Data SPJ berhasil dihapus dari riwayat.', 'success');
+    showModal('Menghapus...', 'Mengirim penghapusan ke server, mohon tunggu.', 'info');
+    const status = await tungguSinkron(sync);
+    // Jika server menolak, listener Firebase mengembalikan data ke riwayat.
+    renderRiwayatTable();
+    renderTabAdmin('spj');
+    if(status === 'gagal') showModal('Gagal Dihapus', PESAN_SINKRON.gagal, 'danger');
+    else if(status === 'ok') showModal('Berhasil Dihapus', 'Data SPJ berhasil dihapus dari riwayat.', 'success');
+    else showModal('Dihapus, Belum Tersinkron', PESAN_SINKRON[status], 'warning');
   });
 }
 
@@ -1889,176 +2127,6 @@ document.getElementById('rfidTap').addEventListener('change', function(){
 
   this.value = '';
 });
-
-function bukaDaftarRFID(){
-  const halaman = window.open('', '_blank');
-
-  halaman.document.write(`
-    <!DOCTYPE html>
-    <html lang="id">
-    <head>
-      <meta charset="UTF-8">
-      <title>Daftarkan RFID Truck</title>
-      <style>
-        body{
-          font-family:Arial;
-          background:linear-gradient(135deg,#020617,#1e3a8a,#2563eb);
-          padding:25px;
-        }
-        .box{
-          background:white;
-          padding:25px;
-          border-radius:20px;
-          box-shadow:0 20px 50px rgba(0,0,0,.35);
-        }
-        input{
-          width:100%;
-          padding:13px;
-          margin-bottom:10px;
-          border-radius:10px;
-          border:1px solid #cbd5e1;
-        }
-        button{
-          border:none;
-          padding:11px 18px;
-          border-radius:10px;
-          background:#2563eb;
-          color:white;
-          font-weight:bold;
-          cursor:pointer;
-          margin-bottom:15px;
-        }
-        table{
-          width:100%;
-          border-collapse:collapse;
-          margin-top:15px;
-          font-size:13px;
-        }
-        th{
-          background:#1e3a8a;
-          color:white;
-          padding:10px;
-        }
-        td{
-          border:1px solid #cbd5e1;
-          padding:8px;
-          text-align:center;
-        }
-        .hapus{
-          background:#ef4444;
-          padding:7px 10px;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="box">
-        <h2>Daftar RFID Truck RDF Jakarta</h2>
-
-        <input id="rfid" placeholder="Tap RFID / Masukkan Kode RFID">
-        <input id="nopol" placeholder="Nomor Polisi">
-        <input id="nopin" placeholder="Nomor Pintu">
-        <input id="jenis" placeholder="Jenis Kendaraan">
-        <input id="pengemudi" placeholder="Nama Pengemudi">
-
-        <button onclick="simpanRFID()">💾 Simpan RFID Truck</button>
-
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>RFID</th>
-              <th>No Polisi</th>
-              <th>No Pintu</th>
-              <th>Jenis</th>
-              <th>Pengemudi</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="dataRFID"></tbody>
-        </table>
-      </div>
-
-      <script>
-        const RFID_KEY = '${RFID_KEY}';
-
-        function getData(){
-          return JSON.parse(localStorage.getItem(RFID_KEY)) || [];
-        }
-
-        function setData(data){
-          localStorage.setItem(RFID_KEY, JSON.stringify(data));
-        }
-
-        function simpanRFID(){
-          const rfid = document.getElementById('rfid').value.trim();
-          const nopol = document.getElementById('nopol').value.trim();
-          const nopin = document.getElementById('nopin').value.trim();
-          const jenis = document.getElementById('jenis').value.trim();
-          const pengemudi = document.getElementById('pengemudi').value.trim();
-
-          if(!rfid || !nopol){
-            alert('RFID dan Nomor Polisi wajib diisi.');
-            return;
-          }
-
-          let database = getData();
-          database = database.filter(item => item.rfid !== rfid);
-
-          database.unshift({
-            id:'RFID-' + Date.now(),
-            rfid,
-            nopol,
-            nopin,
-            jenis,
-            pengemudi
-          });
-
-          setData(database);
-
-          alert('RFID truck berhasil didaftarkan.');
-          tampilData();
-
-          document.getElementById('rfid').value = '';
-          document.getElementById('nopol').value = '';
-          document.getElementById('nopin').value = '';
-          document.getElementById('jenis').value = '';
-          document.getElementById('pengemudi').value = '';
-        }
-
-        function hapusRFID(id){
-          if(!confirm('Hapus RFID ini?')) return;
-
-          const database = getData().filter(item => item.id !== id);
-          setData(database);
-          tampilData();
-        }
-
-        function tampilData(){
-          const database = getData();
-
-          document.getElementById('dataRFID').innerHTML = database.map((d,i) => \`
-            <tr>
-              <td>\${i + 1}</td>
-              <td>\${d.rfid}</td>
-              <td>\${d.nopol}</td>
-              <td>\${d.nopin}</td>
-              <td>\${d.jenis}</td>
-              <td>\${d.pengemudi}</td>
-              <td>
-                <button class="hapus" onclick="hapusRFID('\${d.id}')">Hapus</button>
-              </td>
-            </tr>
-          \`).join('');
-        }
-
-        tampilData();
-      <\/script>
-    </body>
-    </html>
-  `);
-
-  halaman.document.close();
-}
 
 function tampilPopupRFID(){
   const popup = document.getElementById('rfidPopup');
@@ -2162,7 +2230,11 @@ function hitungTotalBaller(){
   document.getElementById('ballerTotal').textContent = formatAngkaBaller(total)+' KG';
   return {detail,total};
 }
-function simpanDanCetakBaller(){
+// Nomor struk diambil dari server secara atomik (runTransaction) saat simpan, sehingga dua PC
+// tidak pernah mendapat nomor yang sama. Nilai di kolom "Nomor Struk" hanya perkiraan.
+let ballerSedangDisimpan = false;
+async function simpanDanCetakBaller(){
+  if(ballerSedangDisimpan) return;
   if(!currentEmployee){ showModal('Akses Ditolak','Silakan login menggunakan ID Card RFID.','danger'); return; }
   document.getElementById('ballerPetugas').value=currentEmployee.nama;
   const {detail,total} = hitungTotalBaller();
@@ -2170,9 +2242,23 @@ function simpanDanCetakBaller(){
     showModal('Data Belum Lengkap','Isi minimal satu nilai Netto penimbangan lebih dari 0 KG sebelum mencetak.','warning');
     return;
   }
-  const noStruk = document.getElementById('ballerNoStruk').value || ambilNomorStrukBaller();
+  if(!window.cloudSync){
+    showModal('Belum Tersambung','Koneksi ke server sinkronisasi belum siap. Periksa internet lalu muat ulang halaman.','danger');
+    return;
+  }
+  if(!window.cloudSync.isOnline()){
+    showModal('Sedang Offline','Struk baller hanya bisa disimpan saat online agar nomor struk tidak dobel antar komputer. Periksa koneksi internet lalu coba lagi.','warning');
+    return;
+  }
+  // Buka pop-up sekarang (masih dalam klik pengguna) agar tidak diblokir browser; isinya ditulis setelah nomor didapat.
+  const popup = window.open('','_blank','width=420,height=700');
+  if(!popup){
+    showModal('Pop-up Diblokir','Izinkan pop-up untuk situs ini, kemudian tekan tombol cetak kembali.','warning');
+    return;
+  }
+  popup.document.write('<p style="font-family:monospace;padding:12px">Mengambil nomor struk dari server...</p>');
+
   const data = {
-    noStruk,
     tanggal: document.getElementById('ballerTanggal').value || tanggalISOHariIni(),
     penugasan: document.getElementById('ballerPenugasan').value.trim(),
     produk: document.getElementById('ballerProduk').value.trim(),
@@ -2180,22 +2266,30 @@ function simpanDanCetakBaller(){
     detail, total, jumlah: detail.length,
     waktuSimpan: new Date().toISOString()
   };
+  const tombol = document.querySelector('.baller-print');
+  ballerSedangDisimpan = true;
+  if(tombol){ tombol.disabled = true; tombol.dataset.label = tombol.textContent; tombol.textContent = 'Menyimpan...'; }
+  let tersimpan = null;
   try{
-    const history = JSON.parse(localStorage.getItem(BALLER_DB_KEY) || '[]');
-    history.unshift(data);
-    localStorage.setItem(BALLER_DB_KEY,JSON.stringify(history));
-    localStorage.setItem(BALLER_COUNTER_KEY,String(Number(noStruk)+1));
-    window.cloudSync?.saveBaller(data);
-    window.cloudSync?.setCounter(Number(noStruk)+1);
-    document.getElementById('ballerNoStruk').value = ambilNomorStrukBaller();
-    cetakStrukBaller(data);
+    tersimpan = await window.cloudSync.simpanBaller(data);
   }catch(error){
-    console.error(error);
-    showModal('Gagal Menyimpan','Penyimpanan browser gagal. Periksa ruang penyimpanan atau mode private browser.','danger');
+    console.error('Gagal menyimpan baller:', error);
+    try{ popup.close(); }catch(e){}
+    showModal('Gagal Menyimpan','Struk baller gagal disimpan ke server ('+(error && error.message || error)+'). Data belum tersimpan, silakan coba lagi.','danger');
+  }finally{
+    ballerSedangDisimpan = false;
+    if(tombol){ tombol.disabled = false; tombol.textContent = tombol.dataset.label || 'Simpan & Cetak Struk Baller'; }
   }
+  if(!tersimpan) return;
+  document.getElementById('ballerNoStruk').value = ambilNomorStrukBaller();
+  if(popup.closed){
+    showModal('Tersimpan','Struk No '+tersimpan.noStruk+' sudah tersimpan, tetapi jendela cetak telah ditutup.','warning');
+    return;
+  }
+  cetakStrukBaller(tersimpan, popup);
 }
-function cetakStrukBaller(data){
-  const popup = window.open('','_blank','width=420,height=700');
+function cetakStrukBaller(data, popupAda){
+  const popup = popupAda || window.open('','_blank','width=420,height=700');
   if(!popup){
     showModal('Pop-up Diblokir','Izinkan pop-up untuk situs ini, kemudian tekan tombol cetak kembali.','warning');
     return;
@@ -2264,11 +2358,9 @@ function escapeHtmlBaller(value){
 
 
 // ===== AUTENTIKASI RFID KARYAWAN (USB KEYBOARD WEDGE) =====
-// Ganti PIN ini sebelum aplikasi dipakai. Penyimpanan localStorage cocok untuk prototipe satu browser,
-// bukan autentikasi produksi multi-komputer. Untuk produksi gunakan backend/database server.
+// Data karyawan disinkronkan lewat Firebase; pengelolaannya ada di Menu Admin (PIN admin, lihat bawah).
 const EMPLOYEE_DB_KEY = 'databaseKaryawan_RDF';
 const EMPLOYEE_SESSION_KEY = 'sessionPetugasRDF';
-const ADMIN_ENROLL_PIN = '123456'; // WAJIB diganti oleh administrator
 let currentEmployee = null;
 
 function normalizeRFID(value){ return String(value || '').trim().replace(/\\s+/g,'').toUpperCase(); }
@@ -2322,19 +2414,12 @@ function logoutRFID(){
   document.getElementById('sessionBar').style.display='none';
   document.getElementById('rfidLoginOverlay').style.display='flex';
   document.getElementById('rfidLoginInput').value='';
-  document.getElementById('employeeEnrollPanel').style.display='none';
+  tutupMenuAdmin();
   setLoginStatus('Anda telah logout. Tap ID Card untuk login kembali.');
   setTimeout(()=>document.getElementById('rfidLoginInput').focus(),100);
 }
-function bukaPanelEnroll(){
-  const pin=prompt('Masukkan PIN administrator untuk mengelola data karyawan:');
-  if(pin!==ADMIN_ENROLL_PIN){ if(pin!==null) alert('PIN administrator salah.'); return; }
-  document.getElementById('employeeEnrollPanel').style.display='block';
-  renderDaftarKaryawan();
-  document.getElementById('employeeNameInput').focus();
-}
-function tutupPanelEnroll(){ document.getElementById('employeeEnrollPanel').style.display='none'; document.getElementById('rfidLoginInput').focus(); }
-function simpanKaryawanRFID(){
+async function simpanKaryawanRFID(){
+  if(!adminAktif){ alert('Pengelolaan karyawan hanya melalui Menu Admin.'); return; }
   const nama=document.getElementById('employeeNameInput').value.trim();
   const idKaryawan=document.getElementById('employeeIdInput').value.trim();
   const rfid=normalizeRFID(document.getElementById('employeeRfidInput').value);
@@ -2342,16 +2427,17 @@ function simpanKaryawanRFID(){
   const db=getEmployeeDatabase();
   const existing=db.find(x=>normalizeRFID(x.rfid)===rfid);
   if(existing && !confirm('UID ini sudah terdaftar atas nama '+existing.nama+'. Ganti data karyawan tersebut?')) return;
-  const record={id:'KRY-'+Date.now(),idKaryawan,nama,rfid,aktif:true,dibuatPada:new Date().toISOString()};
+  const record={id:buatIdUnik('KRY'),idKaryawan,nama,rfid,aktif:true,dibuatPada:new Date().toISOString()};
   const updated=db.filter(x=>normalizeRFID(x.rfid)!==rfid);
   updated.push(record);
   setEmployeeDatabase(updated);
-  window.cloudSync?.saveKaryawan(record);
+  const status = await tungguSinkron(window.cloudSync?.saveKaryawan(record));
+  renderDaftarKaryawan();
+  if(status === 'gagal'){ alert('GAGAL: '+PESAN_SINKRON.gagal); return; }
   document.getElementById('employeeNameInput').value='';
   document.getElementById('employeeIdInput').value='';
   document.getElementById('employeeRfidInput').value='';
-  renderDaftarKaryawan();
-  alert('Karyawan berhasil didaftarkan.');
+  alert(status === 'ok' ? 'Karyawan berhasil didaftarkan.' : 'Karyawan didaftarkan, tetapi belum tersinkron. '+PESAN_SINKRON[status]);
 }
 function renderDaftarKaryawan(){
   const wrap=document.getElementById('employeeList');
@@ -2361,14 +2447,321 @@ function renderDaftarKaryawan(){
   wrap.innerHTML='<strong>Daftar karyawan terdaftar</strong>'+db.map((x,i)=>`<div class="employee-row"><span>${i+1}. ${escapeHtmlAuth(x.nama)} (${escapeHtmlAuth(x.idKaryawan||'-')})</span><button type="button" onclick="hapusKaryawanRFID('${String(x.id).replace(/'/g,'')}')">Hapus</button></div>`).join('');
 }
 function escapeHtmlAuth(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function hapusKaryawanRFID(id){
+async function hapusKaryawanRFID(id){
+  if(!adminAktif) return;
   const db=getEmployeeDatabase();
   const target=db.find(x=>x.id===id);
   if(!target || !confirm('Nonaktifkan/hapus kartu '+target.nama+'?')) return;
   setEmployeeDatabase(db.filter(x=>x.id!==id));
-  window.cloudSync?.removeKaryawan(target.rfid);
+  const sync=window.cloudSync?.removeKaryawan(target.rfid);
   renderDaftarKaryawan();
+  const status=await tungguSinkron(sync);
+  renderDaftarKaryawan();
+  if(status==='gagal') alert('GAGAL: '+PESAN_SINKRON.gagal);
+  else if(status!=='ok') alert('Kartu dihapus, tetapi belum tersinkron. '+PESAN_SINKRON[status]);
 }
+// ================= MENU ADMIN (PIN) =================
+// Admin tidak memakai kartu RFID. PIN disimpan di Firebase (config/adminPin) sebagai hash PBKDF2
+// sehingga tidak tertulis di kode dan bisa diganti dari tab Pengaturan. Selama belum pernah diganti,
+// berlaku PIN bawaan dan muncul peringatan untuk menggantinya.
+const ADMIN_PIN_DEFAULT = '123456';
+const ADMIN_PIN_CACHE_KEY = 'adminPinRDF';
+const ADMIN_LOCK_KEY = 'adminKunciRDF';
+const ADMIN_MAX_SALAH = 5;
+const ADMIN_KUNCI_MENIT = 5;
+const ADMIN_PBKDF2_ITER = 150000;
+let adminAktif = false;
+let adminTabAktif = 'karyawan';
+let adminTruckEditRfid = null;
+let adminArsipData = null;
+
+const bufKeHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const hexKeBuf = hex => new Uint8Array((hex.match(/../g) || []).map(h => parseInt(h, 16)));
+const escAdmin = v => escapeHtmlAuth(v);
+const cocokCari = (obj, q) => !q || JSON.stringify(obj).toLowerCase().includes(q);
+const nilaiCari = id => (document.getElementById(id)?.value || '').trim().toLowerCase();
+
+async function hashPinAdmin(pin, saltHex, iter){
+  if(!window.crypto || !crypto.subtle) throw new Error('Browser tidak mendukung enkripsi PIN. Buka aplikasi lewat https atau localhost.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: hexKeBuf(saltHex), iterations: iter }, key, 256);
+  return bufKeHex(bits);
+}
+function ambilConfigPinAdmin(){
+  try { return JSON.parse(localStorage.getItem(ADMIN_PIN_CACHE_KEY)) || null; } catch(e){ return null; }
+}
+async function cekPinAdmin(pin){
+  const cfg = ambilConfigPinAdmin();
+  if(!cfg || !cfg.hash) return pin === ADMIN_PIN_DEFAULT;
+  return (await hashPinAdmin(pin, cfg.salt, cfg.iter)) === cfg.hash;
+}
+function statusKunciAdmin(){
+  try { return JSON.parse(localStorage.getItem(ADMIN_LOCK_KEY)) || { salah: 0, sampai: 0 }; }
+  catch(e){ return { salah: 0, sampai: 0 }; }
+}
+
+// Gabungkan status beberapa operasi sinkron: gagal > lokal > tertunda > ok.
+async function tungguSemuaSinkron(list){
+  const hasil = await Promise.all(list.filter(Boolean).map(p => tungguSinkron(p)));
+  if(!hasil.length) return 'lokal';
+  for(const s of ['gagal', 'lokal', 'tertunda']) if(hasil.includes(s)) return s;
+  return 'ok';
+}
+function tampilHasilAdmin(status, pesanOk){
+  if(status === 'gagal') showModal('Gagal Disimpan', PESAN_SINKRON.gagal, 'danger');
+  else if(status === 'ok') showModal('Berhasil', pesanOk, 'success');
+  else showModal('Tersimpan, Belum Tersinkron', PESAN_SINKRON[status], 'warning');
+}
+
+function bukaMenuAdmin(){
+  adminAktif = false;
+  document.getElementById('adminLogin').style.display = 'block';
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('adminPinInput').value = '';
+  document.getElementById('adminLoginStatus').textContent = '';
+  document.getElementById('adminOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+}
+function tutupMenuAdmin(){
+  adminAktif = false;
+  adminArsipData = null;
+  resetFormTruckAdmin();
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('adminOverlay').classList.remove('show');
+  if(!currentEmployee) setTimeout(() => document.getElementById('rfidLoginInput').focus(), 100);
+}
+async function masukAdmin(){
+  const status = document.getElementById('adminLoginStatus');
+  const input = document.getElementById('adminPinInput');
+  const tombol = document.getElementById('adminMasukBtn');
+  const kunci = statusKunciAdmin();
+  if(kunci.sampai > Date.now()){
+    status.textContent = 'Terlalu banyak percobaan salah. Coba lagi dalam ' + Math.ceil((kunci.sampai - Date.now()) / 60000) + ' menit.';
+    return;
+  }
+  const pin = input.value;
+  if(!pin){ status.textContent = 'Masukkan PIN admin.'; input.focus(); return; }
+  tombol.disabled = true;
+  status.textContent = 'Memeriksa PIN...';
+  let benar = false;
+  try { benar = await cekPinAdmin(pin); }
+  catch(e){ status.textContent = e.message; tombol.disabled = false; return; }
+  tombol.disabled = false;
+  input.value = '';
+  if(!benar){
+    const salah = (kunci.salah || 0) + 1;
+    const baru = salah >= ADMIN_MAX_SALAH ? { salah: 0, sampai: Date.now() + ADMIN_KUNCI_MENIT * 60000 } : { salah, sampai: 0 };
+    localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify(baru));
+    status.textContent = baru.sampai
+      ? 'PIN salah ' + ADMIN_MAX_SALAH + ' kali. Menu admin dikunci ' + ADMIN_KUNCI_MENIT + ' menit.'
+      : 'PIN salah. Sisa percobaan: ' + (ADMIN_MAX_SALAH - salah) + '.';
+    input.focus();
+    return;
+  }
+  localStorage.removeItem(ADMIN_LOCK_KEY);
+  status.textContent = '';
+  adminAktif = true;
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  document.getElementById('adminPinWarning').style.display = ambilConfigPinAdmin() ? 'none' : 'block';
+  pilihTabAdmin(adminTabAktif);
+}
+function pilihTabAdmin(tab){
+  adminTabAktif = tab;
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.admin-section').forEach(s => { s.style.display = s.id === 'adminTab-' + tab ? 'block' : 'none'; });
+  renderTabAdmin(tab);
+}
+function renderTabAdmin(tab){
+  if(!adminAktif) return;
+  if(tab === 'karyawan') renderDaftarKaryawan();
+  else if(tab === 'truck') renderTruckAdmin();
+  else if(tab === 'spj') renderSpjAdmin();
+  else if(tab === 'baller') renderBallerAdmin();
+  else if(tab === 'arsip') renderArsipAdmin();
+}
+// Dipanggil modul Firebase setiap ada data baru dari server.
+window.adminRefresh = function(path){
+  const peta = { karyawan: 'karyawan', rfidTruck: 'truck', spj: 'spj', baller: 'baller' };
+  if(adminAktif && peta[path] === adminTabAktif) renderTabAdmin(adminTabAktif);
+};
+
+// ----- RFID Truck -----
+const FIELD_TRUCK = { rfid: 'adminTruckRfid', nopol: 'adminTruckNopol', nopin: 'adminTruckNopin', jenis: 'adminTruckJenis', pengemudi: 'adminTruckPengemudi' };
+function renderTruckAdmin(){
+  const q = nilaiCari('adminTruckCari');
+  const data = getRFIDDatabase().filter(d => cocokCari(d, q));
+  const tbody = document.getElementById('adminTruckTbody');
+  if(!data.length){ tbody.innerHTML = '<tr><td colspan="7" style="padding:18px">Belum ada RFID truck' + (q ? ' yang cocok' : '') + '.</td></tr>'; return; }
+  tbody.innerHTML = data.map((d, i) => `
+    <tr>
+      <td>${i + 1}</td><td>${escAdmin(d.rfid)}</td><td>${escAdmin(d.nopol)}</td><td>${escAdmin(d.nopin)}</td>
+      <td>${escAdmin(d.jenis)}</td><td>${escAdmin(d.pengemudi)}</td>
+      <td>
+        <button type="button" class="riwayat-btn riwayat-btn-edit" data-rfid="${escAdmin(d.rfid)}" onclick="editTruckAdmin(this.dataset.rfid)">✏️ Edit</button>
+        <button type="button" class="riwayat-btn riwayat-btn-hapus" data-rfid="${escAdmin(d.rfid)}" onclick="hapusTruckAdmin(this.dataset.rfid)">🗑 Hapus</button>
+      </td>
+    </tr>`).join('');
+}
+function resetFormTruckAdmin(){
+  adminTruckEditRfid = null;
+  Object.values(FIELD_TRUCK).forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  const batal = document.getElementById('adminTruckBatal');
+  if(batal) batal.style.display = 'none';
+  const simpan = document.getElementById('adminTruckSimpan');
+  if(simpan) simpan.textContent = '💾 Simpan RFID Truck';
+}
+function editTruckAdmin(rfid){
+  const d = getRFIDDatabase().find(x => x.rfid === rfid);
+  if(!d) return;
+  adminTruckEditRfid = rfid;
+  Object.entries(FIELD_TRUCK).forEach(([k, id]) => { document.getElementById(id).value = d[k] || ''; });
+  document.getElementById('adminTruckBatal').style.display = 'inline-block';
+  document.getElementById('adminTruckSimpan').textContent = '💾 Simpan Perubahan';
+  document.getElementById('adminTruckNopol').focus();
+}
+async function simpanTruckAdmin(){
+  if(!adminAktif) return;
+  const v = {};
+  Object.entries(FIELD_TRUCK).forEach(([k, id]) => { v[k] = document.getElementById(id).value.trim(); });
+  if(!v.rfid || !v.nopol){ showModal('Data Belum Lengkap', 'Kode RFID dan Nomor Polisi wajib diisi.', 'warning'); return; }
+  const db = getRFIDDatabase();
+  if(v.rfid !== adminTruckEditRfid && db.some(x => x.rfid === v.rfid)
+     && !confirm('RFID ' + v.rfid + ' sudah terdaftar. Timpa datanya?')) return;
+  const lama = adminTruckEditRfid ? db.find(x => x.rfid === adminTruckEditRfid) : null;
+  const gantiKartu = adminTruckEditRfid && adminTruckEditRfid !== v.rfid ? adminTruckEditRfid : null;
+  const record = { id: lama ? lama.id : buatIdUnik('RFID'), ...v };
+  setRFIDDatabase([record, ...db.filter(x => x.rfid !== v.rfid && x.rfid !== gantiKartu)]);
+  const syncs = [window.cloudSync?.saveRfid(record)];
+  if(gantiKartu) syncs.push(window.cloudSync?.removeRfid(gantiKartu));
+  resetFormTruckAdmin();
+  renderTruckAdmin();
+  const status = await tungguSemuaSinkron(syncs);
+  renderTruckAdmin();
+  tampilHasilAdmin(status, 'RFID truck ' + record.nopol + ' berhasil disimpan.');
+}
+function hapusTruckAdmin(rfid){
+  if(!adminAktif) return;
+  const d = getRFIDDatabase().find(x => x.rfid === rfid);
+  if(!d) return;
+  showModal('Hapus RFID Truck', 'Hapus RFID ' + d.rfid + ' (' + (d.nopol || '-') + ')? Kartu ini tidak akan dikenali lagi.', 'danger', async () => {
+    setRFIDDatabase(getRFIDDatabase().filter(x => x.rfid !== rfid));
+    const sync = window.cloudSync?.removeRfid(rfid);
+    if(adminTruckEditRfid === rfid) resetFormTruckAdmin();
+    renderTruckAdmin();
+    const status = await tungguSemuaSinkron([sync]);
+    renderTruckAdmin();
+    tampilHasilAdmin(status, 'RFID truck berhasil dihapus.');
+  });
+}
+
+// ----- Riwayat SPJ (hapus) -----
+function renderSpjAdmin(){
+  const q = nilaiCari('adminSpjCari');
+  const data = getDatabase().filter(d => cocokCari(d, q));
+  const tbody = document.getElementById('adminSpjTbody');
+  if(!data.length){ tbody.innerHTML = '<tr><td colspan="11" style="padding:18px">Belum ada data SPJ' + (q ? ' yang cocok' : '') + '.</td></tr>'; return; }
+  tbody.innerHTML = data.map((d, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${d.tipeSPJ === 'NON_PRODUK' ? '<span class="riwayat-badge riwayat-badge-nonproduk">NON PRODUK</span>' : '<span class="riwayat-badge riwayat-badge-produk">PRODUK</span>'}</td>
+      <td>${escAdmin(d.tanggalSPJ)}</td><td>${escAdmin(d.nopol || '-')}</td><td>${escAdmin(d.nopin || '-')}</td>
+      <td>${escAdmin(d.pengemudi || '-')}</td><td>${escAdmin(d.netto || '-')}</td><td>${escAdmin(d.petugas)}</td>
+      <td>${escAdmin(d.waktuSimpan)}</td>
+      <td>${d.waktuUpdate ? escAdmin(d.waktuUpdate) + '<br><small>' + escAdmin(d.diperbaruiOleh || '') + '</small>' : '-'}</td>
+      <td><button type="button" class="riwayat-btn riwayat-btn-hapus" data-id="${escAdmin(d.id)}" onclick="hapusRiwayat(this.dataset.id)">🗑 Hapus</button></td>
+    </tr>`).join('');
+}
+
+// ----- Struk Baller -----
+function ambilBallerAdmin(){
+  try { return JSON.parse(localStorage.getItem(BALLER_DB_KEY)) || []; } catch(e){ return []; }
+}
+function renderBallerAdmin(){
+  const q = nilaiCari('adminBallerCari');
+  const data = ambilBallerAdmin().filter(d => cocokCari(d, q));
+  const tbody = document.getElementById('adminBallerTbody');
+  if(!data.length){ tbody.innerHTML = '<tr><td colspan="9" style="padding:18px">Belum ada struk baller' + (q ? ' yang cocok' : '') + '.</td></tr>'; return; }
+  tbody.innerHTML = data.map(d => `
+    <tr>
+      <td><b>${escAdmin(d.noStruk)}</b>${d.konflikSinkron ? '<span class="admin-badge-konflik">KONFLIK</span>' : ''}</td>
+      <td>${escAdmin(d.tanggal)}</td><td>${escAdmin(d.penugasan || '-')}</td><td>${escAdmin(d.produk || '-')}</td>
+      <td>${escAdmin(d.jumlah)} kali</td><td>${formatAngkaBaller(d.total)} KG</td><td>${escAdmin(d.petugas)}</td>
+      <td>${d.waktuSimpan ? escAdmin(new Date(d.waktuSimpan).toLocaleString('id-ID')) : '-'}</td>
+      <td><button type="button" class="riwayat-btn riwayat-btn-print" data-no="${escAdmin(d.noStruk)}" data-waktu="${escAdmin(d.waktuSimpan)}" onclick="cetakUlangBallerAdmin(this.dataset.no, this.dataset.waktu)">🖨 Cetak Ulang</button></td>
+    </tr>`).join('');
+}
+function cetakUlangBallerAdmin(noStruk, waktuSimpan){
+  const d = ambilBallerAdmin().find(x => String(x.noStruk) === noStruk && String(x.waktuSimpan) === waktuSimpan);
+  if(!d){ showModal('Tidak Ditemukan', 'Data struk tidak ditemukan.', 'danger'); return; }
+  cetakStrukBaller({ ...d, detail: Array.isArray(d.detail) ? d.detail : Object.values(d.detail || {}) });
+}
+
+// ----- Arsip SPJ -----
+async function muatArsipAdmin(){
+  const st = document.getElementById('adminArsipStatus');
+  const tombol = document.getElementById('adminArsipMuat');
+  if(!window.cloudSync){ st.textContent = 'Tidak tersambung ke server sinkron.'; return; }
+  tombol.disabled = true;
+  st.textContent = 'Memuat arsip dari server...';
+  try {
+    adminArsipData = await window.cloudSync.ambilArsipSpj();
+    st.textContent = adminArsipData.length + ' SPJ di arsip (dimuat ' + new Date().toLocaleTimeString('id-ID') + ').';
+  } catch(e){
+    st.textContent = 'Gagal memuat arsip: ' + (e && e.message || e);
+  } finally {
+    tombol.disabled = false;
+  }
+  renderArsipAdmin();
+}
+function renderArsipAdmin(){
+  const tbody = document.getElementById('adminArsipTbody');
+  if(adminArsipData === null){ tbody.innerHTML = '<tr><td colspan="10" style="padding:18px">Klik "Muat Arsip dari Server" untuk menampilkan arsip.</td></tr>'; return; }
+  const q = nilaiCari('adminArsipCari');
+  const data = adminArsipData.filter(d => cocokCari(d, q)).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+  if(!data.length){ tbody.innerHTML = '<tr><td colspan="10" style="padding:18px">Tidak ada SPJ di arsip' + (q ? ' yang cocok' : '') + '.</td></tr>'; return; }
+  tbody.innerHTML = data.map((d, i) => `
+    <tr>
+      <td>${i + 1}</td><td>${d.tipeSPJ === 'NON_PRODUK' ? 'NON PRODUK' : 'PRODUK'}</td>
+      <td>${escAdmin(d.tanggalSPJ)}</td><td>${escAdmin(d.nopol || '-')}</td><td>${escAdmin(d.nopin || '-')}</td>
+      <td>${escAdmin(d.pengemudi || '-')}</td><td>${escAdmin(d.lokasi || '-')}</td><td>${escAdmin(d.netto || '-')}</td>
+      <td>${escAdmin(d.petugas)}</td><td>${escAdmin(d.waktuSimpan)}</td>
+    </tr>`).join('');
+}
+
+// ----- Pengaturan: ganti PIN -----
+async function gantiPinAdmin(){
+  if(!adminAktif) return;
+  const st = document.getElementById('adminPinStatus');
+  const lama = document.getElementById('adminPinLama').value;
+  const baru = document.getElementById('adminPinBaru').value;
+  const ulang = document.getElementById('adminPinKonfirmasi').value;
+  st.style.color = '#b91c1c';
+  if(baru.length < 6){ st.textContent = 'PIN baru minimal 6 karakter.'; return; }
+  if(baru !== ulang){ st.textContent = 'Konfirmasi PIN baru tidak sama.'; return; }
+  if(baru === ADMIN_PIN_DEFAULT){ st.textContent = 'Jangan memakai PIN bawaan.'; return; }
+  if(!window.cloudSync || !window.cloudSync.isOnline()){ st.textContent = 'Harus online agar PIN baru berlaku di semua komputer.'; return; }
+  const tombol = document.getElementById('adminPinSimpan');
+  tombol.disabled = true;
+  st.textContent = 'Memproses...';
+  try {
+    if(!(await cekPinAdmin(lama))){ st.textContent = 'PIN lama salah.'; return; }
+    const salt = bufKeHex(crypto.getRandomValues(new Uint8Array(16)));
+    const cfg = { salt, iter: ADMIN_PBKDF2_ITER, hash: await hashPinAdmin(baru, salt, ADMIN_PBKDF2_ITER), diubahPada: new Date().toISOString() };
+    const status = await tungguSinkron(window.cloudSync.simpanPinAdmin(cfg));
+    if(status !== 'ok'){ st.textContent = status === 'gagal' ? PESAN_SINKRON.gagal : 'Server belum mengonfirmasi. Periksa koneksi lalu coba lagi.'; return; }
+    localStorage.setItem(ADMIN_PIN_CACHE_KEY, JSON.stringify(cfg));
+    ['adminPinLama', 'adminPinBaru', 'adminPinKonfirmasi'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('adminPinWarning').style.display = 'none';
+    st.style.color = '#15803d';
+    st.textContent = 'PIN admin berhasil diganti dan berlaku di semua komputer.';
+  } catch(e){
+    st.textContent = 'Gagal mengganti PIN: ' + (e && e.message || e);
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
 function initRFIDAuth(){
   const saved=sessionStorage.getItem(EMPLOYEE_SESSION_KEY);
   if(saved){
@@ -2384,6 +2777,8 @@ function initRFIDAuth(){
   // USB RFID reader umumnya bekerja sebagai keyboard: UID diketik lalu diakhiri tombol Enter.
   loginInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();prosesLoginRFID();}});
   enrollInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('employeeNameInput').focus();}});
+  document.getElementById('adminPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); masukAdmin();}});
+  document.getElementById('adminTruckRfid').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('adminTruckNopol').focus();}});
   if(!currentEmployee) setTimeout(()=>loginInput.focus(),250);
 }
 
@@ -2399,7 +2794,7 @@ window.onload = function() {
 <!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, remove, update, runTransaction, get } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
@@ -2413,29 +2808,165 @@ const db = getDatabase(app);
 // Key Firebase tidak boleh mengandung . # $ [ ] /
 const safe = s => String(s ?? '').replace(/[.#$\[\]\/]/g, '_');
 const localList = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; } };
-const logErr = label => err => console.error(label, err);
+const NOMOR_STRUK_AWAL = 102;
 
-// Sinkron satu arah: cloud -> localStorage (cache). Jika cloud kosong tapi lokal ada, lokal diunggah (migrasi sekali).
-function bindList(path, localKey, keyOf, sortFn, after){
+// Dibaca SEBELUM listener memasang data cloud ke localStorage, untuk penggabungan counter (lihat bawah).
+const counterLokalAwal = Math.max(
+  Number(localStorage.getItem(BALLER_COUNTER_KEY)) || 0,
+  ...localList(BALLER_DB_KEY).map(x => (Number(x.noStruk) || 0) + 1)
+);
+
+// ===== Status koneksi & pelacakan perubahan (indikator di pojok kanan bawah) =====
+let online = false;
+let pernahTersambung = false;
+let masaTunggu = true;    // jeda awal: jangan langsung tampil "Offline" saat halaman baru dibuka
+let pending = 0;          // jumlah perubahan yang belum dikonfirmasi server
+let errorTerakhir = null; // dihapus lagi setelah ada perubahan yang berhasil
+
+function laporStatus(){
+  if(typeof window.renderStatusSinkron !== 'function') return;
+  window.renderStatusSinkron({
+    online, pending, error: errorTerakhir,
+    menghubungkan: !online && !pernahTersambung && masaTunggu
+  });
+}
+setTimeout(() => { masaTunggu = false; laporStatus(); }, 5000);
+laporStatus();
+
+function pesanError(err){
+  const teks = String((err && (err.code || err.message)) || err || '');
+  if(/permission[_ -]?denied/i.test(teks)) return 'akses ditolak oleh server (periksa Firebase Security Rules)';
+  return teks || 'kesalahan tidak dikenal';
+}
+function notif(pesan, tipe){
+  if(typeof window.notifSinkron === 'function') window.notifSinkron(pesan, tipe);
+}
+const laporGagal = label => err => {
+  console.error(label, err);
+  errorTerakhir = label + ': ' + pesanError(err);
+  laporStatus();
+  notif(errorTerakhir, 'error');
+};
+
+// Bungkus satu operasi tulis: hitung sebagai "belum terkirim" sampai server menjawab.
+// Selalu resolve ke { ok } (tidak pernah reject) agar pemanggil lama yang tidak menunggu tetap aman.
+function lacak(label, promise){
+  pending++;
+  laporStatus();
+  return promise.then(
+    () => { pending--; errorTerakhir = null; laporStatus(); return { ok: true }; },
+    err => { pending--; laporGagal(label)(err); return { ok: false, error: err }; }
+  );
+}
+
+// 'ok' | 'gagal' | 'tertunda'. Saat offline tidak menunggu: Firebase mengirim otomatis setelah tersambung.
+function tunggu(hasil, ms = 8000){
+  if(!online) return Promise.resolve('tertunda');
+  return Promise.race([
+    Promise.resolve(hasil).then(r => (r && r.ok === false) ? 'gagal' : 'ok'),
+    new Promise(res => setTimeout(() => res('tertunda'), ms))
+  ]);
+}
+
+onValue(ref(db, '.info/connected'), snap => {
+  const sebelumnya = online;
+  online = snap.val() === true;
+  if(online && !sebelumnya && pernahTersambung) notif('Tersambung kembali ke server. Perubahan yang tertunda sedang dikirim.', 'success');
+  if(!online && sebelumnya) notif('Koneksi ke server terputus. Perubahan disimpan di komputer ini dan dikirim otomatis saat koneksi kembali.', 'warning');
+  if(online) pernahTersambung = true;
+  laporStatus();
+});
+
+// ===== Sinkron daftar: cloud -> localStorage (cache) =====
+// Saat device pertama kali tersambung dengan versi ini, record lokal yang belum ada di cloud DIGABUNG
+// ke cloud (bukan ditimpa). Penanda per path disimpan di localStorage agar hanya terjadi sekali per device;
+// jika unggahan gagal, penanda tidak dibuat dan penggabungan diulang pada pemuatan berikutnya.
+// opts.samaDengan(lokal, cloud): jika diisi, record lokal dengan key sama tetapi isi berbeda
+// disimpan ke key baru bertanda konflikSinkron agar tidak hilang.
+const FLAG_GABUNG = path => 'sinkronDigabung_' + path;
+
+function bindList(path, localKey, keyOf, sortFn, after, opts = {}){
   const node = ref(db, path);
   let sudahCek = false;
+  let pendingGabung = null; // record lokal yang sedang diunggah: tetap di cache sampai server mengonfirmasi
+
   onValue(node, snap => {
-    if(!sudahCek && !snap.exists()){
+    const cloud = snap.exists() ? snap.val() : {};
+
+    if(!sudahCek){
       sudahCek = true;
-      const lokal = localList(localKey);
-      if(lokal.length){
-        const obj = {};
-        lokal.forEach(x => { obj[safe(keyOf(x))] = x; });
-        set(node, obj).catch(logErr('Migrasi gagal ' + path));
+      if(!localStorage.getItem(FLAG_GABUNG(path))){
+        const payload = {};
+        localList(localKey).forEach(item => {
+          const k = safe(keyOf(item));
+          if(!k) return;
+          const ada = cloud[k];
+          if(ada === undefined){
+            payload[k] = item;
+          }else if(opts.samaDengan && !opts.samaDengan(item, ada)){
+            payload[k + '_konflik_' + Math.random().toString(36).slice(2, 7)] = { ...item, konflikSinkron: true };
+          }
+        });
+        if(Object.keys(payload).length){
+          pendingGabung = payload;
+          lacak('Penggabungan data lokal ' + path, update(node, payload)).then(r => {
+            if(!r.ok) return; // cache lokal dipertahankan, dicoba lagi pada pemuatan berikutnya
+            localStorage.setItem(FLAG_GABUNG(path), new Date().toISOString());
+            pendingGabung = null;
+            console.info('Sinkron: ' + Object.keys(payload).length + ' data lokal digabung ke ' + path);
+          });
+        }else{
+          localStorage.setItem(FLAG_GABUNG(path), new Date().toISOString());
+        }
       }
-      return;
     }
-    sudahCek = true;
-    const arr = snap.exists() ? Object.values(snap.val()) : [];
+
+    const gabungan = pendingGabung ? { ...pendingGabung, ...cloud } : cloud;
+    const arr = Object.values(gabungan);
     arr.sort(sortFn);
     localStorage.setItem(localKey, JSON.stringify(arr));
     if(after) after(arr);
-  }, logErr('Listener gagal ' + path));
+    if(typeof window.adminRefresh === 'function') window.adminRefresh(path);
+  }, laporGagal('Gagal membaca data ' + path));
+}
+
+// ===== Antrean perubahan offline (persisten) =====
+// Firebase hanya menahan tulisan offline di memori, jadi hilang bila halaman dimuat ulang.
+// Setiap tulisan juga dicatat di localStorage dan baru dihapus setelah server menjawab (berhasil ATAU ditolak).
+// Saat halaman dibuka, sisa antrean dikirim ulang. set/remove bersifat idempoten, jadi kirim ulang aman.
+const ANTREAN_KEY = 'antreanSinkron_RDF';
+const bacaAntrean = () => localList(ANTREAN_KEY);
+function tulisAntrean(q){
+  try { localStorage.setItem(ANTREAN_KEY, JSON.stringify(q)); }
+  catch(e){ console.error('Antrean sinkron gagal disimpan', e); }
+}
+
+function kirimAntrean(item){
+  const node = ref(db, item.path);
+  const p = item.op === 'remove' ? remove(node) : set(node, item.value);
+  return lacak(item.label, p).then(r => {
+    tulisAntrean(bacaAntrean().filter(x => x.qid !== item.qid));
+    return r;
+  });
+}
+
+// Satu path hanya perlu entri terakhirnya: perubahan lama untuk path yang sama dibuang dari antrean.
+function tulisTercatat(label, op, path, value){
+  const item = {
+    qid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    label, op, path, value: op === 'remove' ? null : value,
+    waktu: new Date().toISOString()
+  };
+  tulisAntrean([...bacaAntrean().filter(x => x.path !== path), item]);
+  return kirimAntrean(item);
+}
+
+// Dijalankan sebelum listener dipasang, agar data dari antrean ikut terlihat di cache sejak snapshot pertama.
+const antreanAwal = bacaAntrean();
+if(antreanAwal.length){
+  console.info('Sinkron: mengirim ulang ' + antreanAwal.length + ' perubahan dari sesi sebelumnya', antreanAwal);
+  notif(antreanAwal.length + ' perubahan dari sesi sebelumnya belum tersinkron; dikirim otomatis saat tersambung.', 'warning');
+  antreanAwal.forEach(kirimAntrean);
 }
 
 // Arsip SPJ lebih dari 3 bulan ke /arsipSpj (sekali per pemuatan halaman)
@@ -2449,9 +2980,8 @@ function arsipkanSpjLama(list){
     String(batas.getMonth() + 1).padStart(2, '0') + '-' +
     String(batas.getDate()).padStart(2, '0');
   list.filter(r => r.tanggalInput && r.tanggalInput < cutoff).forEach(r => {
-    set(ref(db, 'arsipSpj/' + safe(r.id)), r)
-      .then(() => remove(ref(db, 'spj/' + safe(r.id))))
-      .catch(logErr('Arsip gagal ' + r.id));
+    lacak('Arsip SPJ ' + r.id, set(ref(db, 'arsipSpj/' + safe(r.id)), r)
+      .then(() => remove(ref(db, 'spj/' + safe(r.id)))));
   });
 }
 
@@ -2463,36 +2993,98 @@ bindList('spj', DB_KEY, x => x.id,
   });
 
 bindList('karyawan', EMPLOYEE_DB_KEY, x => x.rfid,
-  (a, b) => String(a.nama).localeCompare(String(b.nama)),
-  () => {
-    if(document.getElementById('employeeEnrollPanel').style.display === 'block') renderDaftarKaryawan();
-  });
+  (a, b) => String(a.nama).localeCompare(String(b.nama)));
 
+// Record baller dengan nomor struk sama tetapi waktuSimpan berbeda = dua struk berbeda: simpan keduanya.
 bindList('baller', BALLER_DB_KEY, x => x.noStruk,
-  (a, b) => String(b.waktuSimpan).localeCompare(String(a.waktuSimpan)));
+  (a, b) => String(b.waktuSimpan).localeCompare(String(a.waktuSimpan)),
+  null,
+  { samaDengan: (lokal, cloud) => lokal.waktuSimpan === cloud.waktuSimpan });
 
-// Counter nomor struk baller
+bindList('rfidTruck', RFID_KEY, x => x.rfid,
+  (a, b) => String(b.id).localeCompare(String(a.id)));
+
+// ===== PIN admin =====
+// Hash PIN disalin ke localStorage agar Menu Admin tetap bisa dibuka saat offline.
+onValue(ref(db, 'config/adminPin'), snap => {
+  if(snap.exists()) localStorage.setItem('adminPinRDF', JSON.stringify(snap.val()));
+}, laporGagal('Gagal membaca konfigurasi admin'));
+
+// ===== Counter nomor struk baller =====
+// Nilai counter = nomor struk BERIKUTNYA yang akan dipakai.
 const counterRef = ref(db, 'counters/nomorStruk');
 onValue(counterRef, snap => {
-  if(snap.exists()){
-    localStorage.setItem(BALLER_COUNTER_KEY, String(snap.val()));
-    const input = document.getElementById('ballerNoStruk');
-    if(input) input.value = ambilNomorStrukBaller();
-  } else {
-    const lokal = localStorage.getItem(BALLER_COUNTER_KEY);
-    if(lokal) set(counterRef, String(lokal)).catch(logErr('Migrasi counter gagal'));
-  }
-}, logErr('Listener counter gagal'));
+  if(!snap.exists()) return;
+  localStorage.setItem(BALLER_COUNTER_KEY, String(snap.val()));
+  const input = document.getElementById('ballerNoStruk');
+  if(input) input.value = ambilNomorStrukBaller();
+}, laporGagal('Gagal membaca nomor struk'));
 
-// Dipanggil dari fungsi simpan/edit/hapus di script utama
+// Sekali per device: counter cloud tidak boleh lebih kecil dari nomor yang pernah dipakai di device ini.
+if(!localStorage.getItem(FLAG_GABUNG('counter'))){
+  if(counterLokalAwal > 0){
+    lacak('Penggabungan nomor struk', runTransaction(counterRef, cur => String(Math.max(Number(cur) || 0, counterLokalAwal))))
+      .then(r => { if(r.ok) localStorage.setItem(FLAG_GABUNG('counter'), new Date().toISOString()); });
+  }else{
+    localStorage.setItem(FLAG_GABUNG('counter'), new Date().toISOString());
+  }
+}
+
+// Ambil nomor struk secara atomik, lalu klaim baller/<noStruk> hanya jika masih kosong.
+// Jika nomor ternyata sudah terpakai (mis. dari device versi lama), ambil nomor berikutnya.
+async function simpanBaller(data){
+  if(!online) throw new Error('tidak tersambung ke server');
+  pending++;
+  laporStatus();
+  try{
+    const record = await klaimNomorDanSimpanBaller(data);
+    errorTerakhir = null;
+    return record;
+  }catch(err){
+    errorTerakhir = 'Simpan struk baller: ' + pesanError(err);
+    throw new Error(pesanError(err));
+  }finally{
+    pending--;
+    laporStatus();
+  }
+}
+async function klaimNomorDanSimpanBaller(data){
+  for(let percobaan = 1; percobaan <= 5; percobaan++){
+    const t = await runTransaction(counterRef, cur => {
+      const berikut = Number(cur) || Number(localStorage.getItem(BALLER_COUNTER_KEY)) || NOMOR_STRUK_AWAL;
+      return String(berikut + 1);
+    });
+    if(!t.committed) throw new Error('nomor struk gagal diambil');
+    const noStruk = String(Number(t.snapshot.val()) - 1).padStart(6, '0');
+    const record = { ...data, noStruk };
+    const klaim = await runTransaction(ref(db, 'baller/' + safe(noStruk)), cur => (cur === null ? record : undefined));
+    if(klaim.committed) return record;
+    console.warn('Nomor struk ' + noStruk + ' sudah terpakai, mengambil nomor berikutnya.');
+  }
+  throw new Error('nomor struk bentrok berulang kali');
+}
+
+// Dipanggil dari fungsi simpan/edit/hapus di script utama dan dari jendela Daftar RFID Truck
+// Setiap fungsi tulis mengembalikan Promise<{ ok, error? }>; tunggu() mengubahnya menjadi status untuk UI.
 window.cloudSync = {
-  saveSpj: r => set(ref(db, 'spj/' + safe(r.id)), r).catch(logErr('Sync SPJ gagal')),
-  removeSpj: id => remove(ref(db, 'spj/' + safe(id))).catch(logErr('Hapus SPJ gagal')),
-  saveKaryawan: r => set(ref(db, 'karyawan/' + safe(r.rfid)), r).catch(logErr('Sync karyawan gagal')),
-  removeKaryawan: rfid => remove(ref(db, 'karyawan/' + safe(rfid))).catch(logErr('Hapus karyawan gagal')),
-  saveBaller: r => set(ref(db, 'baller/' + safe(r.noStruk)), r).catch(logErr('Sync baller gagal')),
-  setCounter: n => set(counterRef, String(n)).catch(logErr('Sync counter gagal'))
+  isOnline: () => online,
+  tunggu,
+  saveSpj: r => tulisTercatat('Simpan SPJ', 'set', 'spj/' + safe(r.id), r),
+  removeSpj: id => tulisTercatat('Hapus SPJ', 'remove', 'spj/' + safe(id)),
+  saveKaryawan: r => tulisTercatat('Simpan karyawan', 'set', 'karyawan/' + safe(r.rfid), r),
+  removeKaryawan: rfid => tulisTercatat('Hapus karyawan', 'remove', 'karyawan/' + safe(rfid)),
+  saveRfid: r => tulisTercatat('Simpan RFID truck', 'set', 'rfidTruck/' + safe(r.rfid), r),
+  removeRfid: rfid => tulisTercatat('Hapus RFID truck', 'remove', 'rfidTruck/' + safe(rfid)),
+  jumlahAntrean: () => bacaAntrean().length,
+  simpanPinAdmin: cfg => tulisTercatat('Ganti PIN admin', 'set', 'config/adminPin', cfg),
+  ambilArsipSpj: async () => {
+    if(!online) throw new Error('sedang offline');
+    const snap = await get(ref(db, 'arsipSpj'));
+    return snap.exists() ? Object.values(snap.val()) : [];
+  },
+  simpanBaller
 };
+laporStatus();
 </script>
 
 </body>
