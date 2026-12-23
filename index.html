@@ -777,6 +777,8 @@ th{height:26px}
 #adminOverlay #employeeList{max-height:none;font-size:13px;margin-top:14px}
 .admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
 .admin-section .riwayat-table-wrap{max-height:60vh}
+.log-edit{white-space:nowrap;line-height:1.3;padding:2px 0}.log-edit + .log-edit{border-top:1px dashed rgba(148,163,184,.5);margin-top:3px;padding-top:4px}
+.log-edit small{opacity:.75}
 
 /* ================= MONITORING HARIAN & KENDARAAN DI LUAR ================= */
 .monitor-panel{position:relative;z-index:1;width:min(1240px,96%);margin:20px auto 28px;color:#0f172a}
@@ -800,7 +802,7 @@ th{height:26px}
 .monitor-stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
 .ms-ritase .monitor-stat-value{color:#0f172a}.ms-ritase .monitor-stat-icon{background:#f1f5f9}
 .ms-tonase .monitor-stat-value{color:#2563eb}.ms-tonase .monitor-stat-icon{background:#eff6ff}
-.ms-residu .monitor-stat-value{color:#d97706}.ms-residu .monitor-stat-icon{background:#fffbeb}
+.ms-truk .monitor-stat-value{color:#d97706}.ms-truk .monitor-stat-icon{background:#fffbeb}
 .ms-welling .monitor-stat-value{color:#16a34a}.ms-welling .monitor-stat-icon{background:#f0fdf4}
 .monitor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .monitor-toolbar input{width:min(420px,100%);padding:11px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px}
@@ -855,6 +857,8 @@ th{height:26px}
 .truk-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#fff;border-radius:10px;
  padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:#0f172a;font-family:inherit}
 .truk-actions button:hover{background:#f8fafc;border-color:#cbd5e1}
+.truk-actions .btn-buat-spj{background:#f97316;border-color:#f97316;color:#fff}
+.truk-actions .btn-buat-spj:hover{background:#ea580c;border-color:#ea580c}
 .kt-foot{display:flex;height:40px;flex-shrink:0;font-weight:700}
 .kt-foot-left{background:#475569;color:#fff;font-size:12px;letter-spacing:.3px;display:flex;align-items:center;padding:0 44px 0 20px;
  clip-path:polygon(0 0,100% 0,82% 100%,0 100%);margin-right:-30px;position:relative;z-index:1}
@@ -944,7 +948,8 @@ th{height:26px}
       <!-- Input Khusus Produk -->
       <div id="sectionProdukKiri">
         <input id="rfidTap" placeholder="Tap RFID Truck di sini">
-        <input id="nopol" placeholder="Nomor Polisi">
+        <input id="nopol" placeholder="Nomor Polisi (ketik untuk melihat referensi)" list="nopolList" autocomplete="off">
+        <datalist id="nopolList"></datalist>
         <input id="nopin" placeholder="Nomor Pintu">
         <input id="jenis" placeholder="Jenis Kendaraan">
         <input id="pengemudi" placeholder="Nama Pengemudi">
@@ -1240,11 +1245,11 @@ th{height:26px}
         <div class="monitor-stat-sub">Seluruh netto SPJ produk</div></div>
       <div class="monitor-stat-icon">⚖️</div>
     </div>
-    <div class="monitor-stat ms-residu">
-      <div><div class="monitor-stat-label">Total Residu</div>
-        <div class="monitor-stat-value" id="mResidu">0<span class="monitor-stat-unit">ton</span></div>
-        <div class="monitor-stat-sub" id="mResiduSub">&nbsp;</div></div>
-      <div class="monitor-stat-icon">🗑️</div>
+    <div class="monitor-stat ms-truk">
+      <div><div class="monitor-stat-label">Total Truk Berangkat</div>
+        <div class="monitor-stat-value" id="mTruk">0<span class="monitor-stat-unit">truk</span></div>
+        <div class="monitor-stat-sub" id="mTrukSub">&nbsp;</div></div>
+      <div class="monitor-stat-icon">🛻</div>
     </div>
     <div class="monitor-stat ms-welling">
       <div><div class="monitor-stat-label">Total Welling Time</div>
@@ -1351,7 +1356,7 @@ th{height:26px}
         <p class="admin-note">Petugas dapat melihat, mengedit, dan mencetak ulang SPJ. Penghapusan hanya dapat dilakukan di sini.</p>
         <input id="adminSpjCari" class="admin-cari" type="search" placeholder="Cari nopol, pengemudi, petugas, tanggal..." oninput="renderSpjAdmin()">
         <div class="riwayat-table-wrap"><table>
-          <thead><tr><th>No</th><th>Tipe</th><th>Tanggal SPJ</th><th>No Polisi</th><th>No Pintu</th><th>Pengemudi</th><th>Netto</th><th>Petugas</th><th>Waktu Simpan</th><th>Diperbarui</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>No</th><th>Tipe</th><th>Tanggal SPJ</th><th>No Polisi</th><th>No Pintu</th><th>Pengemudi</th><th>Netto</th><th>Petugas</th><th>Waktu Simpan</th><th>Log Edit</th><th>Aksi</th></tr></thead>
           <tbody id="adminSpjTbody"></tbody>
         </table></div>
       </section>
@@ -1439,6 +1444,7 @@ th{height:26px}
             <th>Keterangan / Uraian</th>
             <th>Petugas</th>
             <th>Mengetahui</th>
+            <th>Log Edit</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -1451,6 +1457,16 @@ th{height:26px}
 <script>
 const DB_KEY = 'databaseSPJ_RDF_Jakarta';
 let editId = null;
+// Saat mengedit SPJ dari riwayat, petugas pembuat SPJ dipertahankan (yang mengedit dicatat di diperbaruiOleh).
+let petugasAsliEdit = null;
+function petugasSPJ(){
+  if(editId && petugasAsliEdit && petugasAsliEdit.petugas) return petugasAsliEdit;
+  return {
+    petugas: (currentEmployee && currentEmployee.nama) || '',
+    petugasId: (currentEmployee && currentEmployee.idKaryawan) || '',
+    petugasRFID: (currentEmployee && currentEmployee.rfid) || ''
+  };
+}
 let currentMode = 'PRODUK'; // 'PRODUK' | 'NON_PRODUK'
 
 // Custom Modal Dialog implementation replacing alert() & confirm()
@@ -1787,7 +1803,7 @@ function setDatabase(database){
 }
 
 function updatePreviewLive() {
-  const namaPetugas = (currentEmployee && currentEmployee.nama) ||
+  const namaPetugas = petugasSPJ().petugas ||
     document.getElementById('ttdPetugas').value.trim();
   document.getElementById('pTtdPetugas').textContent =
     namaPetugas || '(........................................)';
@@ -1832,9 +1848,7 @@ function ambilDataSPJ(){
     keteranganNonProduk: document.getElementById('keteranganNonProduk').value,
     tujuanKetTambahanNonProduk: document.getElementById('tujuanKetTambahanNonProduk').value,
     ttdPengemudi: document.getElementById('ttdPengemudi').value,
-    petugas: (currentEmployee && currentEmployee.nama) || '',
-    petugasId: (currentEmployee && currentEmployee.idKaryawan) || '',
-    petugasRFID: (currentEmployee && currentEmployee.rfid) || '',
+    ...petugasSPJ(),
     mengetahui: document.getElementById('mengetahui').value
   };
 }
@@ -1892,7 +1906,7 @@ async function simpanDanCetak(){
   if(spjSedangDisimpan) return;
   // Pastikan nama petugas pada lembar cetak mengikuti sesi RFID yang sedang aktif.
   if(currentEmployee){
-    document.getElementById('pTtdPetugas').textContent = currentEmployee.nama;
+    document.getElementById('pTtdPetugas').textContent = petugasSPJ().petugas;
   }
 
   const hasil = simpanDataSPJ();
@@ -2024,6 +2038,11 @@ async function updateDataSPJ(){
     dataBaru.waktuUpdate = new Date().toLocaleString('id-ID');
     dataBaru.diperbaruiOleh = currentEmployee.nama;
     dataBaru.diperbaruiOlehId = currentEmployee.idKaryawan;
+    // Log edit: setiap edit dicatat (siapa & kapan), tidak menimpa catatan sebelumnya.
+    dataBaru.riwayatEdit = [
+      ...logEditSPJ(database[index]),
+      { oleh: currentEmployee.nama || '', olehId: currentEmployee.idKaryawan || '', waktu: dataBaru.waktuUpdate }
+    ];
 
     // Status kendaraan: SPJ yang masih "di luar" lalu diedit & disimpan = truk sudah kembali (keluar dari daftar).
     const lama = database[index];
@@ -2060,11 +2079,25 @@ async function updateDataSPJ(){
     else showModal('Diperbarui, Belum Tersinkron', PESAN_SINKRON[status], 'warning');
 
     editId = null;
+    petugasAsliEdit = null;
+    if(currentEmployee) document.getElementById('ttdPetugas').value = currentEmployee.nama;
     tombolUpdate.style.display = 'none';
   }catch(err){
     console.error('Gagal memperbarui SPJ:', err);
     showModal('Gagal Disimpan', 'Terjadi kesalahan saat memperbarui data. Silakan coba lagi.', 'danger');
   }
+}
+
+// Log edit sebuah SPJ. Data lama hanya punya editor terakhir (diperbaruiOleh/waktuUpdate): dijadikan satu entri.
+function logEditSPJ(d){
+  if(Array.isArray(d.riwayatEdit)) return d.riwayatEdit;
+  if(d.riwayatEdit && typeof d.riwayatEdit === 'object') return Object.values(d.riwayatEdit); // Firebase bisa menyimpan array sebagai objek
+  return d.waktuUpdate ? [{ oleh: d.diperbaruiOleh || '-', olehId: d.diperbaruiOlehId || '', waktu: d.waktuUpdate }] : [];
+}
+function logEditHTML(d){
+  const log = logEditSPJ(d);
+  if(!log.length) return '-';
+  return log.map((e, i) => `<div class="log-edit">${i + 1}. <b>${escAdmin(e.oleh || '-')}</b><br><small>${escAdmin(e.waktu || '')}</small></div>`).join('');
 }
 
 function editSPJ(id){
@@ -2083,7 +2116,8 @@ function editSPJ(id){
 
   document.getElementById('tanggal').value = data.tanggalInput || '';
   document.getElementById('lokasi').value = data.lokasi || '';
-  document.getElementById('ttdPetugas').value = currentEmployee ? currentEmployee.nama : ''; 
+  petugasAsliEdit = { petugas: data.petugas || '', petugasId: data.petugasId || '', petugasRFID: data.petugasRFID || '' };
+  document.getElementById('ttdPetugas').value = petugasSPJ().petugas;
   document.getElementById('mengetahui').value = data.mengetahui || 'Rufidi C';
 
   if (mode === 'PRODUK') {
@@ -2150,7 +2184,7 @@ function renderRiwayatTable(){
   const tbody = document.getElementById('riwayatTbody');
 
   if(database.length === 0){
-    tbody.innerHTML = '<tr><td colspan="17" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="18" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
     return;
   }
 
@@ -2178,6 +2212,7 @@ function renderRiwayatTable(){
       <td>${isNonProduk ? (d.keteranganNonProduk || '-') : (d.keterangan || '-')}</td>
       <td>${d.petugas || ''}</td>
       <td>${d.mengetahui || ''}</td>
+      <td style="text-align:left;min-width:150px">${logEditHTML(d)}</td>
       <td>
         <button class="riwayat-btn riwayat-btn-edit" onclick="editRiwayat('${d.id}')">✏️ Edit</button>
         <button class="riwayat-btn riwayat-btn-print" onclick="printRiwayat('${d.id}')">🖨 Print Ulang</button>
@@ -2218,6 +2253,7 @@ function hapusRiwayat(id){
 
 function resetForm(){
   editId = null;
+  petugasAsliEdit = null;
   document.getElementById('btnUpdate').style.display = 'none';
 
   document.querySelectorAll('.toolbar input').forEach(input => {
@@ -2283,6 +2319,11 @@ document.getElementById('rfidTap').addEventListener('change', function(){
     return;
   }
 
+  isiDataTruk(truck);
+  this.value = '';
+});
+
+function isiDataTruk(truck){
   document.getElementById('nopol').value = truck.nopol || '';
   document.getElementById('nopin').value = truck.nopin || '';
   document.getElementById('jenis').value = truck.jenis || '';
@@ -2293,9 +2334,50 @@ document.getElementById('rfidTap').addEventListener('change', function(){
   document.getElementById('pJenis').textContent = truck.jenis || '............................';
   document.getElementById('pPengemudi').textContent = truck.pengemudi || '............................';
   document.getElementById('pTtdPengemudi').textContent = truck.pengemudi || '(........................................)';
+}
 
-  this.value = '';
-});
+// ===== Autocomplete Nomor Polisi =====
+// Referensi: truk terdaftar (Menu Admin -> RFID Truck) + nomor polisi dari riwayat SPJ produk.
+// Data RFID Truck diutamakan; kolom yang kosong dilengkapi dari SPJ terakhir truk tersebut.
+function daftarReferensiTruk(){
+  const peta = new Map();
+  const kunci = v => String(v || '').replace(/\s/g, '').toUpperCase();
+  getRFIDDatabase().forEach(t => {
+    const k = kunci(t.nopol);
+    if(k) peta.set(k, { nopol: t.nopol, nopin: t.nopin || '', jenis: t.jenis || '', pengemudi: t.pengemudi || '', terdaftar: true });
+  });
+  getDatabase()
+    .filter(d => d.tipeSPJ !== 'NON_PRODUK' && d.nopol)
+    .sort((a, b) => String(b.id).localeCompare(String(a.id))) // terbaru dulu
+    .forEach(d => {
+      const k = kunci(d.nopol);
+      const ada = peta.get(k);
+      if(!ada){ peta.set(k, { nopol: d.nopol, nopin: d.nopin || '', jenis: d.jenis || '', pengemudi: d.pengemudi || '', terdaftar: false }); return; }
+      ['nopin', 'jenis', 'pengemudi'].forEach(f => { if(!ada[f] && d[f]) ada[f] = d[f]; });
+    });
+  return [...peta.values()].sort((a, b) => String(a.nopol).localeCompare(String(b.nopol), 'id', { numeric: true }));
+}
+function perbaruiSaranNopol(){
+  const list = document.getElementById('nopolList');
+  list.innerHTML = '';
+  daftarReferensiTruk().forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.nopol;
+    opt.label = [t.nopin && 'Pintu ' + t.nopin, t.jenis, t.pengemudi, !t.terdaftar && '(riwayat SPJ)'].filter(Boolean).join(' · ');
+    list.appendChild(opt);
+  });
+}
+(function(){
+  const inputNopol = document.getElementById('nopol');
+  inputNopol.addEventListener('focus', perbaruiSaranNopol);
+  // Saat nomor polisi cocok persis dengan referensi (dipilih dari daftar atau diketik lengkap), isi data truk otomatis.
+  inputNopol.addEventListener('input', () => {
+    const k = inputNopol.value.replace(/\s/g, '').toUpperCase();
+    if(!k) return;
+    const ref = daftarReferensiTruk().find(t => String(t.nopol).replace(/\s/g, '').toUpperCase() === k);
+    if(ref) isiDataTruk(ref);
+  });
+})();
 
 function tampilPopupRFID(){
   const popup = document.getElementById('rfidPopup');
@@ -2362,7 +2444,6 @@ function formatJam(iso){
   if(!iso) return '-';
   return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') + ' WIB';
 }
-function isResidu(d){ return String(d.keterangan || '').toUpperCase().startsWith('RESIDU'); }
 
 // SPJ yang dibuat sebelum fitur ini tidak punya statusKendaraan. Statusnya diturunkan:
 // belum pernah diedit = masih di luar; sudah diedit = sudah kembali (jam kembali = waktuUpdate).
@@ -2414,8 +2495,9 @@ function renderMonitor(){
   // Ringkasan harian
   const ritase = hariIni.length;
   const totalKg = hariIni.reduce((s, d) => s + angka(d.netto), 0);
-  const residu = hariIni.filter(isResidu);
-  const residuKg = residu.reduce((s, d) => s + angka(d.netto), 0);
+  // Truk yang sedang berangkat (masih di luar), sama dengan daftar "Sudah Berangkat"
+  const trukBerangkat = new Set(semua.filter(d => d.statusKendaraan === 'DI_LUAR').map(d => kunciNopol(d.nopol)).filter(Boolean));
+  const jumlahTerdaftar = getRFIDDatabase().length;
   const kembali = hariIni.filter(d => d.waktuKeluar && d.waktuKembali);
   const menitSelesai = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
   const berjalan = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR' && d.waktuKeluar);
@@ -2427,8 +2509,10 @@ function renderMonitor(){
   document.getElementById('mRitase').innerHTML = ritase + unit('rit');
   document.getElementById('mRitaseSub').textContent = masihLuarHariIni ? masihLuarHariIni + ' rit masih di luar' : 'Semua rit sudah kembali';
   document.getElementById('mTonase').innerHTML = formatTon(totalKg) + unit('ton');
-  document.getElementById('mResidu').innerHTML = formatTon(residuKg) + unit('ton');
-  document.getElementById('mResiduSub').textContent = residu.length + ' rit residu';
+  document.getElementById('mTruk').innerHTML = trukBerangkat.size + unit('truk');
+  document.getElementById('mTrukSub').textContent = trukBerangkat.size
+    ? 'Sedang di luar' + (jumlahTerdaftar ? ' dari ' + jumlahTerdaftar + ' truk terdaftar' : '')
+    : 'Tidak ada truk di luar';
   document.getElementById('mWelling').innerHTML = formatDurasi(wellingMenit).replace(/(\d+) (j|mnt)/g, (_, n, u) => n + unit(u) + ' ');
   const infoSelesai = kembali.length
     ? 'Rata-rata ' + formatDurasi(menitSelesai / kembali.length) + ' / rit kembali'
@@ -2539,7 +2623,10 @@ function renderMonitor(){
           <div><span>Kembali</span><strong>${t.kembaliSejak ? formatJam(t.kembaliSejak) : '-'}</strong></div>
           <div><span>Rit Hari Ini</span><strong>${hariIni.filter(d => samaNopol(d.nopol, t.nopol)).length}</strong></div>
         </div>
-        <div class="truk-status standby">Standby di RDF Rorotan${t.kembaliSejak && sekarang - new Date(t.kembaliSejak) < 24 * 3600000 ? ' (' + formatDurasi((sekarang - new Date(t.kembaliSejak)) / 60000) + ')' : ''}</div>`
+        <div class="truk-status standby">Standby di RDF Rorotan${t.kembaliSejak && sekarang - new Date(t.kembaliSejak) < 24 * 3600000 ? ' (' + formatDurasi((sekarang - new Date(t.kembaliSejak)) / 60000) + ')' : ''}</div>
+        <div class="truk-actions">
+          <button type="button" class="btn-buat-spj" data-rfid="${escAdmin(t.rfid || '')}" onclick="buatSPJDariMonitor(this.dataset.rfid)">📄 Buat Surat Jalan</button>
+        </div>`
     })).join('');
 }
 
@@ -2547,6 +2634,21 @@ function pilihFilterMonitor(f){
   monitorFilter = f;
   document.querySelectorAll('.monitor-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
   renderMonitor();
+}
+
+// Tombol "Buat Surat Jalan" di kartu standby: buka form SPJ Produk yang sudah terisi data truk.
+function buatSPJDariMonitor(rfid){
+  switchMainTab('SPJ');
+  resetForm();
+  switchMode('PRODUK');
+  const tanggal = document.getElementById('tanggal');
+  tanggal.value = tanggalISOHariIni();
+  tanggal.dispatchEvent(new Event('change'));
+  const tap = document.getElementById('rfidTap');
+  tap.value = rfid;
+  tap.dispatchEvent(new Event('change')); // isi nopol, pintu, jenis, pengemudi seperti tap kartu RFID
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('ritasi').focus({ preventScroll: true });
 }
 
 function editDariMonitor(id){
@@ -3056,7 +3158,7 @@ function renderSpjAdmin(){
       <td>${escAdmin(d.tanggalSPJ)}</td><td>${escAdmin(d.nopol || '-')}</td><td>${escAdmin(d.nopin || '-')}</td>
       <td>${escAdmin(d.pengemudi || '-')}</td><td>${escAdmin(d.netto || '-')}</td><td>${escAdmin(d.petugas)}</td>
       <td>${escAdmin(d.waktuSimpan)}</td>
-      <td>${d.waktuUpdate ? escAdmin(d.waktuUpdate) + '<br><small>' + escAdmin(d.diperbaruiOleh || '') + '</small>' : '-'}</td>
+      <td style="text-align:left;min-width:150px">${logEditHTML(d)}</td>
       <td><button type="button" class="riwayat-btn riwayat-btn-hapus" data-id="${escAdmin(d.id)}" onclick="hapusRiwayat(this.dataset.id)">🗑 Hapus</button></td>
     </tr>`).join('');
 }
