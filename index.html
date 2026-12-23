@@ -778,6 +778,15 @@ th{height:26px}
 .admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
 .admin-section .riwayat-table-wrap{max-height:60vh}
 
+/* Riwayat SPJ pas satu layar: tabel scroll di dalam kotak, jadi scrollbar horizontal selalu terlihat di bawah layar */
+@media screen{
+  #riwayatOverlay{padding:16px;overflow:hidden}
+  #riwayatOverlay .riwayat-box{max-width:1800px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:20px 22px}
+  #riwayatOverlay .riwayat-header{flex-shrink:0;margin-bottom:14px}
+  #riwayatOverlay .riwayat-table-wrap{flex:1;min-height:0}
+  #riwayatOverlay .riwayat-table-wrap th{z-index:2}
+}
+
 /* ================= SPJ: FORM KIRI, PRATINJAU KANAN (layar lebar saja; cetak tidak berubah) ================= */
 @media screen and (min-width:1200px){
   #spjTabView{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;width:min(1640px,97%);margin:0 auto}
