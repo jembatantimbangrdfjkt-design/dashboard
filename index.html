@@ -605,7 +605,7 @@ th{height:26px}
 @media print{
   body{background:white}
   body::before{display:none}
-  #sessionBar, .toolbar, .main-tabs, .baller-panel, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
+  #sessionBar, .toolbar, .main-tabs, .baller-panel, .monitor-panel, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
   .page{
     margin:0;
     width:210mm;
@@ -778,6 +778,91 @@ th{height:26px}
 .admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
 .admin-section .riwayat-table-wrap{max-height:60vh}
 
+/* ================= MONITORING HARIAN & KENDARAAN DI LUAR ================= */
+.monitor-panel{position:relative;z-index:1;width:min(1240px,96%);margin:20px auto 28px;color:#0f172a}
+.monitor-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+ background:#fff;border-radius:18px;padding:16px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.monitor-brand{display:flex;align-items:center;gap:12px}
+.monitor-brand img{height:44px;width:auto;max-width:150px;object-fit:contain}
+.monitor-brand h2{margin:0;font-size:22px;color:#0f172a}
+.monitor-brand p{margin:2px 0 0;font-size:13px;color:#64748b}
+.monitor-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.monitor-head-right label{font-size:12px;font-weight:700;color:#475569}
+.monitor-head-right input[type=date]{padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+.monitor-clock{background:#eff6ff;color:#1e40af;font-weight:800;padding:10px 14px;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.monitor-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+.monitor-stat{background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.2);
+ display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.monitor-stat-label{font-size:15px;color:#64748b}
+.monitor-stat-value{font-size:34px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.1}
+.monitor-stat-unit{font-size:15px;font-weight:700;margin-left:4px}
+.monitor-stat-sub{font-size:12px;color:#94a3b8;margin-top:4px}
+.monitor-stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.ms-ritase .monitor-stat-value{color:#0f172a}.ms-ritase .monitor-stat-icon{background:#f1f5f9}
+.ms-tonase .monitor-stat-value{color:#2563eb}.ms-tonase .monitor-stat-icon{background:#eff6ff}
+.ms-residu .monitor-stat-value{color:#d97706}.ms-residu .monitor-stat-icon{background:#fffbeb}
+.ms-welling .monitor-stat-value{color:#16a34a}.ms-welling .monitor-stat-icon{background:#f0fdf4}
+.monitor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.monitor-toolbar input{width:min(420px,100%);padding:11px 14px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px}
+.monitor-chips{display:flex;gap:8px;flex-wrap:wrap}
+.monitor-chip{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.monitor-chip b{background:#e2e8f0;border-radius:999px;padding:1px 8px;margin-left:4px;font-size:12px}
+.monitor-chip.active{background:#0f172a;color:#fff;border-color:#0f172a}.monitor-chip.active b{background:#ea580c;color:#fff}
+.monitor-judul{color:#fff;font-size:18px;margin:6px 0 12px}
+#monitorBlokStandby{margin-top:26px}
+.truk-status.standby{background:#fff7ed;border-color:#fdba74;color:#c2410c}.truk-status.standby::before{background:#ea580c}
+.monitor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.monitor-empty{grid-column:1/-1;background:rgba(255,255,255,.92);border-radius:16px;padding:30px;text-align:center;color:#475569;font-weight:700}
+/* Kartu kendaraan (gaya Kartu Tanda Masuk UPST RDF Rorotan) */
+.truk-card{position:relative;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.22);
+ display:flex;flex-direction:column;font-family:'Segoe UI',Inter,Arial,Helvetica,sans-serif;color:#0f172a}
+.kt-head{position:relative;height:80px;flex-shrink:0;background:#fff;border-bottom:1px solid #f1f5f9}
+.kt-head::before{content:'';position:absolute;inset:0;background:#475569;clip-path:polygon(66% 0,72% 0,65% 100%,59% 100%)}
+.kt-head-left{position:absolute;inset:0;background:#f97316;clip-path:polygon(0 0,66% 0,59% 100%,0 100%);
+ display:flex;align-items:center;gap:10px;padding:0 16px;color:#fff}
+.kt-head-left img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain;padding:4px;flex-shrink:0}
+.kt-head-text{border-left:2px solid rgba(255,255,255,.85);padding-left:10px;line-height:1.25}
+.kt-head-text i{display:block;font-size:8.5px;font-weight:600}
+.kt-head-text b{display:block;font-size:10.5px;font-weight:800;font-style:italic}
+.kt-head-text small{display:block;font-size:7.5px;font-weight:600;font-style:italic;opacity:.95}
+.kt-head-right{position:absolute;right:12px;top:0;bottom:0;width:25%;display:flex;align-items:center;justify-content:flex-end}
+.kt-head-right img{max-width:100%;max-height:46px;object-fit:contain}
+.kt-head-right b{font-size:13px;font-weight:800;color:#f97316;letter-spacing:.2px}.kt-head-right b span{color:#16a34a}
+.kt-head-right small{font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:.6px;margin-top:2px}
+.kt-body{position:relative;flex:1;padding:16px 20px 14px;display:flex;flex-direction:column;gap:14px}
+.kt-body > *{position:relative;z-index:1}
+.kt-body > .kt-wm,.kt-body > .kt-skyline{position:absolute;z-index:0;pointer-events:none}
+.kt-wm{left:16px;bottom:-6px;font-size:64px;font-weight:900;line-height:1;color:#f1f5f9;letter-spacing:1px}
+.kt-skyline{right:16px;bottom:0;width:38%;height:40px;opacity:.12}
+.kt-id{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kt-loc{font-size:11px;font-weight:700;color:#475569;letter-spacing:.4px}
+.kt-nopol{font-size:24px;font-weight:800;line-height:1.2;margin-top:4px;white-space:nowrap}
+.kt-sub{font-size:14px;font-weight:600;color:#475569;margin-top:2px}
+.kt-id-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.kt-kartu{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.6px}
+.kt-pintu{display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:5px 11px;white-space:nowrap}
+.kt-pintu svg{width:15px;height:15px;color:#fb923c}
+.truk-info{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#fff}
+.truk-info span{display:block;font-size:10px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.3px}
+.truk-info strong{display:block;font-size:14px;font-weight:700;color:#0f172a;margin-top:4px;word-break:break-word}
+.truk-ton{background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:2px 8px;color:#c2410c!important}
+.truk-status{display:flex;align-items:center;gap:9px;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;
+ background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+.truk-status::before{content:'';width:9px;height:9px;border-radius:50%;background:#3b82f6;flex-shrink:0}
+.truk-status.lama{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.truk-status.lama::before{background:#ef4444}
+.truk-status.standby{background:#fff7ed;border-color:#fed7aa;color:#c2410c}.truk-status.standby::before{background:#f97316}
+.truk-actions{display:flex;justify-content:flex-end;gap:8px;min-height:36px}
+.truk-actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#fff;border-radius:10px;
+ padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;color:#0f172a;font-family:inherit}
+.truk-actions button:hover{background:#f8fafc;border-color:#cbd5e1}
+.kt-foot{display:flex;height:40px;flex-shrink:0;font-weight:700}
+.kt-foot-left{background:#475569;color:#fff;font-size:12px;letter-spacing:.3px;display:flex;align-items:center;padding:0 44px 0 20px;
+ clip-path:polygon(0 0,100% 0,82% 100%,0 100%);margin-right:-30px;position:relative;z-index:1}
+.kt-foot-num{flex:1;background:#f97316;color:#0f172a;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;
+ font-family:Consolas,'Courier New',monospace;font-size:16px;letter-spacing:2.5px;font-weight:700}
+@media(max-width:1000px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.monitor-stats,.monitor-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -814,7 +899,8 @@ th{height:26px}
 
 <!-- NAVIGASI UTAMA: SPJ DAN BALLER -->
 <div class="main-tabs">
-  <button type="button" class="main-tab active" id="tabSPJ" onclick="switchMainTab('SPJ')">Surat Perintah Jalan</button>
+  <button type="button" class="main-tab active" id="tabMonitor" onclick="switchMainTab('MONITOR')">Monitoring Harian</button>
+  <button type="button" class="main-tab" id="tabSPJ" onclick="switchMainTab('SPJ')">Surat Perintah Jalan</button>
   <button type="button" class="main-tab" id="tabBaller" onclick="switchMainTab('BALLER')">Penimbangan Baller</button>
 </div>
 <div id="spjTabView">
@@ -1122,6 +1208,67 @@ th{height:26px}
   <div class="baller-actions">
     <button type="button" class="baller-add" onclick="tambahBarisBaller()">＋ Tambah Penimbangan</button>
     <button type="button" class="baller-print" onclick="simpanDanCetakBaller()">Simpan & Cetak Struk Baller</button>
+  </div>
+</section>
+<!-- TAB MONITORING HARIAN: rekap per hari + kendaraan yang sedang di luar -->
+<section class="monitor-panel" id="monitorTabView" style="display:none;">
+  <div class="monitor-head">
+    <div class="monitor-brand">
+      <img src="png/logo_RDF-.png" alt="Logo RDF">
+      <div>
+        <h2>Monitoring Harian</h2>
+        <p>Rekap SPJ Produk per hari &amp; kendaraan yang sedang di luar</p>
+      </div>
+    </div>
+    <div class="monitor-head-right">
+      <label for="monitorTanggal">Tanggal rekap</label>
+      <input type="date" id="monitorTanggal" onchange="renderMonitor()">
+      <div class="monitor-clock" id="monitorJam">--:--:-- WIB</div>
+    </div>
+  </div>
+
+  <div class="monitor-stats">
+    <div class="monitor-stat ms-ritase">
+      <div><div class="monitor-stat-label">Total Ritase</div>
+        <div class="monitor-stat-value" id="mRitase">0<span class="monitor-stat-unit">rit</span></div>
+        <div class="monitor-stat-sub" id="mRitaseSub">&nbsp;</div></div>
+      <div class="monitor-stat-icon">🚚</div>
+    </div>
+    <div class="monitor-stat ms-tonase">
+      <div><div class="monitor-stat-label">Total Tonase</div>
+        <div class="monitor-stat-value" id="mTonase">0<span class="monitor-stat-unit">ton</span></div>
+        <div class="monitor-stat-sub">Seluruh netto SPJ produk</div></div>
+      <div class="monitor-stat-icon">⚖️</div>
+    </div>
+    <div class="monitor-stat ms-residu">
+      <div><div class="monitor-stat-label">Total Residu</div>
+        <div class="monitor-stat-value" id="mResidu">0<span class="monitor-stat-unit">ton</span></div>
+        <div class="monitor-stat-sub" id="mResiduSub">&nbsp;</div></div>
+      <div class="monitor-stat-icon">🗑️</div>
+    </div>
+    <div class="monitor-stat ms-welling">
+      <div><div class="monitor-stat-label">Total Welling Time</div>
+        <div class="monitor-stat-value" id="mWelling">0<span class="monitor-stat-unit">mnt</span></div>
+        <div class="monitor-stat-sub" id="mWellingSub">&nbsp;</div></div>
+      <div class="monitor-stat-icon">⏱️</div>
+    </div>
+  </div>
+
+  <div class="monitor-toolbar">
+    <input type="search" id="monitorCari" placeholder="Cari nomor polisi, driver, pintu, atau tujuan..." oninput="renderMonitor()">
+    <div class="monitor-chips">
+      <button type="button" class="monitor-chip active" data-filter="SEMUA" onclick="pilihFilterMonitor('SEMUA')">Semua</button>
+      <button type="button" class="monitor-chip" data-filter="BERANGKAT" onclick="pilihFilterMonitor('BERANGKAT')">Sudah Berangkat <b id="mJumlahLuar">0</b></button>
+      <button type="button" class="monitor-chip" data-filter="STANDBY" onclick="pilihFilterMonitor('STANDBY')">Standby <b id="mJumlahStandby">0</b></button>
+    </div>
+  </div>
+  <div id="monitorBlokBerangkat">
+    <h3 class="monitor-judul">🚚 Sudah Berangkat (di luar)</h3>
+    <div class="monitor-grid" id="monitorGrid"></div>
+  </div>
+  <div id="monitorBlokStandby">
+    <h3 class="monitor-judul">🅿️ Standby</h3>
+    <div class="monitor-grid" id="monitorGridStandby"></div>
   </div>
 </section>
 <!-- Modal Dialog replace alert / confirm -->
@@ -1636,6 +1783,7 @@ function getDatabase(){
 
 function setDatabase(database){
   localStorage.setItem(DB_KEY, JSON.stringify(database));
+  if(typeof renderMonitor === 'function') renderMonitor();
 }
 
 function updatePreviewLive() {
@@ -1721,6 +1869,11 @@ function simpanDataSPJ(){
 
   try{
     const dataBaru = ambilDataSPJ();
+    // SPJ produk baru = truk berangkat: masuk daftar "Kendaraan Sedang di Luar" sampai SPJ-nya diedit & disimpan.
+    if(dataBaru.tipeSPJ !== 'NON_PRODUK'){
+      dataBaru.statusKendaraan = 'DI_LUAR';
+      dataBaru.waktuKeluar = new Date().toISOString();
+    }
     const database = getDatabase();
 
     database.unshift(dataBaru);
@@ -1871,6 +2024,17 @@ async function updateDataSPJ(){
     dataBaru.waktuUpdate = new Date().toLocaleString('id-ID');
     dataBaru.diperbaruiOleh = currentEmployee.nama;
     dataBaru.diperbaruiOlehId = currentEmployee.idKaryawan;
+
+    // Status kendaraan: SPJ yang masih "di luar" lalu diedit & disimpan = truk sudah kembali (keluar dari daftar).
+    const lama = database[index];
+    if(lama.waktuKeluar) dataBaru.waktuKeluar = lama.waktuKeluar;
+    if(lama.statusKendaraan === 'DI_LUAR'){
+      dataBaru.statusKendaraan = 'KEMBALI';
+      dataBaru.waktuKembali = new Date().toISOString();
+    }else if(lama.statusKendaraan){
+      dataBaru.statusKendaraan = lama.statusKendaraan;
+      if(lama.waktuKembali) dataBaru.waktuKembali = lama.waktuKembali;
+    }
 
     database[index] = dataBaru;
     setDatabase(database);
@@ -2163,16 +2327,195 @@ function ambilNomorStrukBaller(){
 }
 
 function switchMainTab(tab){
-  const spj = document.getElementById('spjTabView');
-  const baller = document.getElementById('ballerTabView');
-  const spjBtn = document.getElementById('tabSPJ');
-  const ballerBtn = document.getElementById('tabBaller');
-  const isBaller = tab === 'BALLER';
-  spj.style.display = isBaller ? 'none' : 'block';
-  baller.style.display = isBaller ? 'block' : 'none';
-  spjBtn.classList.toggle('active',!isBaller);
-  ballerBtn.classList.toggle('active',isBaller);
+  const tabs = {
+    SPJ: ['spjTabView', 'tabSPJ'],
+    BALLER: ['ballerTabView', 'tabBaller'],
+    MONITOR: ['monitorTabView', 'tabMonitor']
+  };
+  Object.entries(tabs).forEach(([key, [viewId, btnId]]) => {
+    document.getElementById(viewId).style.display = key === tab ? 'block' : 'none';
+    document.getElementById(btnId).classList.toggle('active', key === tab);
+  });
+  if(tab === 'MONITOR') renderMonitor();
 }
+
+// ================= MONITORING HARIAN & KENDARAAN DI LUAR =================
+// Sumber data: SPJ produk. Ritase/tonase/residu dihitung per tanggal SPJ (tanggalInput).
+// Welling time = lama truk di luar: waktuKeluar (SPJ dibuat) -> waktuKembali (SPJ diedit & disimpan).
+const MONITOR_BATAS_LAMA_MENIT = 240; // di luar lebih dari 4 jam ditandai merah
+
+function formatDurasi(menit){
+  menit = Math.max(0, Math.round(menit));
+  const j = Math.floor(menit / 60), m = menit % 60;
+  if(!j) return m + ' mnt';
+  return j + ' j ' + String(m).padStart(2, '0') + ' mnt';
+}
+function formatTon(kg){
+  return (kg / 1000).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatJam(iso){
+  if(!iso) return '-';
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') + ' WIB';
+}
+function isResidu(d){ return String(d.keterangan || '').toUpperCase().startsWith('RESIDU'); }
+
+let monitorFilter = 'SEMUA';
+function renderMonitor(){
+  const view = document.getElementById('monitorTabView');
+  if(!view || view.style.display === 'none') return;
+
+  const inputTgl = document.getElementById('monitorTanggal');
+  if(!inputTgl.value) inputTgl.value = tanggalISOHariIni();
+  const tgl = inputTgl.value;
+  const semua = getDatabase().filter(d => d.tipeSPJ !== 'NON_PRODUK');
+  const hariIni = semua.filter(d => d.tanggalInput === tgl);
+
+  // Ringkasan harian
+  const ritase = hariIni.length;
+  const totalKg = hariIni.reduce((s, d) => s + angka(d.netto), 0);
+  const residu = hariIni.filter(isResidu);
+  const residuKg = residu.reduce((s, d) => s + angka(d.netto), 0);
+  const kembali = hariIni.filter(d => d.waktuKeluar && d.waktuKembali);
+  const wellingMenit = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
+  const masihLuarHariIni = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR').length;
+
+  const unit = u => `<span class="monitor-stat-unit">${u}</span>`;
+  document.getElementById('mRitase').innerHTML = ritase + unit('rit');
+  document.getElementById('mRitaseSub').textContent = masihLuarHariIni ? masihLuarHariIni + ' rit masih di luar' : 'Semua rit sudah kembali';
+  document.getElementById('mTonase').innerHTML = formatTon(totalKg) + unit('ton');
+  document.getElementById('mResidu').innerHTML = formatTon(residuKg) + unit('ton');
+  document.getElementById('mResiduSub').textContent = residu.length + ' rit residu';
+  document.getElementById('mWelling').innerHTML = formatDurasi(wellingMenit).replace(/(\d+) (j|mnt)/g, (_, n, u) => n + unit(u) + ' ');
+  document.getElementById('mWellingSub').textContent = kembali.length
+    ? 'Rata-rata ' + formatDurasi(wellingMenit / kembali.length) + ' / rit (' + kembali.length + ' rit kembali)'
+    : 'Belum ada rit yang kembali';
+
+  // ===== Daftar kendaraan: Sudah Berangkat (SPJ terbuka) & Standby (truk terdaftar yang tidak di luar) =====
+  const samaNopol = (a, b) => a && b && String(a).replace(/\s/g, '').toUpperCase() === String(b).replace(/\s/g, '').toUpperCase();
+  const q = (document.getElementById('monitorCari').value || '').trim().toLowerCase();
+  const cocok = obj => !q || [obj.nopol, obj.pengemudi, obj.nopin, obj.lokasi, obj.jenis, obj.rfid]
+    .some(v => String(v || '').toLowerCase().includes(q));
+  const rfidDb = getRFIDDatabase();
+  const sekarang = Date.now();
+
+  const diLuar = semua
+    .filter(d => d.statusKendaraan === 'DI_LUAR')
+    .sort((a, b) => String(a.waktuKeluar).localeCompare(String(b.waktuKeluar)));
+  const standby = rfidDb
+    .filter(t => !diLuar.some(d => samaNopol(d.nopol, t.nopol)))
+    .map(t => {
+      // Rit terakhir yang sudah kembali, untuk info "standby sejak"
+      const terakhir = semua
+        .filter(d => samaNopol(d.nopol, t.nopol) && d.waktuKembali)
+        .sort((a, b) => String(b.waktuKembali).localeCompare(String(a.waktuKembali)))[0];
+      return { ...t, kembaliSejak: terakhir ? terakhir.waktuKembali : null };
+    })
+    .sort((a, b) => String(a.nopin || a.nopol).localeCompare(String(b.nopin || b.nopol), 'id', { numeric: true }));
+
+  document.getElementById('mJumlahLuar').textContent = diLuar.length;
+  document.getElementById('mJumlahStandby').textContent = standby.length;
+  document.getElementById('monitorBlokBerangkat').style.display = monitorFilter === 'STANDBY' ? 'none' : 'block';
+  document.getElementById('monitorBlokStandby').style.display = monitorFilter === 'BERANGKAT' ? 'none' : 'block';
+
+  // Kartu kendaraan (gaya Kartu Tanda Masuk UPST RDF Rorotan)
+  const skyline = `<svg class="kt-skyline" viewBox="0 0 200 40" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g fill="#0f172a">
+    <rect x="0" y="22" width="10" height="18"/><rect x="12" y="14" width="8" height="26"/><rect x="22" y="26" width="12" height="14"/>
+    <rect x="36" y="10" width="9" height="30"/><rect x="47" y="20" width="12" height="20"/>
+    <polygon points="68,40 68,18 70,18 71,3 72,0 73,3 74,18 76,18 76,40"/><rect x="63" y="34" width="18" height="6"/>
+    <rect x="84" y="16" width="9" height="24"/><rect x="95" y="24" width="12" height="16"/><rect x="109" y="8" width="9" height="32"/>
+    <rect x="120" y="20" width="13" height="20"/><rect x="135" y="12" width="8" height="28"/><rect x="145" y="24" width="12" height="16"/>
+    <rect x="159" y="16" width="10" height="24"/><rect x="171" y="26" width="14" height="14"/><rect x="187" y="18" width="13" height="22"/></g></svg>`;
+  const ikonPintu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14 12h.01"/></svg>';
+  const kartu = ({ nopol, nopin, jenis, kode, isi }) => `
+    <div class="truk-card">
+      <div class="kt-head">
+        <div class="kt-head-left">
+          <img src="png/Logo_DKI_warna.png" alt="DKI Jakarta">
+          <div class="kt-head-text">
+            <i>UNIT PENGELOLA SAMPAH TERPADU</i>
+            <b>DINAS LINGKUNGAN HIDUP</b>
+            <b>PROVINSI DKI JAKARTA</b>
+            <small>Jl. Inspeksi Kanal Timur Kel. Rorotan</small>
+          </div>
+        </div>
+        <div class="kt-head-right"><img src="png/logo_RDF-.png" alt="UPST RDF Jakarta"></div>
+      </div>
+      <div class="kt-body">
+        <div class="kt-wm">RDF</div>${skyline}
+        <div class="kt-id">
+          <div>
+            <div class="kt-loc">CILINCING, JAKARTA UTARA</div>
+            <div class="kt-nopol">${escAdmin(nopol || '-')}</div>
+            <div class="kt-sub">${escAdmin(jenis || '')}</div>
+          </div>
+          <div class="kt-id-right">
+            <div class="kt-kartu">KARTU TANDA MASUK</div>
+            ${nopin ? `<div class="kt-pintu">${ikonPintu}Pintu ${escAdmin(nopin)}</div>` : ''}
+          </div>
+        </div>
+        ${isi}
+      </div>
+      <div class="kt-foot"><div class="kt-foot-left">UPST RDF ROROTAN</div><div class="kt-foot-num">${escAdmin(kode || '-')}</div></div>
+    </div>`;
+  const kosong = (total, pesan) => `<div class="monitor-empty">${total ? 'Tidak ada kendaraan yang cocok dengan pencarian.' : pesan}</div>`;
+
+  const tampilLuar = diLuar.filter(cocok);
+  document.getElementById('monitorGrid').innerHTML = !tampilLuar.length
+    ? kosong(diLuar.length, '✅ Tidak ada kendaraan yang sedang di luar.')
+    : tampilLuar.map(d => {
+      const menit = (sekarang - new Date(d.waktuKeluar)) / 60000;
+      const truk = rfidDb.find(t => samaNopol(t.nopol, d.nopol));
+      const tanggalBeda = d.tanggalInput && d.tanggalInput !== tanggalISOHariIni()
+        ? ' (' + new Date(d.tanggalInput + 'T00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ')' : '';
+      return kartu({
+        nopol: d.nopol, nopin: d.nopin, jenis: d.jenis,
+        kode: (truk && truk.rfid) || String(d.id).split('-')[1],
+        isi: `
+        <div class="truk-info">
+          <div><span>Driver</span><strong>${escAdmin(d.pengemudi || '-')}</strong></div>
+          <div><span>Jam Keluar</span><strong>${formatJam(d.waktuKeluar)}${tanggalBeda}</strong></div>
+          <div><span>Tonase (Ton)</span><strong class="truk-ton">${angka(d.netto) ? formatTon(angka(d.netto)) : '-'}</strong></div>
+        </div>
+        <div class="truk-status${menit > MONITOR_BATAS_LAMA_MENIT ? ' lama' : ''}">Menuju ${escAdmin(d.lokasi || '-')} (${formatDurasi(menit)})</div>
+        <div class="truk-actions">
+          <button type="button" data-id="${escAdmin(d.id)}" onclick="editDariMonitor(this.dataset.id)" title="Edit SPJ lalu simpan untuk menandai truk sudah kembali">✏️ Tandai Kembali</button>
+        </div>`
+      });
+    }).join('');
+
+  const tampilStandby = standby.filter(cocok);
+  document.getElementById('monitorGridStandby').innerHTML = !tampilStandby.length
+    ? kosong(standby.length, rfidDb.length ? '🚚 Semua truk sedang berangkat.' : 'Belum ada truk terdaftar. Tambahkan lewat Menu Admin → RFID Truck.')
+    : tampilStandby.map(t => kartu({
+      nopol: t.nopol, nopin: t.nopin, jenis: t.jenis, kode: t.rfid,
+      isi: `
+        <div class="truk-info">
+          <div><span>Driver</span><strong>${escAdmin(t.pengemudi || '-')}</strong></div>
+          <div><span>Kembali</span><strong>${t.kembaliSejak ? formatJam(t.kembaliSejak) : '-'}</strong></div>
+          <div><span>Rit Hari Ini</span><strong>${hariIni.filter(d => samaNopol(d.nopol, t.nopol)).length}</strong></div>
+        </div>
+        <div class="truk-status standby">Standby di RDF Rorotan${t.kembaliSejak ? ' (' + formatDurasi((sekarang - new Date(t.kembaliSejak)) / 60000) + ')' : ''}</div>`
+    })).join('');
+}
+
+function pilihFilterMonitor(f){
+  monitorFilter = f;
+  document.querySelectorAll('.monitor-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  renderMonitor();
+}
+
+function editDariMonitor(id){
+  switchMainTab('SPJ');
+  editSPJ(id);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function tickMonitor(){
+  const jam = document.getElementById('monitorJam');
+  if(jam) jam.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false }) + ' WIB';
+}
+setInterval(tickMonitor, 1000);
+setInterval(renderMonitor, 30000); // durasi "di luar" diperbarui tiap 30 detik
 function initBaller(){
   const dateInput = document.getElementById('ballerTanggal');
   if(dateInput && !dateInput.value) dateInput.value = tanggalISOHariIni();
@@ -2787,6 +3130,7 @@ window.onload = function() {
   switchMode('PRODUK');
   initBaller();
   initRFIDAuth();
+  switchMainTab('MONITOR'); // halaman utama
 };
 
 </script>
@@ -2927,6 +3271,7 @@ function bindList(path, localKey, keyOf, sortFn, after, opts = {}){
     localStorage.setItem(localKey, JSON.stringify(arr));
     if(after) after(arr);
     if(typeof window.adminRefresh === 'function') window.adminRefresh(path);
+    if((path === 'spj' || path === 'rfidTruck') && typeof window.renderMonitor === 'function') window.renderMonitor();
   }, laporGagal('Gagal membaca data ' + path));
 }
 
