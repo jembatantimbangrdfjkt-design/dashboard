@@ -2028,7 +2028,12 @@ async function updateDataSPJ(){
     // Status kendaraan: SPJ yang masih "di luar" lalu diedit & disimpan = truk sudah kembali (keluar dari daftar).
     const lama = database[index];
     if(lama.waktuKeluar) dataBaru.waktuKeluar = lama.waktuKeluar;
-    if(lama.statusKendaraan === 'DI_LUAR'){
+    if(!lama.statusKendaraan && lama.tipeSPJ !== 'NON_PRODUK' && !lama.waktuUpdate){
+      // SPJ lama (sebelum fitur monitoring) yang baru pertama kali diedit = truk kembali sekarang
+      dataBaru.waktuKeluar = waktuDariIdSPJ(lama.id);
+      dataBaru.statusKendaraan = 'KEMBALI';
+      dataBaru.waktuKembali = new Date().toISOString();
+    }else if(lama.statusKendaraan === 'DI_LUAR'){
       dataBaru.statusKendaraan = 'KEMBALI';
       dataBaru.waktuKembali = new Date().toISOString();
     }else if(lama.statusKendaraan){
@@ -2359,6 +2364,42 @@ function formatJam(iso){
 }
 function isResidu(d){ return String(d.keterangan || '').toUpperCase().startsWith('RESIDU'); }
 
+// SPJ yang dibuat sebelum fitur ini tidak punya statusKendaraan. Statusnya diturunkan:
+// belum pernah diedit = masih di luar; sudah diedit = sudah kembali (jam kembali = waktuUpdate).
+// Jam keluar diambil dari ID SPJ (SPJ-<milidetik>-xxxxx).
+function waktuDariIdSPJ(id){
+  const ms = Number(String(id || '').split('-')[1]);
+  return ms > 1e12 ? new Date(ms).toISOString() : null;
+}
+function parseWaktuLokal(str){ // format toLocaleString('id-ID'): "23/12/2026, 16.00.29"
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?/.exec(String(str || '').trim());
+  return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).toISOString() : null;
+}
+const kunciNopol = v => String(v || '').replace(/\s/g, '').toUpperCase();
+function statusKendaraanEfektif(list){
+  const hasil = list.map(d => {
+    const r = { ...d };
+    if(!r.waktuKeluar) r.waktuKeluar = waktuDariIdSPJ(r.id);
+    if(!r.statusKendaraan){
+      if(r.waktuUpdate){ r.statusKendaraan = 'KEMBALI'; r.waktuKembali = parseWaktuLokal(r.waktuUpdate); }
+      // Tanpa edit lebih dari 24 jam = data lama yang tidak pernah ditutup, bukan truk yang masih di luar.
+      else r.statusKendaraan = r.waktuKeluar && Date.now() - new Date(r.waktuKeluar) < 24 * 3600000 ? 'DI_LUAR' : 'SELESAI';
+    }
+    return r;
+  });
+  // Satu truk tidak mungkin di luar dua kali: SPJ "di luar" yang sudah disusul SPJ lebih baru untuk truk yang sama dianggap selesai.
+  const terbaru = {};
+  hasil.forEach(r => {
+    const k = kunciNopol(r.nopol);
+    if(k && r.waktuKeluar && (!terbaru[k] || r.waktuKeluar > terbaru[k])) terbaru[k] = r.waktuKeluar;
+  });
+  hasil.forEach(r => {
+    const k = kunciNopol(r.nopol);
+    if(r.statusKendaraan === 'DI_LUAR' && (!k || r.waktuKeluar < terbaru[k])) r.statusKendaraan = 'SELESAI';
+  });
+  return hasil;
+}
+
 let monitorFilter = 'SEMUA';
 function renderMonitor(){
   const view = document.getElementById('monitorTabView');
@@ -2367,7 +2408,7 @@ function renderMonitor(){
   const inputTgl = document.getElementById('monitorTanggal');
   if(!inputTgl.value) inputTgl.value = tanggalISOHariIni();
   const tgl = inputTgl.value;
-  const semua = getDatabase().filter(d => d.tipeSPJ !== 'NON_PRODUK');
+  const semua = statusKendaraanEfektif(getDatabase().filter(d => d.tipeSPJ !== 'NON_PRODUK'));
   const hariIni = semua.filter(d => d.tanggalInput === tgl);
 
   // Ringkasan harian
@@ -2376,7 +2417,10 @@ function renderMonitor(){
   const residu = hariIni.filter(isResidu);
   const residuKg = residu.reduce((s, d) => s + angka(d.netto), 0);
   const kembali = hariIni.filter(d => d.waktuKeluar && d.waktuKembali);
-  const wellingMenit = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
+  const menitSelesai = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
+  const berjalan = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR' && d.waktuKeluar);
+  const menitBerjalan = berjalan.reduce((s, d) => s + (Date.now() - new Date(d.waktuKeluar)) / 60000, 0);
+  const wellingMenit = menitSelesai + menitBerjalan;
   const masihLuarHariIni = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR').length;
 
   const unit = u => `<span class="monitor-stat-unit">${u}</span>`;
@@ -2386,9 +2430,10 @@ function renderMonitor(){
   document.getElementById('mResidu').innerHTML = formatTon(residuKg) + unit('ton');
   document.getElementById('mResiduSub').textContent = residu.length + ' rit residu';
   document.getElementById('mWelling').innerHTML = formatDurasi(wellingMenit).replace(/(\d+) (j|mnt)/g, (_, n, u) => n + unit(u) + ' ');
-  document.getElementById('mWellingSub').textContent = kembali.length
-    ? 'Rata-rata ' + formatDurasi(wellingMenit / kembali.length) + ' / rit (' + kembali.length + ' rit kembali)'
+  const infoSelesai = kembali.length
+    ? 'Rata-rata ' + formatDurasi(menitSelesai / kembali.length) + ' / rit kembali'
     : 'Belum ada rit yang kembali';
+  document.getElementById('mWellingSub').textContent = infoSelesai + (berjalan.length ? ' · ' + berjalan.length + ' rit masih berjalan' : '');
 
   // ===== Daftar kendaraan: Sudah Berangkat (SPJ terbuka) & Standby (truk terdaftar yang tidak di luar) =====
   const samaNopol = (a, b) => a && b && String(a).replace(/\s/g, '').toUpperCase() === String(b).replace(/\s/g, '').toUpperCase();
@@ -2494,7 +2539,7 @@ function renderMonitor(){
           <div><span>Kembali</span><strong>${t.kembaliSejak ? formatJam(t.kembaliSejak) : '-'}</strong></div>
           <div><span>Rit Hari Ini</span><strong>${hariIni.filter(d => samaNopol(d.nopol, t.nopol)).length}</strong></div>
         </div>
-        <div class="truk-status standby">Standby di RDF Rorotan${t.kembaliSejak ? ' (' + formatDurasi((sekarang - new Date(t.kembaliSejak)) / 60000) + ')' : ''}</div>`
+        <div class="truk-status standby">Standby di RDF Rorotan${t.kembaliSejak && sekarang - new Date(t.kembaliSejak) < 24 * 3600000 ? ' (' + formatDurasi((sekarang - new Date(t.kembaliSejak)) / 60000) + ')' : ''}</div>`
     })).join('');
 }
 
