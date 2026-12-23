@@ -777,6 +777,16 @@ th{height:26px}
 #adminOverlay #employeeList{max-height:none;font-size:13px;margin-top:14px}
 .admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
 .admin-section .riwayat-table-wrap{max-height:60vh}
+
+/* ================= SPJ: FORM KIRI, PRATINJAU KANAN (layar lebar saja; cetak tidak berubah) ================= */
+@media screen and (min-width:1200px){
+  #spjTabView{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;width:min(1640px,97%);margin:0 auto}
+  #spjTabView > .toolbar{width:auto;margin:20px 0 28px}
+  #spjTabView > .page{zoom:.72;margin:28px 0;position:sticky;top:12px}
+}
+@media screen and (min-width:1200px) and (max-width:1439px){
+  #spjTabView > .page{zoom:.6}
+}
 .log-edit{white-space:nowrap;line-height:1.3;padding:2px 0}.log-edit + .log-edit{border-top:1px dashed rgba(148,163,184,.5);margin-top:3px;padding-top:4px}
 .log-edit small{opacity:.75}
 
@@ -843,7 +853,6 @@ th{height:26px}
 .kt-id-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
 .kt-kartu{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.6px}
 .kt-pintu{display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:5px 11px;white-space:nowrap}
-.kt-pintu svg{width:15px;height:15px;color:#fb923c}
 .kt-produk{background:#fff7ed;border:1px solid #fdba74;color:#c2410c;font-weight:700;font-size:12px;border-radius:8px;padding:4px 10px;
  white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 .truk-info{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#fff}
@@ -2422,7 +2431,7 @@ function switchMainTab(tab){
     MONITOR: ['monitorTabView', 'tabMonitor']
   };
   Object.entries(tabs).forEach(([key, [viewId, btnId]]) => {
-    document.getElementById(viewId).style.display = key === tab ? 'block' : 'none';
+    document.getElementById(viewId).style.display = key === tab ? '' : 'none'; // '' = ikuti CSS (SPJ memakai grid)
     document.getElementById(btnId).classList.toggle('active', key === tab);
   });
   if(tab === 'MONITOR') renderMonitor();
@@ -2556,7 +2565,6 @@ function renderMonitor(){
     <rect x="84" y="16" width="9" height="24"/><rect x="95" y="24" width="12" height="16"/><rect x="109" y="8" width="9" height="32"/>
     <rect x="120" y="20" width="13" height="20"/><rect x="135" y="12" width="8" height="28"/><rect x="145" y="24" width="12" height="16"/>
     <rect x="159" y="16" width="10" height="24"/><rect x="171" y="26" width="14" height="14"/><rect x="187" y="18" width="13" height="22"/></g></svg>`;
-  const ikonPintu = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14 12h.01"/></svg>';
   const kartu = ({ nopol, nopin, jenis, kode, isi, produk }) => `
     <div class="truk-card">
       <div class="kt-head">
@@ -2581,7 +2589,7 @@ function renderMonitor(){
           </div>
           <div class="kt-id-right">
             <div class="kt-kartu">KARTU TANDA MASUK</div>
-            ${nopin ? `<div class="kt-pintu">${ikonPintu}Pintu ${escAdmin(nopin)}</div>` : ''}
+            ${nopin ? `<div class="kt-pintu">${escAdmin(nopin)}</div>` : ''}
             ${produk ? `<div class="kt-produk" title="Jenis produk">📦 ${escAdmin(produk)}</div>` : ''}
           </div>
         </div>
