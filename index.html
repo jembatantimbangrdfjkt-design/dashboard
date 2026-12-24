@@ -725,17 +725,45 @@ th{height:26px}
 
 
 /* ===== AUTENTIKASI RFID KARYAWAN ===== */
-#rfidLoginOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#020617,#102b52,#1d4ed8);font-family:Arial,sans-serif}
-.rfid-auth-card{width:min(460px,100%);background:#fff;color:#0f172a;border-radius:22px;padding:30px;box-shadow:0 25px 70px rgba(0,0,0,.35)}
-.rfid-auth-logo{text-align:center;margin-bottom:22px}.rfid-auth-logo img{width:105px;max-height:75px;object-fit:contain}.rfid-auth-logo h2{margin:12px 0 4px;font-size:22px;color:#12366b}.rfid-auth-logo p{margin:0;color:#64748b;font-size:12px;letter-spacing:.7px}
-.rfid-auth-icon{width:78px;height:78px;border-radius:50%;margin:0 auto 16px;background:#eaf2ff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:36px}
-.rfid-auth-card label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px;color:#334155}
-.rfid-auth-card input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:0 0 10px}
-.rfid-auth-card input:focus{outline:2px solid #93c5fd;border-color:#2563eb}
-.rfid-auth-status{text-align:center;border-radius:9px;background:#f1f5f9;padding:11px;color:#475569;font-size:13px;margin:14px 0}
-.rfid-auth-status.ok{background:#dcfce7;color:#166534}.rfid-auth-status.bad{background:#fee2e2;color:#991b1b}
-.rfid-auth-btn{width:100%;border:0;border-radius:10px;padding:12px 15px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;margin:5px 0}
-.rfid-auth-btn.secondary{background:#e2e8f0;color:#1e293b}.rfid-auth-small{font-size:11px;color:#64748b;text-align:center;line-height:1.5;margin-top:12px}
+@font-face{font-family:"Archivo";src:url("font/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+#rfidLoginOverlay{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow-y:auto;background:#222d3a;color:#fff;font-family:"Archivo",Arial,sans-serif}
+#rfidLoginOverlay *{box-sizing:border-box}
+.login-hero{position:relative;flex:1 0 240px;overflow:hidden;border-bottom:8px solid #e04e1b;background:#3b4a58}
+.login-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.login-slide.aktif{opacity:1}
+.login-top{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 5% 0}
+.login-logo{display:flex;align-items:center;height:64px;padding:8px 14px;background:rgba(255,255,255,.92)}
+.login-logo img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.login-admin-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border:0;border-radius:0;background:#222d3a;color:#fff;font:600 16px/1 "Archivo",Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.login-admin-btn:hover{background:#33414f}
+.login-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center}
+.login-dots button{width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.login-dots button::before{content:"";display:block;width:28px;height:5px;margin:auto;background:#fff;opacity:.6;box-shadow:0 0 4px rgba(0,0,0,.6)}
+.login-dots button[aria-current="true"]::before{background:#e04e1b;opacity:1}
+.login-panel{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:56px 5% 60px}
+.login-panel h1{margin:0 0 20px;font-size:clamp(36px,4.5vw,76px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.025em;color:#fff}
+.login-panel h2{margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:700;font-stretch:105%;color:#fff}
+.login-panel p{margin:0;font-size:16px;line-height:1.5;color:#c9d1d9}
+.login-form p{font-size:18px}
+.login-form label{display:block;margin:16px 0 8px;font-size:16px;font-weight:600;color:#fff}
+.login-field{display:flex;gap:10px}
+.login-field input{flex:1;min-width:0;height:70px;margin:0;padding:0 22px;border:0;border-radius:0;background:#fff;color:#1b2430;font:500 20px "Archivo",Arial,sans-serif}
+.login-field input::placeholder{color:#3d4855;opacity:1}
+.login-field button{flex:0 0 170px;height:70px;border:0;border-radius:0;background:#c93a12;color:#fff;font:700 21px "Archivo",Arial,sans-serif;cursor:pointer}
+.login-field button:hover{background:#ad300d}
+#rfidLoginOverlay :focus-visible{outline:3px solid #ff9a6b;outline-offset:2px}
+.rfid-auth-status{min-height:24px;margin-top:14px;font-size:16px;line-height:1.5;font-weight:600;color:#fff}
+.rfid-auth-status.ok{color:#8ee6a8}.rfid-auth-status.bad{color:#ffb3a1}
+@media (max-width:800px){
+  .login-hero{border-bottom-width:6px}
+  .login-top{padding-top:14px}.login-logo{height:48px;min-width:0;padding:7px 10px}
+  .login-admin-btn{padding:0 14px;font-size:14px}
+  .login-panel{grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 5% 64px}
+  .login-panel h1{margin-bottom:12px}.login-panel h2{font-size:24px;margin-bottom:8px}.login-form p{font-size:16px}
+  .login-field input{height:58px;padding:0 14px;font-size:17px}.login-field button{flex-basis:104px;height:58px;font-size:18px}
+}
+@media (min-width:801px) and (max-height:760px){.login-panel{padding-top:32px;padding-bottom:56px}}
+@media (prefers-reduced-motion:reduce){.login-slide{transition:none}}
 #employeeList{font-size:12px;color:#334155;margin-top:10px;max-height:130px;overflow:auto}
 .employee-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e2e8f0}
 .employee-row button{border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:4px 8px;cursor:pointer}
@@ -894,21 +922,38 @@ th{height:26px}
 
 <!-- LOGIN RFID KARYAWAN: aplikasi terkunci sampai identitas tervalidasi -->
 <div id="rfidLoginOverlay">
-  <div class="rfid-auth-card">
-    <div class="rfid-auth-logo">
-      <img src="png/logo_RDF-.png" alt="Logo RDF Jakarta" onerror="this.style.display='none'">
-      <h2>RDF JAKARTA</h2>
-      <p>SISTEM SURAT PERINTAH JALAN</p>
+  <div class="login-hero">
+    <!-- Foto latar bergantian. Tambah/hapus foto cukup dengan menambah/menghapus baris <img class="login-slide">. -->
+    <div id="loginSlides">
+      <img class="login-slide aktif" src="img/login/rdf-udara-1.jpg" alt="" style="object-position:50% 65%">
+      <img class="login-slide" src="img/login/rdf-udara-2.jpg" alt="" style="object-position:50% 35%">
+      <img class="login-slide" src="png/rdf jakarta 1.jpg" alt="" style="object-position:50% 32%">
+      <img class="login-slide" src="img/login/rdf-ilustrasi.webp" alt="" style="object-position:50% 50%">
     </div>
-    <div class="rfid-auth-icon">▣</div>
-    <h3 style="text-align:center;margin:0 0 5px">Login Petugas</h3>
-    <p style="text-align:center;color:#64748b;font-size:13px;margin:0">Tempelkan ID Card RFID karyawan pada reader USB.</p>
-    <label for="rfidLoginInput">UID Kartu RFID</label>
-    <input id="rfidLoginInput" type="text" autocomplete="off" placeholder="Menunggu tap kartu RFID..." autofocus>
-    <div id="rfidLoginStatus" class="rfid-auth-status">Sistem siap. Silakan tap kartu.</div>
-    <button class="rfid-auth-btn" type="button" onclick="prosesLoginRFID()">LOGIN</button>
-    <button class="rfid-auth-btn secondary" type="button" onclick="bukaMenuAdmin()">🔒 Menu Admin</button>
-    <div class="rfid-auth-small">Gunakan kartu RFID karyawan yang telah terdaftar. Kartu yang tidak dikenali tidak dapat mengakses aplikasi.</div>
+    <div class="login-top">
+      <div class="login-logo"><img src="png/logo_RDF-.png" alt="RDF Jakarta"></div>
+      <button class="login-admin-btn" type="button" onclick="bukaMenuAdmin()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Menu Admin
+      </button>
+    </div>
+    <div id="loginDots" class="login-dots"></div>
+  </div>
+  <div class="login-panel">
+    <div>
+      <h1>Sistem Surat<br>Perintah Jalan</h1>
+      <p>Gunakan kartu RFID karyawan yang telah terdaftar.<br>Kartu yang tidak dikenali tidak dapat mengakses aplikasi.</p>
+    </div>
+    <div class="login-form">
+      <h2>Login Petugas</h2>
+      <p>Tempelkan ID Card RFID karyawan pada reader USB.</p>
+      <label for="rfidLoginInput">UID Kartu RFID</label>
+      <div class="login-field">
+        <input id="rfidLoginInput" type="text" autocomplete="off" placeholder="Menunggu tap kartu RFID..." autofocus>
+        <button type="button" onclick="prosesLoginRFID()">Login</button>
+      </div>
+      <div id="rfidLoginStatus" class="rfid-auth-status" role="status">Sistem siap. Silakan tap kartu.</div>
+    </div>
   </div>
 </div>
 <div id="sessionBar">
@@ -3272,6 +3317,31 @@ async function gantiPinAdmin(){
   }
 }
 
+// Foto latar halaman login berganti otomatis; garis di bawah foto untuk memilih langsung.
+const JEDA_SLIDE_LOGIN = 6000;
+function initSlideLogin(){
+  const slides=[...document.querySelectorAll('#loginSlides .login-slide')];
+  const dots=document.getElementById('loginDots');
+  if(slides.length<2) return;
+  let aktif=0, timer;
+  const tampilkan=i=>{
+    aktif=i;
+    slides.forEach((s,n)=>s.classList.toggle('aktif',n===i));
+    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',String(n===i)));
+    clearTimeout(timer);
+    timer=setTimeout(()=>tampilkan((aktif+1)%slides.length),JEDA_SLIDE_LOGIN);
+  };
+  slides.forEach((s,i)=>{
+    const dot=document.createElement('button');
+    dot.type='button';
+    dot.setAttribute('aria-label','Tampilkan foto '+(i+1));
+    dot.addEventListener('mousedown',e=>e.preventDefault()); // fokus tetap di kolom RFID agar tap kartu terbaca
+    dot.addEventListener('click',()=>tampilkan(i));
+    dots.appendChild(dot);
+  });
+  tampilkan(0);
+}
+
 function initRFIDAuth(){
   const saved=sessionStorage.getItem(EMPLOYEE_SESSION_KEY);
   if(saved){
@@ -3297,6 +3367,7 @@ window.onload = function() {
   switchMode('PRODUK');
   initBaller();
   initRFIDAuth();
+  initSlideLogin();
   switchMainTab('MONITOR'); // halaman utama
 };
 
