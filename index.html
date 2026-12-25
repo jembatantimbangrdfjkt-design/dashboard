@@ -1873,12 +1873,41 @@ const ttdMengetahui = document.getElementById('ttdMengetahui');
 mengetahuiSelect.addEventListener('change', function(){
   pMengetahui.textContent = this.value;
 
-  if(this.value.toUpperCase() === 'AHMAD RAFI'){
-    ttdMengetahui.src = 'png/TTD AHMAD RAFI.png';
-  }else{
-    ttdMengetahui.src = 'png/TTD RUFIDI.png';
-  }
+  pasangTtdMengetahui(this.value);
 });
+
+// Kedua gambar tanda tangan dimuat sejak halaman dibuka agar sudah siap saat dibutuhkan.
+const FILE_TTD = { rafi: 'png/TTD AHMAD RAFI.png', rufidi: 'png/TTD RUFIDI.png' };
+const ttdPramuat = Object.values(FILE_TTD).map(src => { const img = new Image(); img.src = src; return img; });
+
+function pasangTtdMengetahui(nama){
+  const file = String(nama || '').trim().toUpperCase() === 'AHMAD RAFI' ? FILE_TTD.rafi : FILE_TTD.rufidi;
+  if(ttdMengetahui.dataset.file === file) return; // sudah terpasang: jangan dimuat ulang
+  ttdMengetahui.dataset.file = file;
+  ttdMengetahui.src = file;
+}
+pasangTtdMengetahui(mengetahuiSelect.value);
+
+// Tunggu gambar tanda tangan benar-benar siap sebelum mencetak; dicoba maksimal 3 kali bila gagal dimuat.
+async function tungguTtdSiap(){
+  for(let i = 0; i < 3; i++){
+    if(i) ttdMengetahui.src = ttdMengetahui.dataset.file + '?ulang=' + Date.now();
+    let timer;
+    try{
+      await Promise.race([
+        ttdMengetahui.decode(),
+        new Promise((_, tolak) => { timer = setTimeout(() => tolak(new Error('waktu habis')), 5000); })
+      ]);
+      return true;
+    }catch(err){
+      console.warn('Tanda tangan belum siap:', err);
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+  showModal('Tanda Tangan Gagal Dimuat', 'Dokumen belum dicetak karena gambar tanda tangan gagal dimuat. Periksa koneksi, lalu cetak lewat tombol Print Ulang di riwayat SPJ.', 'danger');
+  return false;
+}
 
 function getDatabase(){
   return JSON.parse(localStorage.getItem(DB_KEY)) || [];
@@ -2024,7 +2053,7 @@ async function simpanDanCetak(){
   }else{
     showModal('Tersimpan, Belum Tersinkron', PESAN_SINKRON[status] + ' Dokumen akan dicetak sebentar lagi.', 'warning');
   }
-  setTimeout(() => window.print(), 900);
+  setTimeout(async () => { if(await tungguTtdSiap()) window.print(); }, 900);
 }
 
 function printBruttoTarreNetto(){
@@ -2091,11 +2120,7 @@ function isiPreview(data){
   document.getElementById('pMengetahui').textContent =
     data.mengetahui || 'Rufidi C';
 
-  if((data.mengetahui || '').toUpperCase() === 'AHMAD RAFI'){
-    document.getElementById('ttdMengetahui').src = 'png/TTD AHMAD RAFI.png';
-  }else{
-    document.getElementById('ttdMengetahui').src = 'png/TTD RUFIDI.png';
-  }
+  pasangTtdMengetahui(data.mengetahui);
 }
 
 async function updateDataSPJ(){
@@ -2262,9 +2287,9 @@ function printUlangSPJ(id){
   switchMainTab('SPJ');
   isiPreview(data);
 
-  setTimeout(() => {
+  setTimeout(async () => {
     try{
-      window.print();
+      if(await tungguTtdSiap()) window.print();
     }finally{
       isiPreview(isianForm);
       switchMainTab(tabAsal);
