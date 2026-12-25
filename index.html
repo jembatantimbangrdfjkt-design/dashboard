@@ -605,7 +605,7 @@ th{height:26px}
 @media print{
   body{background:white}
   body::before{display:none}
-  #sessionBar, .toolbar, .main-tabs, .baller-panel, .monitor-panel, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
+  #sessionBar, .toolbar, .main-tabs, .baller-panel, .monitor-panel, .riwayat-terbaru, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
   .page{
     margin:0;
     width:210mm;
@@ -826,6 +826,12 @@ th{height:26px}
 }
 .log-edit{white-space:nowrap;line-height:1.3;padding:2px 0}.log-edit + .log-edit{border-top:1px dashed rgba(148,163,184,.5);margin-top:3px;padding-top:4px}
 .log-edit small{opacity:.75}
+
+/* ================= 5 SPJ TERBARU (paling bawah tab Monitoring & SPJ) ================= */
+.riwayat-terbaru{position:relative;z-index:1;width:min(1240px,96%);margin:20px auto 70px;padding:18px 22px;box-sizing:border-box;
+ background:#fff;color:#0f172a;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.riwayat-terbaru-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.riwayat-terbaru-head h3{margin:0;font-size:18px}
 
 /* ================= MONITORING HARIAN & KENDARAAN DI LUAR ================= */
 .monitor-panel{position:relative;z-index:1;width:min(1240px,96%);margin:20px auto 28px;color:#0f172a}
@@ -1339,6 +1345,22 @@ th{height:26px}
   <div id="monitorBlokStandby">
     <h3 class="monitor-judul">🅿️ Standby</h3>
     <div class="monitor-grid" id="monitorGridStandby"></div>
+  </div>
+</section>
+<!-- 5 SPJ TERBARU: tampil paling bawah di tab Monitoring & SPJ -->
+<section class="riwayat-terbaru" id="riwayatTerbaru">
+  <div class="riwayat-terbaru-head">
+    <h3>📋 5 SPJ Terbaru</h3>
+    <button type="button" class="riwayat-btn riwayat-btn-print" onclick="lihatRiwayat()">Lihat Semua Riwayat</button>
+  </div>
+  <div class="riwayat-table-wrap">
+    <table>
+      <thead><tr>
+        <th>No</th><th>Tipe</th><th>Waktu Simpan</th><th>Nomor Polisi</th><th>Pengemudi</th>
+        <th>Tujuan</th><th>Netto</th><th>Keterangan</th><th>Petugas</th><th>Aksi</th>
+      </tr></thead>
+      <tbody id="riwayatTerbaruTbody"></tbody>
+    </table>
   </div>
 </section>
 <!-- Modal Dialog replace alert / confirm -->
@@ -1865,6 +1887,7 @@ function getDatabase(){
 function setDatabase(database){
   localStorage.setItem(DB_KEY, JSON.stringify(database));
   if(typeof renderMonitor === 'function') renderMonitor();
+  renderRiwayatTerbaru();
 }
 
 function updatePreviewLive() {
@@ -2069,9 +2092,9 @@ function isiPreview(data){
     data.mengetahui || 'Rufidi C';
 
   if((data.mengetahui || '').toUpperCase() === 'AHMAD RAFI'){
-    document.getElementById('ttdMengetahui').src = '/Users/user/Downloads/dasher-1.0.0/dasher-1.0.0/src/assets/images/png/TTD AHMAD RAFI.png';
+    document.getElementById('ttdMengetahui').src = 'png/TTD AHMAD RAFI.png';
   }else{
-    document.getElementById('ttdMengetahui').src = '/Users/user/Downloads/dasher-1.0.0/dasher-1.0.0/src/assets/images/png/TTD RUFIDI.png';
+    document.getElementById('ttdMengetahui').src = 'png/TTD RUFIDI.png';
   }
 }
 
@@ -2219,7 +2242,9 @@ function editSPJ(id){
   showModal('Mode Edit', 'Data berhasil dimuat ke dalam form. Silakan lakukan perubahan lalu klik Update Data.');
 }
 
+let sedangCetakUlang = false;
 function printUlangSPJ(id){
+  if(sedangCetakUlang) return;
   const database = getDatabase();
   const data = database.find(item => item.id === id);
 
@@ -2228,11 +2253,52 @@ function printUlangSPJ(id){
     return;
   }
 
+  // Lembar cetak berada di tab SPJ dan dipakai bersama form: simpan keadaannya, lalu pulihkan setelah
+  // mencetak agar SPJ yang sedang diisi tidak tercampur data (termasuk tanggal) SPJ yang dicetak ulang.
+  sedangCetakUlang = true;
+  const isianForm = ambilDataSPJ();
+  const tabAsal = ['MONITOR', 'BALLER'].find(t => document.getElementById(t === 'MONITOR' ? 'tabMonitor' : 'tabBaller').classList.contains('active')) || 'SPJ';
+  const posisiScroll = window.scrollY;
+  switchMainTab('SPJ');
   isiPreview(data);
 
   setTimeout(() => {
-    window.print();
+    try{
+      window.print();
+    }finally{
+      isiPreview(isianForm);
+      switchMainTab(tabAsal);
+      window.scrollTo(0, posisiScroll);
+      sedangCetakUlang = false;
+    }
   }, 300);
+}
+
+function renderRiwayatTerbaru(){
+  const tbody = document.getElementById('riwayatTerbaruTbody');
+  const terbaru = getDatabase().slice(0, 5); // database sudah urut dari yang terbaru
+
+  if(!terbaru.length){
+    tbody.innerHTML = '<tr><td colspan="10" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = terbaru.map((d, i) => {
+    const isNonProduk = d.tipeSPJ === 'NON_PRODUK';
+    return `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="riwayat-badge ${isNonProduk ? 'riwayat-badge-nonproduk">NON PRODUK' : 'riwayat-badge-produk">PRODUK'}</span></td>
+      <td>${escAdmin(d.waktuSimpan || '-')}</td>
+      <td>${escAdmin(d.nopol || '-')}</td>
+      <td>${escAdmin(d.pengemudi || '-')}</td>
+      <td>${escAdmin(d.lokasi || '-')}</td>
+      <td>${escAdmin(d.netto || '-')}</td>
+      <td>${escAdmin((isNonProduk ? d.keteranganNonProduk : d.keterangan) || '-')}</td>
+      <td>${escAdmin(d.petugas || '-')}</td>
+      <td><button type="button" class="riwayat-btn riwayat-btn-print" data-id="${escAdmin(d.id)}" onclick="printUlangSPJ(this.dataset.id)">🖨 Print Ulang</button></td>
+    </tr>`;
+  }).join('');
 }
 
 function lihatRiwayat(){
@@ -2488,6 +2554,7 @@ function switchMainTab(tab){
     document.getElementById(viewId).style.display = key === tab ? '' : 'none'; // '' = ikuti CSS (SPJ memakai grid)
     document.getElementById(btnId).classList.toggle('active', key === tab);
   });
+  document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' ? 'none' : ''; // khusus SPJ
   if(tab === 'MONITOR') renderMonitor();
 }
 
@@ -3369,6 +3436,7 @@ window.onload = function() {
   initRFIDAuth();
   initSlideLogin();
   switchMainTab('MONITOR'); // halaman utama
+  renderRiwayatTerbaru();
 };
 
 </script>
@@ -3572,6 +3640,7 @@ bindList('spj', DB_KEY, x => x.id,
   (a, b) => String(b.id).localeCompare(String(a.id)),
   arr => {
     arsipkanSpjLama(arr);
+    window.renderRiwayatTerbaru();
     if(document.getElementById('riwayatOverlay').classList.contains('show')) renderRiwayatTable();
   });
 
