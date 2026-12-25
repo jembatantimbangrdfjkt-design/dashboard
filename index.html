@@ -1543,6 +1543,46 @@ th{height:26px}
 
 <script>
 const DB_KEY = 'databaseSPJ_RDF_Jakarta';
+
+// ================= JAM SERVER & WIB =================
+// Semua waktu memakai jam server Firebase dan selalu ditampilkan dalam WIB, apa pun setelan jam/zona waktu komputer.
+// Sebelum tersambung ke server, jam komputer dipakai sementara (selisih = 0).
+const ZONA_WIB = 'Asia/Jakarta';
+let selisihJamServer = 0; // jam server - jam komputer (ms)
+let sudahPeringatanJam = false;
+function sekarangMs(){ return Date.now() + selisihJamServer; }
+function sekarangISO(){ return new Date(sekarangMs()).toISOString(); }
+function tanggalWIB(waktu){ return new Date(new Date(waktu).getTime() + 7 * 3600000).toISOString().slice(0, 10); } // YYYY-MM-DD
+function jamWIB(waktu){ return new Date(waktu).toLocaleTimeString('en-GB', { hour12: false, timeZone: ZONA_WIB }); }
+function tanggalJamWIB(waktu){ return new Date(waktu).toLocaleString('id-ID', { timeZone: ZONA_WIB }); }
+
+// Dipanggil modul Firebase setiap kali selisih jam dengan server diketahui.
+function terapkanJamServer(selisih){
+  const geser = selisih - selisihJamServer;
+  const tanggalLama = tanggalISOHariIni();
+  selisihJamServer = selisih;
+  const tanggalBaru = tanggalISOHariIni();
+
+  // Tanggal/jam yang terisi otomatis dari jam komputer ikut dikoreksi; isian manual tidak disentuh.
+  ['monitorTanggal', 'ballerTanggal'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el.value === tanggalLama) el.value = tanggalBaru;
+  });
+  document.querySelectorAll('#ballerRows .baller-row').forEach(baris => {
+    const tgl = baris.querySelector('.baller-date'), jam = baris.querySelector('.baller-time');
+    if(!tgl.value || !jam.value || tgl.value !== tgl.defaultValue || jam.value !== jam.defaultValue) return;
+    const benar = new Date(tgl.value + 'T' + jam.value + '+07:00').getTime() + geser;
+    tgl.defaultValue = tgl.value = tanggalWIB(benar);
+    jam.defaultValue = jam.value = jamWIB(benar);
+  });
+  tickMonitor();
+  renderMonitor();
+
+  if(Math.abs(selisih) > 2 * 60000 && !sudahPeringatanJam){
+    sudahPeringatanJam = true;
+    notifSinkron('Jam komputer ini tidak tepat (selisih ' + formatDurasi(Math.abs(selisih) / 60000) + '). Dashboard memakai jam server, tetapi sebaiknya perbaiki jam & zona waktu Windows.', 'warning');
+  }
+}
 let editId = null;
 // Saat mengedit SPJ dari riwayat, petugas pembuat SPJ dipertahankan (yang mengedit dicatat di diperbaruiOleh).
 let petugasAsliEdit = null;
@@ -1936,7 +1976,7 @@ function updatePreviewLive() {
 
 // ID unik lintas device: timestamp + sufiks acak agar dua PC yang menyimpan di milidetik yang sama tidak bentrok.
 function buatIdUnik(prefix){
-  return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+  return prefix + '-' + sekarangMs() + '-' + Math.random().toString(36).slice(2, 7);
 }
 
 function ambilDataSPJ(){
@@ -1948,7 +1988,7 @@ function ambilDataSPJ(){
   return {
     id: editId || buatIdUnik('SPJ'),
     tipeSPJ: currentMode,
-    waktuSimpan: new Date().toLocaleString('id-ID'),
+    waktuSimpan: tanggalJamWIB(sekarangMs()),
     tanggalInput: document.getElementById('tanggal').value,
     tanggalSPJ: document.getElementById('pTanggal').textContent,
     nopol: document.getElementById('nopol').value,
@@ -2003,7 +2043,7 @@ function simpanDataSPJ(){
     // SPJ produk baru = truk berangkat: masuk daftar "Kendaraan Sedang di Luar" sampai SPJ-nya diedit & disimpan.
     if(dataBaru.tipeSPJ !== 'NON_PRODUK'){
       dataBaru.statusKendaraan = 'DI_LUAR';
-      dataBaru.waktuKeluar = new Date().toISOString();
+      dataBaru.waktuKeluar = sekarangISO();
     }
     const database = getDatabase();
 
@@ -2148,7 +2188,7 @@ async function updateDataSPJ(){
     const dataBaru = ambilDataSPJ();
     dataBaru.id = editId;
     dataBaru.waktuSimpan = database[index].waktuSimpan;
-    dataBaru.waktuUpdate = new Date().toLocaleString('id-ID');
+    dataBaru.waktuUpdate = tanggalJamWIB(sekarangMs());
     dataBaru.diperbaruiOleh = currentEmployee.nama;
     dataBaru.diperbaruiOlehId = currentEmployee.idKaryawan;
     // Log edit: setiap edit dicatat (siapa & kapan), tidak menimpa catatan sebelumnya.
@@ -2164,10 +2204,10 @@ async function updateDataSPJ(){
       // SPJ lama (sebelum fitur monitoring) yang baru pertama kali diedit = truk kembali sekarang
       dataBaru.waktuKeluar = waktuDariIdSPJ(lama.id);
       dataBaru.statusKendaraan = 'KEMBALI';
-      dataBaru.waktuKembali = new Date().toISOString();
+      dataBaru.waktuKembali = sekarangISO();
     }else if(lama.statusKendaraan === 'DI_LUAR'){
       dataBaru.statusKendaraan = 'KEMBALI';
-      dataBaru.waktuKembali = new Date().toISOString();
+      dataBaru.waktuKembali = sekarangISO();
     }else if(lama.statusKendaraan){
       dataBaru.statusKendaraan = lama.statusKendaraan;
       if(lama.waktuKembali) dataBaru.waktuKembali = lama.waktuKembali;
@@ -2557,12 +2597,10 @@ const BALLER_DB_KEY = 'databasePenimbanganBaller_RDF_Jakarta';
 const BALLER_COUNTER_KEY = 'nomorStrukBaller_RDF_Jakarta_v2';
 
 function tanggalISOHariIni(){
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0,10);
+  return tanggalWIB(sekarangMs());
 }
 function jamSekarang(){
-  return new Date().toLocaleTimeString('en-GB', {hour12:false});
+  return jamWIB(sekarangMs());
 }
 function ambilNomorStrukBaller(){
   let next = Number(localStorage.getItem(BALLER_COUNTER_KEY) || 102);
@@ -2599,7 +2637,7 @@ function formatTon(kg){
 }
 function formatJam(iso){
   if(!iso) return '-';
-  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':') + ' WIB';
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONA_WIB }).replace('.', ':') + ' WIB';
 }
 
 // SPJ yang dibuat sebelum fitur ini tidak punya statusKendaraan. Statusnya diturunkan:
@@ -2611,7 +2649,7 @@ function waktuDariIdSPJ(id){
 }
 function parseWaktuLokal(str){ // format toLocaleString('id-ID'): "23/12/2026, 16.00.29"
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?/.exec(String(str || '').trim());
-  return m ? new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).toISOString() : null;
+  return m ? new Date(Date.UTC(+m[3], m[2] - 1, +m[1], m[4] - 7, +m[5], +(m[6] || 0))).toISOString() : null;
 }
 const kunciNopol = v => String(v || '').replace(/\s/g, '').toUpperCase();
 function statusKendaraanEfektif(list){
@@ -2621,7 +2659,7 @@ function statusKendaraanEfektif(list){
     if(!r.statusKendaraan){
       if(r.waktuUpdate){ r.statusKendaraan = 'KEMBALI'; r.waktuKembali = parseWaktuLokal(r.waktuUpdate); }
       // Tanpa edit lebih dari 24 jam = data lama yang tidak pernah ditutup, bukan truk yang masih di luar.
-      else r.statusKendaraan = r.waktuKeluar && Date.now() - new Date(r.waktuKeluar) < 24 * 3600000 ? 'DI_LUAR' : 'SELESAI';
+      else r.statusKendaraan = r.waktuKeluar && sekarangMs() - new Date(r.waktuKeluar) < 24 * 3600000 ? 'DI_LUAR' : 'SELESAI';
     }
     return r;
   });
@@ -2658,7 +2696,7 @@ function renderMonitor(){
   const kembali = hariIni.filter(d => d.waktuKeluar && d.waktuKembali);
   const menitSelesai = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
   const berjalan = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR' && d.waktuKeluar);
-  const menitBerjalan = berjalan.reduce((s, d) => s + (Date.now() - new Date(d.waktuKeluar)) / 60000, 0);
+  const menitBerjalan = berjalan.reduce((s, d) => s + (sekarangMs() - new Date(d.waktuKeluar)) / 60000, 0);
   const wellingMenit = menitSelesai + menitBerjalan;
   const masihLuarHariIni = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR').length;
 
@@ -2682,7 +2720,7 @@ function renderMonitor(){
   const cocok = obj => !q || [obj.nopol, obj.pengemudi, obj.nopin, obj.lokasi, obj.jenis, obj.rfid]
     .some(v => String(v || '').toLowerCase().includes(q));
   const rfidDb = getRFIDDatabase();
-  const sekarang = Date.now();
+  const sekarang = sekarangMs();
 
   const diLuar = semua
     .filter(d => d.statusKendaraan === 'DI_LUAR')
@@ -2751,8 +2789,8 @@ function renderMonitor(){
     : tampilLuar.map(d => {
       const menit = (sekarang - new Date(d.waktuKeluar)) / 60000;
       const truk = rfidDb.find(t => samaNopol(t.nopol, d.nopol));
-      const tanggalBeda = d.tanggalInput && d.tanggalInput !== tanggalISOHariIni()
-        ? ' (' + new Date(d.tanggalInput + 'T00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ')' : '';
+      const tanggalBeda = d.waktuKeluar && tanggalWIB(d.waktuKeluar) !== tanggalISOHariIni()
+        ? ' (' + new Date(d.waktuKeluar).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', timeZone: ZONA_WIB }) + ')' : '';
       return kartu({
         nopol: d.nopol, nopin: d.nopin, jenis: d.jenis, produk: d.keterangan,
         kode: (truk && truk.rfid) || String(d.id).split('-')[1],
@@ -2816,7 +2854,7 @@ function editDariMonitor(id){
 
 function tickMonitor(){
   const jam = document.getElementById('monitorJam');
-  if(jam) jam.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false }) + ' WIB';
+  if(jam) jam.textContent = jamWIB(sekarangMs()) + ' WIB';
 }
 setInterval(tickMonitor, 1000);
 setInterval(renderMonitor, 30000); // durasi "di luar" diperbarui tiap 30 detik
@@ -2911,7 +2949,7 @@ async function simpanDanCetakBaller(){
     produk: document.getElementById('ballerProduk').value.trim(),
     petugas: document.getElementById('ballerPetugas').value.trim(),
     detail, total, jumlah: detail.length,
-    waktuSimpan: new Date().toISOString()
+    waktuSimpan: sekarangISO()
   };
   const tombol = document.querySelector('.baller-print');
   ballerSedangDisimpan = true;
@@ -3074,7 +3112,7 @@ async function simpanKaryawanRFID(){
   const db=getEmployeeDatabase();
   const existing=db.find(x=>normalizeRFID(x.rfid)===rfid);
   if(existing && !confirm('UID ini sudah terdaftar atas nama '+existing.nama+'. Ganti data karyawan tersebut?')) return;
-  const record={id:buatIdUnik('KRY'),idKaryawan,nama,rfid,aktif:true,dibuatPada:new Date().toISOString()};
+  const record={id:buatIdUnik('KRY'),idKaryawan,nama,rfid,aktif:true,dibuatPada:sekarangISO()};
   const updated=db.filter(x=>normalizeRFID(x.rfid)!==rfid);
   updated.push(record);
   setEmployeeDatabase(updated);
@@ -3334,7 +3372,7 @@ function renderBallerAdmin(){
       <td><b>${escAdmin(d.noStruk)}</b>${d.konflikSinkron ? '<span class="admin-badge-konflik">KONFLIK</span>' : ''}</td>
       <td>${escAdmin(d.tanggal)}</td><td>${escAdmin(d.penugasan || '-')}</td><td>${escAdmin(d.produk || '-')}</td>
       <td>${escAdmin(d.jumlah)} kali</td><td>${formatAngkaBaller(d.total)} KG</td><td>${escAdmin(d.petugas)}</td>
-      <td>${d.waktuSimpan ? escAdmin(new Date(d.waktuSimpan).toLocaleString('id-ID')) : '-'}</td>
+      <td>${d.waktuSimpan ? escAdmin(tanggalJamWIB(d.waktuSimpan)) : '-'}</td>
       <td><button type="button" class="riwayat-btn riwayat-btn-print" data-no="${escAdmin(d.noStruk)}" data-waktu="${escAdmin(d.waktuSimpan)}" onclick="cetakUlangBallerAdmin(this.dataset.no, this.dataset.waktu)">🖨 Cetak Ulang</button></td>
     </tr>`).join('');
 }
@@ -3353,7 +3391,7 @@ async function muatArsipAdmin(){
   st.textContent = 'Memuat arsip dari server...';
   try {
     adminArsipData = await window.cloudSync.ambilArsipSpj();
-    st.textContent = adminArsipData.length + ' SPJ di arsip (dimuat ' + new Date().toLocaleTimeString('id-ID') + ').';
+    st.textContent = adminArsipData.length + ' SPJ di arsip (dimuat ' + jamWIB(sekarangMs()) + ' WIB).';
   } catch(e){
     st.textContent = 'Gagal memuat arsip: ' + (e && e.message || e);
   } finally {
@@ -3394,7 +3432,7 @@ async function gantiPinAdmin(){
   try {
     if(!(await cekPinAdmin(lama))){ st.textContent = 'PIN lama salah.'; return; }
     const salt = bufKeHex(crypto.getRandomValues(new Uint8Array(16)));
-    const cfg = { salt, iter: ADMIN_PBKDF2_ITER, hash: await hashPinAdmin(baru, salt, ADMIN_PBKDF2_ITER), diubahPada: new Date().toISOString() };
+    const cfg = { salt, iter: ADMIN_PBKDF2_ITER, hash: await hashPinAdmin(baru, salt, ADMIN_PBKDF2_ITER), diubahPada: sekarangISO() };
     const status = await tungguSinkron(window.cloudSync.simpanPinAdmin(cfg));
     if(status !== 'ok'){ st.textContent = status === 'gagal' ? PESAN_SINKRON.gagal : 'Server belum mengonfirmasi. Periksa koneksi lalu coba lagi.'; return; }
     localStorage.setItem(ADMIN_PIN_CACHE_KEY, JSON.stringify(cfg));
@@ -3469,7 +3507,7 @@ window.onload = function() {
 <!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, remove, update, runTransaction, get } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
@@ -3542,6 +3580,18 @@ function tunggu(hasil, ms = 8000){
     new Promise(res => setTimeout(() => res('tertunda'), ms))
   ]);
 }
+
+// ===== Jam server =====
+onValue(ref(db, '.info/serverTimeOffset'), snap => {
+  if(typeof snap.val() === 'number') window.terapkanJamServer(Math.round(snap.val()));
+});
+// Selisih hanya dihitung server saat menyambung: jika jam Windows diubah saat dashboard terbuka, sambungkan ulang.
+let jamAwal = Date.now() - performance.now();
+setInterval(() => {
+  const kini = Date.now() - performance.now();
+  if(Math.abs(kini - jamAwal) > 30000){ goOffline(db); goOnline(db); }
+  jamAwal = kini;
+}, 5000);
 
 onValue(ref(db, '.info/connected'), snap => {
   const sebelumnya = online;
@@ -3650,7 +3700,7 @@ let arsipSelesai = false;
 function arsipkanSpjLama(list){
   if(arsipSelesai || !list.length) return;
   arsipSelesai = true;
-  const batas = new Date();
+  const batas = new Date(tanggalISOHariIni() + 'T00:00');
   batas.setMonth(batas.getMonth() - 3);
   const cutoff = batas.getFullYear() + '-' +
     String(batas.getMonth() + 1).padStart(2, '0') + '-' +
