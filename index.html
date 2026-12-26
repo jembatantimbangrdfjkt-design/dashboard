@@ -923,6 +923,44 @@ th{height:26px}
 @media(max-width:1000px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.monitor-stats,.monitor-grid{grid-template-columns:1fr}}
 
+/* ================= SEASON: TAHUN BARU (aktif lewat class "season-tahunbaru" di <html>; hanya layar, cetakan tidak berubah) ================= */
+.season-lampu,.season-ucapan{display:none}
+@media screen{
+  .season-tahunbaru .season-lampu{display:block;position:relative;z-index:1;height:26px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 4Q40 16 80 4T160 4' fill='none' stroke='%238a6a1f' stroke-width='2'/%3E%3Cellipse cx='20' cy='16' rx='4.5' ry='6.5' fill='%23f2c14e'/%3E%3Cellipse cx='100' cy='10' rx='4.5' ry='6.5' fill='%23e8590c'/%3E%3C/svg%3E") repeat-x}
+  .season-tahunbaru .season-lampu::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cellipse cx='60' cy='16' rx='4.5' ry='6.5' fill='%234dabf7'/%3E%3Cellipse cx='140' cy='10' rx='4.5' ry='6.5' fill='%23f4f7fb'/%3E%3C/svg%3E") repeat-x;animation:seasonKedip 2.4s ease-in-out infinite alternate}
+  .season-tahunbaru .login-hero .season-lampu{position:absolute;inset:0 0 auto}
+  .season-tahunbaru .login-top{padding-top:32px}
+  .season-tahunbaru .login-panel .season-ucapan{display:block;margin:0 0 12px;font-weight:600;color:#ffd98a}
+
+  .season-hiasan{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .login-hero .season-hiasan{position:absolute;z-index:auto}
+  .season-hiasan i{position:absolute;top:-12px;animation:seasonKonfeti linear infinite}
+  .season-hiasan b{position:absolute;width:5px;height:5px;border-radius:50%;opacity:0;animation:seasonKembangApi 4.5s ease-out infinite;
+   box-shadow:0 -60px,42px -42px,60px 0,42px 42px,0 60px,-42px 42px,-60px 0,-42px -42px,13px -31px,31px -13px,31px 13px,13px 31px,-13px 31px,-31px 13px,-31px -13px,-13px -31px}
+
+  .season-tahunbaru body::before{background:linear-gradient(160deg,rgba(12,18,60,.62),rgba(20,27,60,.4) 50%,rgba(90,62,8,.42))}
+  .season-tahunbaru #sessionBar,.season-tahunbaru .main-tabs,.season-tahunbaru .baller-panel{position:relative;z-index:1}
+  .season-tahunbaru #sessionBar{background:#fff8e6;border-color:#eed9a0;color:#4a3600}
+  .season-tahunbaru .main-tab{background:#141b3c;border-color:rgba(242,193,78,.45)}
+  .season-tahunbaru .main-tab.active{background:#f2c14e;border-color:#ffe3a0;color:#141b3c;box-shadow:0 6px 18px rgba(242,193,78,.3)}
+  .season-tahunbaru .type-btn.active{background:#f2c14e;color:#141b3c;box-shadow:0 8px 20px rgba(242,193,78,.3)}
+  .season-tahunbaru .toolbar::before{background:linear-gradient(90deg,#f2c14e,#fff1c4,#f2c14e)}
+  .season-tahunbaru .monitor-clock{background:#fff6dc;color:#7a5200}
+
+  .season-tahunbaru #rfidLoginOverlay,.season-tahunbaru .login-admin-btn{background:#141b3c}
+  .season-tahunbaru .login-admin-btn:hover{background:#232d5c}
+  .season-tahunbaru .login-hero{border-bottom-color:#f2c14e}
+  .season-tahunbaru .login-dots button[aria-current="true"]::before{background:#f2c14e}
+  .season-tahunbaru .login-field button{background:#f2c14e;color:#141b3c}
+  .season-tahunbaru .login-field button:hover{background:#ffd36b}
+}
+@media screen and (max-width:800px){.season-tahunbaru .login-top{padding-top:30px}}
+@keyframes seasonKedip{from{opacity:1}to{opacity:.35}}
+@keyframes seasonKonfeti{to{transform:translate(40px,110vh) rotate(720deg)}}
+@keyframes seasonKembangApi{0%{transform:scale(.05);opacity:0}8%{opacity:1}35%{transform:scale(1);opacity:.9}55%,100%{transform:scale(1.15) translateY(12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.season-hiasan{display:none}.season-tahunbaru .season-lampu::after{animation:none}}
+@media print{.season-hiasan{display:none}}
+
 </style>
 </head>
 
@@ -939,6 +977,7 @@ th{height:26px}
       <img class="login-slide" src="img/login/rdf-kawasan-belakang.jpg" alt="" style="object-position:50% 55%">
       <img class="login-slide" src="img/login/rdf-ilustrasi.webp" alt="" style="object-position:50% 50%">
     </div>
+    <div class="season-lampu" aria-hidden="true"></div>
     <div class="login-top">
       <div class="login-logo"><img src="png/logo_RDF-.png" alt="RDF Jakarta"></div>
       <button class="login-admin-btn" type="button" onclick="bukaMenuAdmin()">
@@ -950,6 +989,7 @@ th{height:26px}
   </div>
   <div class="login-panel">
     <div>
+      <p class="season-ucapan" id="seasonUcapan"></p>
       <h1>Sistem Surat<br>Perintah Jalan</h1>
       <p>Gunakan kartu RFID karyawan yang telah terdaftar.<br>Kartu yang tidak dikenali tidak dapat mengakses aplikasi.</p>
     </div>
@@ -965,6 +1005,7 @@ th{height:26px}
     </div>
   </div>
 </div>
+<div class="season-lampu" aria-hidden="true"></div>
 <div id="sessionBar">
   <div><div id="sapaanOperator"></div>Login sebagai: <strong id="sessionEmployeeName">-</strong> <span id="sessionEmployeeId"></span></div>
   <div style="display:flex;gap:8px">
@@ -1490,6 +1531,16 @@ th{height:26px}
         </div>
         <button type="button" class="admin-btn" id="adminPinSimpan" onclick="gantiPinAdmin()">💾 Simpan PIN Baru</button>
         <div id="adminPinStatus" class="admin-status"></div>
+        <h3 style="margin-top:22px">Tema Season</h3>
+        <p class="admin-note">Otomatis: tema Tahun Baru tampil 26 Desember sampai 7 Januari. Pilihan ini hanya berlaku di komputer ini.</p>
+        <div class="admin-form" style="max-width:420px;grid-template-columns:1fr">
+          <div><label for="pilihSeason">Tema</label>
+            <select id="pilihSeason" onchange="gantiSeason(this.value)">
+              <option value="otomatis">Otomatis sesuai tanggal</option>
+              <option value="tahunbaru">🎆 Tahun Baru (selalu tampil)</option>
+              <option value="mati">Tanpa tema season</option>
+            </select></div>
+        </div>
         <h3 style="margin-top:22px">Akses Komputer Ini</h3>
         <p class="admin-note">Akun petugas komputer ini: <b id="akunKomputer">-</b>. Jika dicabut, komputer harus diaktifkan lagi sebelum bisa membaca atau menyimpan data.</p>
         <button type="button" class="admin-btn secondary" onclick="cabutAksesKomputer()">🔌 Cabut Akses Komputer Ini</button>
@@ -2895,7 +2946,65 @@ function perbaruiSapaan(){
   if(el.textContent !== teks) el.textContent = teks;
 }
 
+// ================= TEMA SEASON =================
+// Tanggal MM-DD dalam WIB; "mulai" boleh lebih besar dari "akhir" (melewati tahun baru).
+// Menambah season: tambah baris di sini, CSS .season-<nama>, dan pilihan di #pilihSeason.
+const DAFTAR_SEASON = [{ nama: 'tahunbaru', mulai: '12-26', akhir: '01-07' }];
+const SEASON_KEY = 'temaSeason_RDF'; // 'otomatis' | 'mati' | nama season; per komputer
+let seasonTampil = null;
+function seasonSekarang(){
+  const pilihan = localStorage.getItem(SEASON_KEY) || 'otomatis';
+  if(pilihan === 'mati') return null;
+  const hari = tanggalWIB(sekarangMs()).slice(5);
+  return DAFTAR_SEASON.find(s => pilihan === 'otomatis'
+    ? (s.mulai <= s.akhir ? hari >= s.mulai && hari <= s.akhir : hari >= s.mulai || hari <= s.akhir)
+    : s.nama === pilihan) || null;
+}
+function buatHiasan(induk, sebelum){
+  const lapis = document.createElement('div');
+  lapis.className = 'season-hiasan';
+  lapis.setAttribute('aria-hidden', 'true');
+  const warna = ['#f2c14e', '#e8590c', '#4dabf7', '#f06595', '#fff'];
+  for(let i = 0; i < 26; i++){
+    const kertas = document.createElement('i');
+    const durasi = 10 + Math.random() * 12;
+    kertas.style.cssText = `left:${Math.random() * 100}%;width:6px;height:${8 + Math.random() * 5}px;background:${warna[i % warna.length]};animation-duration:${durasi}s;animation-delay:-${Math.random() * durasi}s`;
+    lapis.appendChild(kertas);
+  }
+  [[14, 28], [50, 20], [84, 32]].forEach(([x, y], i) => {
+    const api = document.createElement('b');
+    api.style.cssText = `left:${x}%;top:${y}%;color:${warna[i]};animation-delay:${i * 1.5}s`;
+    lapis.appendChild(api);
+  });
+  induk.insertBefore(lapis, sebelum);
+}
+// Desember mengucapkan tahun berikutnya; Januari tahun berjalan.
+function ucapanTahunBaru(){
+  const [tahun, bulan] = tanggalWIB(sekarangMs()).split('-').map(Number);
+  return '🎆 Selamat Tahun Baru ' + (bulan === 12 ? tahun + 1 : tahun);
+}
+function terapkanSeason(){
+  const season = seasonSekarang();
+  if(season === seasonTampil) return;
+  if(seasonTampil) document.documentElement.classList.remove('season-' + seasonTampil.nama);
+  document.querySelectorAll('.season-hiasan').forEach(el => el.remove());
+  seasonTampil = season;
+  if(!season) return;
+  document.documentElement.classList.add('season-' + season.nama);
+  document.getElementById('seasonUcapan').textContent = ucapanTahunBaru();
+  const hero = document.querySelector('.login-hero');
+  buatHiasan(hero, hero.querySelector('.season-lampu'));
+  buatHiasan(document.body, null);
+}
+function gantiSeason(nilai){
+  localStorage.setItem(SEASON_KEY, nilai);
+  terapkanSeason();
+}
+document.getElementById('pilihSeason').value = localStorage.getItem(SEASON_KEY) || 'otomatis';
+terapkanSeason();
+
 function tickMonitor(){
+  terapkanSeason();
   perbaruiSapaan();
   const jam = document.getElementById('monitorJam');
   if(jam) jam.textContent = jamWIB(sekarangMs()) + ' WIB';
