@@ -3576,6 +3576,7 @@ function quizTerima(bagian, isi){
 
 // Dipanggil tiap detik dan setiap login/logout: menentukan popup, tombol, dan sisa waktu.
 function quizPerbarui(){
+  if(picMenunggu && adminAktif && adminTabAktif === 'quiz' && !quizPic && window.cloudSync?.isOnline()) muatPicQuiz();
   const kid = currentEmployee ? kidQuiz(currentEmployee.rfid) : null;
   if(kid !== quizKid){
     quizKid = kid; quizLayar = ''; quizDitunda = false; quizCobaLagi = 0;
@@ -3768,8 +3769,11 @@ function quizPicTerima(data){
   if(!data){ renderQuizAdmin(); return; } // juga saat Menu Admin sudah ditutup: nilai tidak boleh tertinggal di halaman
   if(adminAktif && adminTabAktif === 'quiz' && !quizNilaiKid) renderQuizAdmin();
 }
+let picMenunggu = false; // tab Quiz terbuka tetapi server belum tersambung: dicoba lagi oleh quizPerbarui()
 async function muatPicQuiz(){
   const st = elQuiz('picStatus');
+  picMenunggu = !window.cloudSync?.isOnline();
+  if(picMenunggu){ st.textContent = 'Belum tersambung ke server. Data quiz terbuka otomatis setelah tersambung.'; return; }
   st.textContent = 'Memuat data quiz...';
   const pesan = window.quizSync ? await window.quizSync.picBuka() : 'Tidak tersambung ke server.';
   if(!adminAktif){ window.quizSync?.picTutup(); return; }
@@ -4699,7 +4703,6 @@ window.quizSync = {
   // '' jika berhasil, selain itu pesan untuk ditampilkan.
   picBuka: async () => {
     picTutup();
-    if(!online) return 'Komputer sedang offline. Buka lagi tab ini setelah tersambung.';
     const sesi = lepasPic = [];
     const data = {};
     try{
