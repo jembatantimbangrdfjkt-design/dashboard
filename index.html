@@ -963,15 +963,14 @@ th{height:26px}
 .quiz-grafik{background:#fff;border-radius:18px;padding:16px 22px;margin:0 0 18px;box-shadow:0 10px 30px rgba(0,0,0,.2);color:#0f172a}
 .quiz-grafik summary{font-size:18px;font-weight:800;cursor:pointer}
 .quiz-grafik p,.quiz-kosong{margin:6px 0 12px;font-size:13px;color:#64748b}
-.quiz-baris{display:grid;grid-template-columns:34px minmax(90px,200px) 1fr;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.quiz-baris{display:grid;grid-template-columns:minmax(90px,200px) 1fr;gap:10px;align-items:center;padding:4px 0;font-size:14px}
 .quiz-baris:hover{background:#f8fafc}
-.quiz-rank{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:#475569}
 .quiz-nama{font-weight:600;overflow-wrap:anywhere}
 .quiz-jalur{display:flex;align-items:center;gap:8px;border-left:1px solid #cbd5e1;min-height:22px;padding-right:112px}
 .quiz-batang{height:18px;background:#2563eb;border-radius:0 4px 4px 0;flex-shrink:0}
 .quiz-nilai{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:-112px}
 .quiz-nilai.redup{font-weight:400;color:#64748b}
-@media(max-width:640px){.quiz-baris{grid-template-columns:24px 92px 1fr;font-size:13px}}
+@media(max-width:640px){.quiz-baris{grid-template-columns:92px 1fr;font-size:13px}}
 @media print{#quizOverlay{display:none!important}}
 
 /* ================= TEMA SEASON (class "season-aktif season-<nama>" di <html>; hanya layar, cetakan tidak berubah) =================
@@ -1454,7 +1453,7 @@ th{height:26px}
   <!-- RANKING QUIZ: tampil mulai 1 Januari 2027 -->
   <details class="quiz-grafik" id="quizHasil" open style="display:none">
     <summary>🏆 Ranking Quiz Karyawan</summary>
-    <p>Quiz Operator Jembatan Timbang 2026, nilai 0 sampai 100</p>
+    <p>Quiz Operator Jembatan Timbang 2026. A = sangat baik, B = baik, C = cukup, D = kurang.</p>
     <div id="quizHasilIsi"></div>
   </details>
 
@@ -3794,25 +3793,23 @@ function layarHabisQuiz(){
     <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Tutup</button>`);
 }
 
-// ----- Grafik ranking: satu batang per karyawan, skala 0-100 -----
+// ----- Grafik ranking: hanya huruf A-D. Angka nilai, selisih, dan urutan di dalam huruf yang sama sengaja tidak ditampilkan. -----
+const hurufQuiz = n => n >= 85 ? 'A' : n >= 70 ? 'B' : n >= 55 ? 'C' : 'D';
+const LEBAR_HURUF = { A: 100, B: 75, C: 50, D: 25 };
 function grafikQuiz(hasil){
   const semua = new Map(pesertaQuiz().map(p => [p.kid, p.nama]));
   Object.entries(hasil).forEach(([kid, h]) => { if(!semua.has(kid)) semua.set(kid, h.nama); });
   const tutup = sekarangMs() >= QUIZ_TUTUP;
   const baris = [...semua].map(([kid, nama]) => {
-    if(hasil[kid]) return { nama, nilai: Number(hasil[kid].nilai) || 0, ket: '' };
-    return (quizData.selesai || {})[kid] ? { nama, nilai: null, ket: 'Menunggu penilaian' } : { nama, nilai: tutup ? 0 : null, ket: tutup ? 'Tidak mengisi' : 'Belum mengisi' };
+    const n = hasil[kid]?.nilai;
+    if(n !== undefined) return { nama, huruf: typeof n === 'number' ? hurufQuiz(n) : String(n), ket: '' };
+    return { nama, huruf: '', ket: (quizData.selesai || {})[kid] ? 'Menunggu penilaian' : tutup ? 'Tidak mengisi' : 'Belum mengisi' };
   });
   if(!baris.length) return '<p class="quiz-kosong">Belum ada data karyawan.</p>';
-  const urut = b => b.nilai === null ? -1 : b.ket ? -.5 : b.nilai;
-  baris.sort((a, b) => urut(b) - urut(a) || String(a.nama).localeCompare(String(b.nama)));
-  return '<div role="list">' + baris.map(b => {
-    const rank = b.ket ? '–' : 1 + baris.filter(x => !x.ket && x.nilai > b.nilai).length;
-    const teks = b.ket ? (b.nilai === null ? '' : '0 · ') + b.ket : angkaQuiz(b.nilai);
-    return `<div class="quiz-baris" role="listitem" title="${escAdmin(b.nama)}: ${teks}">
-      <span class="quiz-rank">${rank}</span><span class="quiz-nama">${escAdmin(b.nama)}</span>
-      <span class="quiz-jalur"><span class="quiz-batang" style="width:${Math.max(0, Math.min(100, b.nilai || 0))}%"></span><span class="quiz-nilai${b.ket ? ' redup' : ''}">${teks}</span></span></div>`;
-  }).join('') + '</div>';
+  baris.sort((a, b) => (a.huruf || 'Z').localeCompare(b.huruf || 'Z') || a.ket.localeCompare(b.ket) || String(a.nama).localeCompare(String(b.nama)));
+  return '<div role="list">' + baris.map(b => `<div class="quiz-baris" role="listitem" title="${escAdmin(b.nama)}: ${escAdmin(b.huruf || b.ket)}">
+      <span class="quiz-nama">${escAdmin(b.nama)}</span>
+      <span class="quiz-jalur"><span class="quiz-batang" style="width:${LEBAR_HURUF[b.huruf] || 0}%"></span><span class="quiz-nilai${b.ket ? ' redup' : ''}">${escAdmin(b.huruf || b.ket)}</span></span></div>`).join('') + '</div>';
 }
 function renderQuizHasil(){
   const tampil = !!quizData.hasil && !!quizData.selesai && sekarangMs() >= QUIZ_TUTUP;
@@ -3859,20 +3856,20 @@ function renderQuizAdmin(){
   Object.entries(quizPic.jawaban).forEach(([kid, j]) => { if(!semua.has(kid)) semua.set(kid, j.nama); });
   const terisi = Object.keys(quizPic.jawaban).length, dinilai = Object.keys(quizPic.nilai).length;
   isi.insertAdjacentHTML('beforeend', `
-    <p class="admin-note">Sudah mengisi: <b>${terisi} dari ${semua.size}</b>. Essay sudah dinilai: <b>${dinilai}</b>. Grafik terlihat oleh semua karyawan mulai 1 Januari 2027.</p>
+    <p class="admin-note">Sudah mengisi: <b>${terisi} dari ${semua.size}</b>. Essay sudah dinilai: <b>${dinilai}</b>. Mulai 1 Januari 2027 karyawan hanya melihat huruf, bukan angka.</p>
     <div class="riwayat-table-wrap"><table>
-      <thead><tr><th>Nama</th><th>Jabatan</th><th>Tim</th><th>Status</th><th>Lama</th><th>PG</th><th>Essay</th><th>Total</th><th>Kategori</th><th>Aksi</th></tr></thead>
+      <thead><tr><th>Nama</th><th>Jabatan</th><th>Tim</th><th>Status</th><th>Lama</th><th>PG</th><th>Essay</th><th>Total</th><th>Huruf</th><th>Kategori</th><th>Aksi</th></tr></thead>
       <tbody>${[...semua].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([kid, nama]) => {
         const j = quizPic.jawaban[kid], n = quizPic.nilai[kid], mulai = (quizData.mulai || {})[kid];
         const lama = j && mulai ? Math.ceil((j.kirim - mulai) / 60000) : null;
         const status = j ? (n ? 'Sudah dinilai' : 'Menunggu penilaian') : mulai ? 'Sedang mengisi / belum terkirim' : buka ? 'Belum mengisi' : 'Tidak mengisi';
         return `<tr><td>${escAdmin(nama)}</td><td>${escAdmin(j?.jabatan)}</td><td>${escAdmin(j?.tim)}</td><td>${status}</td>
           <td>${lama === null ? '' : lama + ' mnt' + (lama > 31 ? ' ⚠️ lewat waktu' : '')}</td>
-          <td>${j && quizPic.kunci ? angkaQuiz(nilaiPgQuiz(kid)) : ''}</td><td>${n ? angkaQuiz(n.total - n.pg) : ''}</td><td><b>${n ? angkaQuiz(n.total) : ''}</b></td><td>${n ? kategoriQuiz(n.total) : ''}</td>
+          <td>${j && quizPic.kunci ? angkaQuiz(nilaiPgQuiz(kid)) : ''}</td><td>${n ? angkaQuiz(n.total - n.pg) : ''}</td><td><b>${n ? angkaQuiz(n.total) : ''}</b></td><td><b>${n ? hurufQuiz(n.total) : ''}</b></td><td>${n ? kategoriQuiz(n.total) : ''}</td>
           <td>${j && quizPic.kunci ? `<button type="button" class="riwayat-btn riwayat-btn-edit" data-kid="${escAdmin(kid)}" onclick="bukaNilaiQuiz(this.dataset.kid)">${n ? 'Ubah Nilai' : 'Nilai'}</button>` : ''}
             ${buka && (j || mulai) ? `<button type="button" class="riwayat-btn riwayat-btn-hapus" data-kid="${escAdmin(kid)}" data-nama="${escAdmin(nama)}" onclick="bukaUlangQuiz(this.dataset.kid,this.dataset.nama)">Buka Ulang</button>` : ''}</td></tr>`;
       }).join('')}</tbody></table></div>
-    <h3 style="margin:22px 0 8px">Pratinjau Ranking</h3>
+    <h3 style="margin:22px 0 8px">Pratinjau Ranking (yang dilihat karyawan)</h3>
     ${grafikQuiz(Object.fromEntries(Object.entries(quizPic.nilai).map(([kid, n]) => [kid, { nama: quizPic.jawaban[kid]?.nama || semua.get(kid) || kid, nilai: n.total }])))}`);
 }
 async function unggahKunciQuiz(file){
@@ -3916,7 +3913,7 @@ async function simpanNilaiQuiz(){
   nilai.total = QUIZ_ESAI.reduce((t, e) => t + nilai[e.id], nilai.pg);
   elQuiz('quizSimpanNilai').disabled = true;
   st.textContent = 'Menyimpan...';
-  const r = await window.quizSync.picTulis({ ['nilai/' + kid]: nilai, ['hasil/' + kid]: { nama: quizPic.jawaban[kid].nama, nilai: nilai.total } });
+  const r = await window.quizSync.picTulis({ ['nilai/' + kid]: nilai, ['hasil/' + kid]: { nama: quizPic.jawaban[kid].nama, nilai: hurufQuiz(nilai.total) } });
   if(quizNilaiKid !== kid) return;
   if(r.ok) renderQuizAdmin();
   else { elQuiz('quizSimpanNilai').disabled = false; st.textContent = 'Nilai gagal disimpan. Periksa koneksi lalu coba lagi.'; }

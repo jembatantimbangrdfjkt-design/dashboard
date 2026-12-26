@@ -26,7 +26,8 @@ Jangan menaruh file kunci di folder project: isi repository ini terbit di GitHub
 
 - Pilihan ganda dinilai otomatis. Essay dinilai PIC lewat tombol **Nilai**; kunci tampil di bawah tiap jawaban.
 - Selesaikan penilaian sebelum 1 Januari 2027. Karyawan yang essay-nya belum dinilai tampil sebagai
-  "Menunggu penilaian", dan yang tidak mengisi tampil dengan nilai 0.
+  "Menunggu penilaian", dan yang tidak mengisi tampil sebagai "Tidak mengisi".
+- Karyawan hanya melihat huruf: A (85-100), B (70-84), C (55-69), D (di bawah 55). Angka hanya ada di tab **Quiz**.
 - **Buka Ulang** menghapus jawaban seorang karyawan agar ia bisa mengisi dari awal. Hanya tersedia sebelum quiz ditutup.
 - Siapa pun yang tahu PIN admin bisa melihat jawaban dan nilai. Ganti PIN bawaan di tab **Pengaturan** sebelum quiz dimulai.
 - PIN menjaga tampilan dashboard, bukan server: orang yang paham teknis di komputer petugas masih bisa membaca datanya.
