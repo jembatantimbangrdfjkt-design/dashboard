@@ -3022,7 +3022,7 @@ async function simpanDanCetakBaller(){
   }
   cetakStrukBaller(tersimpan, popup);
 }
-// ----- Cetak langsung ke printer LAN lewat program di komputer ini (alat/printer-struk) -----
+// ----- Cetak langsung ke printer LAN lewat PC perantara (alat/perantara-struk) atau program di komputer ini (alat/printer-struk) -----
 const PRINTER_STRUK_KEY = 'printerStrukBaller_RDF';
 const LEBAR_STRUK = 33; // karakter per baris TM-U220
 const printerStruk = () => Number(document.getElementById('ballerPrinter').value) || 0; // 0 = jendela cetak Windows
@@ -3084,17 +3084,21 @@ async function cetakStrukLangsung(data, printer){
   tombol.textContent = 'Mencetak...';
   let hasil;
   try{
-    const r = await fetch('http://localhost:8124/cetak', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ printer, baris: barisStrukBaller(data) }),
-      signal: AbortSignal.timeout(45000)
-    });
-    hasil = await r.json();
+    if(window.cloudSync?.perantaraAktif()) hasil = await window.cloudSync.cetakStruk(printer, barisStrukBaller(data));
+    else{
+      // Perantara tidak aktif: coba program di komputer ini.
+      const r = await fetch('http://localhost:8124/cetak', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ printer, baris: barisStrukBaller(data) }),
+        signal: AbortSignal.timeout(45000)
+      });
+      hasil = await r.json();
+    }
   }catch(e){
     console.error('Cetak langsung gagal:', e);
     hasil = e.name === 'TimeoutError'
       ? { ok: false, pesan: 'program printer tidak menjawab', mungkinTercetak: true }
-      : { ok: false, pesan: 'program printer tidak aktif di komputer ini, atau browser belum diizinkan mengakses jaringan lokal' };
+      : { ok: false, pesan: 'PC perantara tidak aktif, dan komputer ini tidak punya program printer sendiri' };
   }finally{
     ballerSedangDisimpan = false;
     tombol.disabled = false;
@@ -3678,7 +3682,7 @@ window.onload = function() {
 <!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, push, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
@@ -3939,6 +3943,8 @@ if(!localStorage.getItem(FLAG_GABUNG('counter'))){
   }
 }
 
+onValue(ref(db, 'perantaraStruk/terlihat'), s => { perantaraTerlihat = Number(s.val()) || 0; }, e => console.warn('Status perantara struk tidak terbaca', e));
+
 goOnline(db);
 }
 
@@ -4025,6 +4031,38 @@ async function klaimNomorDanSimpanBaller(data){
   throw new Error('nomor struk bentrok berulang kali');
 }
 
+// ----- Antrean cetak struk: dicetak oleh PC perantara (alat/perantara-struk) -----
+let perantaraTerlihat = 0;
+const perantaraAktif = () => online && window.sekarangMs() - perantaraTerlihat < 90000;
+async function cetakStruk(printer, baris){
+  const id = push(ref(db, 'antreanCetak')).key;
+  const node = ref(db, 'antreanCetak/' + id);
+  const taksPasti = { ok: false, pesan: 'belum ada jawaban dari PC perantara', mungkinTercetak: true };
+  const tunggu = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+  // Dibatalkan hanya jika belum mulai dicetak, agar tidak tercetak dobel dengan jendela cetak.
+  const batalkan = () => runTransaction(ref(db, 'antreanCetak/' + id + '/status'),
+    s => s === 'menunggu' ? 'batal' : (s === null ? null : undefined), { applyLocally: false })
+    .then(t => t.committed && t.snapshot.val() === 'batal', () => false);
+  try{
+    const kirim = set(node, { printer, baris, status: 'menunggu', waktu: window.sekarangMs() }).then(() => true);
+    if(!await tunggu(kirim, 8000)){ kirim.catch(() => {}); batalkan(); return taksPasti; }
+  }catch(err){
+    return { ok: false, pesan: aksesDitolak(err) ? 'komputer ini belum diaktifkan dengan akun petugas' : pesanError(err) };
+  }
+  let lepas;
+  const hasil = new Promise(r => { lepas = onValue(node, s => { const v = s.val(); if(v && ['tercetak', 'gagal', 'batal'].includes(v.status)) r(v); }, () => r(null)); });
+  try{
+    let v = await tunggu(hasil, 20000);
+    if(!v){
+      if(await tunggu(batalkan(), 8000)) return { ok: false, pesan: 'PC perantara tidak menjawab' };
+      v = await tunggu(hasil, 45000);
+    }
+    if(!v) return taksPasti;
+    if(v.status === 'batal') return { ok: false, pesan: 'permintaan cetak kedaluwarsa' };
+    return { ok: v.status === 'tercetak', pesan: v.pesan, mungkinTercetak: v.mungkinTercetak };
+  }finally{ lepas(); }
+}
+
 // Dipanggil dari fungsi simpan/edit/hapus di script utama dan dari jendela Daftar RFID Truck
 // Setiap fungsi tulis mengembalikan Promise<{ ok, error? }>; tunggu() mengubahnya menjadi status untuk UI.
 window.cloudSync = {
@@ -4038,6 +4076,7 @@ window.cloudSync = {
   removeRfid: rfid => tulisTercatat('Hapus RFID truck', 'remove', 'rfidTruck/' + safe(rfid)),
   jumlahAntrean: () => bacaAntrean().length,
   aktifkan,
+  perantaraAktif, cetakStruk,
   simpanPinAdmin: cfg => tulisTercatat('Ganti PIN admin', 'set', 'config/adminPin', cfg),
   akunKomputer: () => auth.currentUser?.email || '',
   lewatiAktivasi: () => { sessionStorage.setItem(LEWATI_KEY, '1'); window.tutupAktivasi(); mulaiSinkron(); },
