@@ -788,6 +788,7 @@ th{height:26px}
 #adminOverlay{z-index:100000}
 #aktivasiOverlay{z-index:100010}
 #customModal{z-index:100050}
+#pembaruanPopup{z-index:100040}
 .admin-box{max-width:1200px;font-family:Arial,sans-serif}
 .admin-login{max-width:360px;margin:30px auto}
 .admin-login label,.admin-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#334155}
@@ -1477,6 +1478,19 @@ th{height:26px}
     </table>
   </div>
 </section>
+<!-- ===== PEMBARUAN DASHBOARD ===== -->
+<div id="pembaruanPopup" class="modal-popup" role="alertdialog" aria-labelledby="pembaruanJudul">
+  <div class="modal-popup-box">
+    <div class="rfid-popup-icon modal-icon-info">🔄</div>
+    <div id="pembaruanJudul" class="modal-popup-title">Rejoining to Server</div>
+    <div class="modal-popup-text">Ada pembaruan dashboard. Muat ulang halaman untuk memakai versi terbaru.<br><br>Isian yang belum disimpan akan hilang. Simpan dulu, lalu muat ulang.</div>
+    <div class="popup-buttons">
+      <button type="button" class="popup-btn popup-btn-secondary" onclick="tundaPembaruan()">Nanti (5 menit)</button>
+      <button type="button" class="popup-btn popup-btn-primary" onclick="location.reload()">Muat Ulang</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== QUIZ KARYAWAN ===== -->
 <div id="quizOverlay" class="riwayat-overlay" role="dialog" aria-modal="true" aria-label="Quiz karyawan">
   <div class="riwayat-box quiz-box" id="quizIsi"></div>
@@ -3125,6 +3139,40 @@ function tickMonitor(){
 }
 setInterval(tickMonitor, 1000);
 setInterval(renderMonitor, 30000); // durasi "di luar" diperbarui tiap 30 detik
+// ================= PEMBARUAN DASHBOARD =================
+// Versi = waktu Last-Modified halaman dari server web. Jika server punya versi lebih baru: layar login dimuat ulang
+// otomatis; bila petugas sedang login muncul popup, karena isian SPJ/baller yang belum disimpan akan hilang.
+const CEK_PEMBARUAN_MS = 3 * 60000;
+const VERSI_HALAMAN = Date.parse(document.lastModified);
+const PEMBARUAN_KEY = 'pembaruanDicoba_RDF'; // versi yang sudah dicoba otomatis, agar tidak memuat ulang terus-menerus
+let versiBaru = 0, pembaruanTundaSampai = 0;
+async function cekPembaruan(){
+  try{
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const versi = Date.parse(r.headers.get('Last-Modified'));
+    if(r.ok && versi > VERSI_HALAMAN) versiBaru = versi;
+  }catch(e){ /* offline: dicoba lagi nanti */ }
+  tawarkanPembaruan();
+}
+function tawarkanPembaruan(){
+  if(!versiBaru || Date.now() < pembaruanTundaSampai) return;
+  const layarLogin = !currentEmployee && !adminAktif && !document.querySelector('.riwayat-overlay.show') && !document.getElementById('rfidLoginInput').value;
+  if(layarLogin && sessionStorage.getItem(PEMBARUAN_KEY) !== String(versiBaru)){
+    sessionStorage.setItem(PEMBARUAN_KEY, String(versiBaru));
+    location.reload();
+    return;
+  }
+  if(!currentEmployee || quizLayar === 'soal' || quizMengirim) return; // jangan mengganggu quiz yang sedang diisi
+  document.getElementById('pembaruanPopup').classList.add('show');
+}
+function tundaPembaruan(){
+  pembaruanTundaSampai = Date.now() + 5 * 60000;
+  document.getElementById('pembaruanPopup').classList.remove('show');
+}
+if(location.protocol.startsWith('http')){
+  setInterval(cekPembaruan, CEK_PEMBARUAN_MS);
+  setInterval(tawarkanPembaruan, 10000);
+}
 function initBaller(){
   const dateInput = document.getElementById('ballerTanggal');
   if(dateInput && !dateInput.value) dateInput.value = tanggalISOHariIni();
