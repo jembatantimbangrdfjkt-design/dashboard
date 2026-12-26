@@ -923,42 +923,97 @@ th{height:26px}
 @media(max-width:1000px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.monitor-stats,.monitor-grid{grid-template-columns:1fr}}
 
-/* ================= SEASON: TAHUN BARU (aktif lewat class "season-tahunbaru" di <html>; hanya layar, cetakan tidak berubah) ================= */
+/* ================= QUIZ KARYAWAN ================= */
+#quizOverlay{z-index:99990}
+.quiz-box{max-width:820px;font-family:Arial,sans-serif;color:#0f172a}
+.quiz-box h2{margin:0 0 6px;font-size:22px}
+.quiz-box h3{margin:24px 0 10px;font-size:16px;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.quiz-kepala{position:sticky;top:-24px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:10px 0;border-bottom:1px solid #e2e8f0}
+.quiz-sisa{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.quiz-sisa.mepet{color:#b91c1c}
+.quiz-info{margin:14px 0;padding-left:20px;font-size:15px;line-height:1.7}
+.quiz-soal{border:0;margin:0 0 20px;padding:0;min-width:0}
+.quiz-soal legend,.quiz-soal .quiz-tanya{padding:0;margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.5}
+.quiz-pilihan{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;line-height:1.4;cursor:pointer}
+.quiz-pilihan:hover{background:#f8fafc}
+.quiz-pilihan:has(input:checked){background:#eff6ff;border-color:#2563eb}
+.quiz-pilihan input{margin:2px 0 0;width:16px;height:16px;flex-shrink:0}
+.quiz-soal textarea{width:100%;min-height:110px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:15px/1.5 Arial,sans-serif;resize:vertical}
+.quiz-soal label.quiz-tanya{display:block}
+.quiz-aksi{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.quiz-box :focus-visible,#adminTab-quiz :focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.quiz-jawab{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:8px}
+.quiz-rubrik{white-space:pre-wrap;font-size:13px;line-height:1.5;color:#475569;margin:0 0 8px}
+.quiz-poin{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:20px}
+.quiz-poin input{width:90px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+.quiz-grafik{background:#fff;border-radius:18px;padding:16px 22px;margin:0 0 18px;box-shadow:0 10px 30px rgba(0,0,0,.2);color:#0f172a}
+.quiz-grafik summary{font-size:18px;font-weight:800;cursor:pointer}
+.quiz-grafik p,.quiz-kosong{margin:6px 0 12px;font-size:13px;color:#64748b}
+.quiz-baris{display:grid;grid-template-columns:34px minmax(90px,200px) 1fr;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.quiz-baris:hover{background:#f8fafc}
+.quiz-rank{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:#475569}
+.quiz-nama{font-weight:600;overflow-wrap:anywhere}
+.quiz-jalur{display:flex;align-items:center;gap:8px;border-left:1px solid #cbd5e1;min-height:22px;padding-right:112px}
+.quiz-batang{height:18px;background:#2563eb;border-radius:0 4px 4px 0;flex-shrink:0}
+.quiz-nilai{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:-112px}
+.quiz-nilai.redup{font-weight:400;color:#64748b}
+@media(max-width:640px){.quiz-baris{grid-template-columns:24px 92px 1fr;font-size:13px}}
+@media print{#quizOverlay{display:none!important}}
+
+/* ================= TEMA SEASON (class "season-aktif season-<nama>" di <html>; hanya layar, cetakan tidak berubah) =================
+   Aturan umum memakai variabel; tiap season cukup mengisi variabelnya. */
+.season-tahunbaru{--s-gelap:#141b3c;--s-gelap-hover:#232d5c;--s-tinggi:26px;
+ --s-latar:linear-gradient(160deg,rgba(12,18,60,.62),rgba(20,27,60,.4) 50%,rgba(90,62,8,.42));
+ --s-lampu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 4Q40 16 80 4T160 4' fill='none' stroke='%238a6a1f' stroke-width='2'/%3E%3Cellipse cx='20' cy='16' rx='4.5' ry='6.5' fill='%23f2c14e'/%3E%3Cellipse cx='100' cy='10' rx='4.5' ry='6.5' fill='%23e8590c'/%3E%3C/svg%3E");
+ --s-lampu-kedip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cellipse cx='60' cy='16' rx='4.5' ry='6.5' fill='%234dabf7'/%3E%3Cellipse cx='140' cy='10' rx='4.5' ry='6.5' fill='%23f4f7fb'/%3E%3C/svg%3E")}
+.season-ramadhan{--s-gelap:#0d3b36;--s-gelap-hover:#155149;--s-tinggi:38px;
+ --s-latar:linear-gradient(160deg,rgba(4,48,44,.68),rgba(6,56,50,.45) 50%,rgba(80,58,10,.42));
+ --s-lampu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M0 1H200' stroke='%23b8892b' stroke-width='2'/%3E%3Cpath d='M30 0V12' stroke='%23b8892b'/%3E%3Cg transform='translate(30 12)'%3E%3Cpath d='M-5 5L0 0L5 5Z' fill='%23b8892b'/%3E%3Cpath d='M-6 6H6L4 20H-4Z' fill='%23ffd66b' stroke='%23b8892b' stroke-width='1.5'/%3E%3Cpath d='M0 6V20' stroke='%23b8892b'/%3E%3Cpath d='M-3 21H3V23H-3Z' fill='%23b8892b'/%3E%3C/g%3E%3Cpath d='M130 0V6' stroke='%23b8892b'/%3E%3Cg transform='translate(130 6)'%3E%3Cpath d='M-5 5L0 0L5 5Z' fill='%23b8892b'/%3E%3Cpath d='M-6 6H6L4 20H-4Z' fill='%23ffd66b' stroke='%23b8892b' stroke-width='1.5'/%3E%3Cpath d='M0 6V20' stroke='%23b8892b'/%3E%3Cpath d='M-3 21H3V23H-3Z' fill='%23b8892b'/%3E%3C/g%3E%3C/svg%3E");
+ --s-lampu-kedip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M80 0V8' stroke='%23b8892b'/%3E%3Cpath transform='translate(80 8)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3Cpath d='M180 0V16' stroke='%23b8892b'/%3E%3Cpath transform='translate(180 16)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3C/svg%3E")}
+.season-idulfitri{--s-gelap:#14532d;--s-gelap-hover:#1c6b3b;--s-tinggi:38px;
+ --s-latar:linear-gradient(160deg,rgba(10,70,36,.6),rgba(14,74,42,.38) 50%,rgba(110,82,10,.42));
+ --s-lampu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M0 1H200' stroke='%23e3b341' stroke-width='2'/%3E%3Cpath d='M30 0V10' stroke='%23e3b341'/%3E%3Cg transform='translate(30 10)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3Cpath d='M130 0V5' stroke='%23e3b341'/%3E%3Cg transform='translate(130 5)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+ --s-lampu-kedip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M80 0V8' stroke='%23e3b341'/%3E%3Cpath transform='translate(80 8)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3Cpath d='M180 0V16' stroke='%23e3b341'/%3E%3Cpath transform='translate(180 16)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3C/svg%3E")}
 .season-lampu,.season-ucapan{display:none}
 @media screen{
-  .season-tahunbaru .season-lampu{display:block;position:relative;z-index:1;height:26px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 4Q40 16 80 4T160 4' fill='none' stroke='%238a6a1f' stroke-width='2'/%3E%3Cellipse cx='20' cy='16' rx='4.5' ry='6.5' fill='%23f2c14e'/%3E%3Cellipse cx='100' cy='10' rx='4.5' ry='6.5' fill='%23e8590c'/%3E%3C/svg%3E") repeat-x}
-  .season-tahunbaru .season-lampu::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cellipse cx='60' cy='16' rx='4.5' ry='6.5' fill='%234dabf7'/%3E%3Cellipse cx='140' cy='10' rx='4.5' ry='6.5' fill='%23f4f7fb'/%3E%3C/svg%3E") repeat-x;animation:seasonKedip 2.4s ease-in-out infinite alternate}
-  .season-tahunbaru .login-hero .season-lampu{position:absolute;inset:0 0 auto}
-  .season-tahunbaru .login-top{padding-top:32px}
-  .season-tahunbaru .login-panel .season-ucapan{display:block;margin:0 0 12px;font-weight:600;color:#ffd98a}
+  .season-aktif .season-lampu{display:block;position:relative;z-index:1;height:var(--s-tinggi);pointer-events:none;background:var(--s-lampu) repeat-x}
+  .season-aktif .season-lampu::after{content:"";position:absolute;inset:0;background:var(--s-lampu-kedip) repeat-x;animation:seasonKedip 2.4s ease-in-out infinite alternate}
+  .season-aktif .login-hero .season-lampu{position:absolute;inset:0 0 auto}
+  .season-aktif .login-top{padding-top:calc(var(--s-tinggi) + 6px)}
+  .season-aktif .login-panel .season-ucapan{display:block;margin:0 0 12px;font-weight:600;color:#ffd98a}
 
   .season-hiasan{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
   .login-hero .season-hiasan{position:absolute;z-index:auto}
   .season-hiasan i{position:absolute;top:-12px;animation:seasonKonfeti linear infinite}
   .season-hiasan b{position:absolute;width:5px;height:5px;border-radius:50%;opacity:0;animation:seasonKembangApi 4.5s ease-out infinite;
    box-shadow:0 -60px,42px -42px,60px 0,42px 42px,0 60px,-42px 42px,-60px 0,-42px -42px,13px -31px,31px -13px,31px 13px,13px 31px,-13px 31px,-31px 13px,-31px -13px,-13px -31px}
+  .season-hiasan .bintang{top:auto;background:#ffe9a8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:seasonKedip ease-in-out infinite alternate}
+  .season-hiasan .ketupat{top:-34px;width:24px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='30' viewBox='0 0 24 30'%3E%3Cg transform='translate(12 1)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation-name:seasonKetupat}
+  .season-hiasan .bulan{position:absolute;right:2%;top:14%;width:100px;height:100px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M62 8A43 43 0 1 0 92 70A36 36 0 1 1 62 8Z' fill='%23f2c14e'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(242,193,78,.55))}
+  .login-hero .season-hiasan .bulan{right:26%;top:12%}
 
-  .season-tahunbaru body::before{background:linear-gradient(160deg,rgba(12,18,60,.62),rgba(20,27,60,.4) 50%,rgba(90,62,8,.42))}
-  .season-tahunbaru #sessionBar,.season-tahunbaru .main-tabs,.season-tahunbaru .baller-panel{position:relative;z-index:1}
-  .season-tahunbaru #sessionBar{background:#fff8e6;border-color:#eed9a0;color:#4a3600}
-  .season-tahunbaru .main-tab{background:#141b3c;border-color:rgba(242,193,78,.45)}
-  .season-tahunbaru .main-tab.active{background:#f2c14e;border-color:#ffe3a0;color:#141b3c;box-shadow:0 6px 18px rgba(242,193,78,.3)}
-  .season-tahunbaru .type-btn.active{background:#f2c14e;color:#141b3c;box-shadow:0 8px 20px rgba(242,193,78,.3)}
-  .season-tahunbaru .toolbar::before{background:linear-gradient(90deg,#f2c14e,#fff1c4,#f2c14e)}
-  .season-tahunbaru .monitor-clock{background:#fff6dc;color:#7a5200}
+  .season-aktif body::before{background:var(--s-latar)}
+  .season-aktif #sessionBar,.season-aktif .main-tabs,.season-aktif .baller-panel{position:relative;z-index:1}
+  .season-aktif #sessionBar{background:#fff8e6;border-color:#eed9a0;color:#4a3600}
+  .season-aktif .main-tab{background:var(--s-gelap);border-color:rgba(242,193,78,.45)}
+  .season-aktif .main-tab.active{background:#f2c14e;border-color:#ffe3a0;color:var(--s-gelap);box-shadow:0 6px 18px rgba(242,193,78,.3)}
+  .season-aktif .type-btn.active{background:#f2c14e;color:var(--s-gelap);box-shadow:0 8px 20px rgba(242,193,78,.3)}
+  .season-aktif .toolbar::before{background:linear-gradient(90deg,#f2c14e,#fff1c4,#f2c14e)}
+  .season-aktif .monitor-clock{background:#fff6dc;color:#7a5200}
 
-  .season-tahunbaru #rfidLoginOverlay,.season-tahunbaru .login-admin-btn{background:#141b3c}
-  .season-tahunbaru .login-admin-btn:hover{background:#232d5c}
-  .season-tahunbaru .login-hero{border-bottom-color:#f2c14e}
-  .season-tahunbaru .login-dots button[aria-current="true"]::before{background:#f2c14e}
-  .season-tahunbaru .login-field button{background:#f2c14e;color:#141b3c}
-  .season-tahunbaru .login-field button:hover{background:#ffd36b}
+  .season-aktif #rfidLoginOverlay,.season-aktif .login-admin-btn{background:var(--s-gelap)}
+  .season-aktif .login-admin-btn:hover{background:var(--s-gelap-hover)}
+  .season-aktif .login-hero{border-bottom-color:#f2c14e}
+  .season-aktif .login-dots button[aria-current="true"]::before{background:#f2c14e}
+  .season-aktif .login-field button{background:#f2c14e;color:var(--s-gelap)}
+  .season-aktif .login-field button:hover{background:#ffd36b}
 }
-@media screen and (max-width:800px){.season-tahunbaru .login-top{padding-top:30px}}
+@media screen and (max-width:800px){.season-aktif .login-top{padding-top:calc(var(--s-tinggi) + 4px)}.login-hero .season-hiasan .bulan{right:42%;top:14%;width:64px;height:64px}}
 @keyframes seasonKedip{from{opacity:1}to{opacity:.35}}
 @keyframes seasonKonfeti{to{transform:translate(40px,110vh) rotate(720deg)}}
+@keyframes seasonKetupat{0%{transform:translate(0,0) rotate(-18deg)}25%{transform:translate(18px,29vh) rotate(18deg)}50%{transform:translate(0,58vh) rotate(-18deg)}75%{transform:translate(18px,87vh) rotate(18deg)}100%{transform:translate(0,116vh) rotate(-18deg)}}
 @keyframes seasonKembangApi{0%{transform:scale(.05);opacity:0}8%{opacity:1}35%{transform:scale(1);opacity:.9}55%,100%{transform:scale(1.15) translateY(12px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.season-hiasan{display:none}.season-tahunbaru .season-lampu::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.season-hiasan{display:none}.season-aktif .season-lampu::after{animation:none}}
 @media print{.season-hiasan{display:none}}
 
 </style>
@@ -1009,6 +1064,7 @@ th{height:26px}
 <div id="sessionBar">
   <div><div id="sapaanOperator"></div>Login sebagai: <strong id="sessionEmployeeName">-</strong> <span id="sessionEmployeeId"></span></div>
   <div style="display:flex;gap:8px">
+    <button type="button" id="quizTombol" onclick="bukaQuiz()" style="display:none;background:#b45309"></button>
     <button type="button" onclick="bukaMenuAdmin()" style="background:#334155">🔒 Menu Admin</button>
     <button type="button" onclick="logoutRFID()">Logout</button>
   </div>
@@ -1381,6 +1437,13 @@ th{height:26px}
     </div>
   </div>
 
+  <!-- RANKING QUIZ: tampil mulai 1 Januari 2027 -->
+  <details class="quiz-grafik" id="quizHasil" open style="display:none">
+    <summary>🏆 Ranking Quiz Karyawan</summary>
+    <p>Quiz Operator Jembatan Timbang 2026, nilai 0 sampai 100</p>
+    <div id="quizHasilIsi"></div>
+  </details>
+
   <div class="monitor-toolbar">
     <input type="search" id="monitorCari" placeholder="Cari nomor polisi, driver, pintu, atau tujuan..." oninput="renderMonitor()">
     <div class="monitor-chips">
@@ -1414,6 +1477,11 @@ th{height:26px}
     </table>
   </div>
 </section>
+<!-- ===== QUIZ KARYAWAN ===== -->
+<div id="quizOverlay" class="riwayat-overlay" role="dialog" aria-modal="true" aria-label="Quiz karyawan">
+  <div class="riwayat-box quiz-box" id="quizIsi"></div>
+</div>
+
 <!-- Modal Dialog replace alert / confirm -->
 <div id="customModal" class="modal-popup">
   <div class="modal-popup-box">
@@ -1455,6 +1523,7 @@ th{height:26px}
         <button type="button" class="admin-tab-btn" data-tab="spj" onclick="pilihTabAdmin('spj')">📄 Riwayat SPJ</button>
         <button type="button" class="admin-tab-btn" data-tab="baller" onclick="pilihTabAdmin('baller')">🧾 Struk Baller</button>
         <button type="button" class="admin-tab-btn" data-tab="arsip" onclick="pilihTabAdmin('arsip')">🗄 Arsip SPJ</button>
+        <button type="button" class="admin-tab-btn" data-tab="quiz" onclick="pilihTabAdmin('quiz')">📝 Quiz</button>
         <button type="button" class="admin-tab-btn" data-tab="pengaturan" onclick="pilihTabAdmin('pengaturan')">⚙️ Pengaturan</button>
       </div>
 
@@ -1521,6 +1590,21 @@ th{height:26px}
         </table></div>
       </section>
 
+      <section id="adminTab-quiz" class="admin-section">
+        <h3>Hasil Quiz Karyawan</h3>
+        <div id="quizPicLogin">
+          <p class="admin-note">Hanya untuk PIC (Ahmad Rafi). Login dengan akun PIC untuk melihat jawaban dan memberi nilai.</p>
+          <form class="admin-login" style="margin:0" onsubmit="event.preventDefault();masukPicQuiz()">
+            <label for="picEmail">Email akun PIC</label>
+            <input id="picEmail" type="email" autocomplete="off" required>
+            <label for="picPassword">Password</label>
+            <input id="picPassword" type="password" autocomplete="off" required>
+            <button type="submit" class="admin-btn" id="picMasuk" style="width:100%">Masuk</button>
+            <div id="picStatus" class="admin-status" role="status"></div>
+          </form>
+        </div>
+        <div id="quizPicIsi"></div>
+      </section>
       <section id="adminTab-pengaturan" class="admin-section">
         <h3>Ganti PIN Admin</h3>
         <p class="admin-note">PIN baru berlaku di semua komputer. Penggantian PIN harus dilakukan saat online.</p>
@@ -1532,12 +1616,14 @@ th{height:26px}
         <button type="button" class="admin-btn" id="adminPinSimpan" onclick="gantiPinAdmin()">💾 Simpan PIN Baru</button>
         <div id="adminPinStatus" class="admin-status"></div>
         <h3 style="margin-top:22px">Tema Season</h3>
-        <p class="admin-note">Otomatis: tema Tahun Baru tampil 26 Desember sampai 7 Januari. Pilihan ini hanya berlaku di komputer ini.</p>
+        <p class="admin-note">Otomatis: Tahun Baru 26 Desember sampai 7 Januari; Ramadhan dan Idul Fitri (1-10 Syawal) mengikuti kalender Hijriah, bisa selisih sehari dari sidang isbat. Pilihan ini hanya berlaku di komputer ini.</p>
         <div class="admin-form" style="max-width:420px;grid-template-columns:1fr">
           <div><label for="pilihSeason">Tema</label>
             <select id="pilihSeason" onchange="gantiSeason(this.value)">
               <option value="otomatis">Otomatis sesuai tanggal</option>
               <option value="tahunbaru">🎆 Tahun Baru (selalu tampil)</option>
+              <option value="ramadhan">🌙 Ramadhan (selalu tampil)</option>
+              <option value="idulfitri">🕌 Idul Fitri (selalu tampil)</option>
               <option value="mati">Tanpa tema season</option>
             </select></div>
         </div>
@@ -2699,7 +2785,7 @@ function switchMainTab(tab){
     document.getElementById(btnId).classList.toggle('active', key === tab);
   });
   document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' ? 'none' : ''; // khusus SPJ
-  if(tab === 'MONITOR') renderMonitor();
+  if(tab === 'MONITOR'){ renderMonitor(); renderQuizHasil(); }
 }
 
 // ================= MONITORING HARIAN & KENDARAAN DI LUAR =================
@@ -2947,35 +3033,71 @@ function perbaruiSapaan(){
 }
 
 // ================= TEMA SEASON =================
-// Tanggal MM-DD dalam WIB; "mulai" boleh lebih besar dari "akhir" (melewati tahun baru).
-// Menambah season: tambah baris di sini, CSS .season-<nama>, dan pilihan di #pilihSeason.
-const DAFTAR_SEASON = [{ nama: 'tahunbaru', mulai: '12-26', akhir: '01-07' }];
+// Jadwal: "mulai"/"akhir" = tanggal MM-DD dalam WIB (boleh melewati tahun baru), atau "bulanHijriah" = bulan 1-12
+// ("sampaiHari" opsional: hanya tanggal 1 sampai hari itu).
+// Jika dua season bertepatan, yang lebih atas dipakai.
+// Menambah season: tambah baris di sini, variabel CSS .season-<nama>, dan pilihan di #pilihSeason.
+const DAFTAR_SEASON = [
+  { nama: 'ramadhan', bulanHijriah: 9, ucapan: () => '🌙 Marhaban ya Ramadhan ' + hijriahSekarang().tahun + ' H', hiasan: isiLangitMalam },
+  { nama: 'idulfitri', bulanHijriah: 10, sampaiHari: 10, ucapan: () => '🕌 Selamat Idul Fitri ' + hijriahSekarang().tahun + ' H. Mohon maaf lahir dan batin', hiasan: isiKetupat },
+  { nama: 'tahunbaru', mulai: '12-26', akhir: '01-07', ucapan: ucapanTahunBaru, hiasan: isiKonfeti }
+];
 const SEASON_KEY = 'temaSeason_RDF'; // 'otomatis' | 'mati' | nama season; per komputer
+const FORMAT_HIJRIAH = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: ZONA_WIB, year: 'numeric', month: 'numeric', day: 'numeric' });
 let seasonTampil = null;
+function hijriahSekarang(){
+  const bagian = FORMAT_HIJRIAH.formatToParts(sekarangMs());
+  const ambil = tipe => Number(bagian.find(x => x.type === tipe).value);
+  return { hari: ambil('day'), bulan: ambil('month'), tahun: ambil('year') };
+}
+function sedangSeason(s){
+  if(s.bulanHijriah){
+    const h = hijriahSekarang();
+    return h.bulan === s.bulanHijriah && h.hari <= (s.sampaiHari || 30);
+  }
+  const hari = tanggalWIB(sekarangMs()).slice(5);
+  return s.mulai <= s.akhir ? hari >= s.mulai && hari <= s.akhir : hari >= s.mulai || hari <= s.akhir;
+}
 function seasonSekarang(){
   const pilihan = localStorage.getItem(SEASON_KEY) || 'otomatis';
   if(pilihan === 'mati') return null;
-  const hari = tanggalWIB(sekarangMs()).slice(5);
-  return DAFTAR_SEASON.find(s => pilihan === 'otomatis'
-    ? (s.mulai <= s.akhir ? hari >= s.mulai && hari <= s.akhir : hari >= s.mulai || hari <= s.akhir)
-    : s.nama === pilihan) || null;
+  return DAFTAR_SEASON.find(s => pilihan === 'otomatis' ? sedangSeason(s) : s.nama === pilihan) || null;
 }
-function buatHiasan(induk, sebelum){
+function tambahHiasan(lapis, tag, kelas, gaya){
+  const el = document.createElement(tag);
+  el.className = kelas;
+  el.style.cssText = gaya;
+  lapis.appendChild(el);
+}
+function isiKonfeti(lapis){
+  const warna = ['#f2c14e', '#e8590c', '#4dabf7', '#f06595', '#fff'];
+  for(let i = 0; i < 26; i++){
+    const durasi = 10 + Math.random() * 12;
+    tambahHiasan(lapis, 'i', '', `left:${Math.random() * 100}%;width:6px;height:${8 + Math.random() * 5}px;background:${warna[i % warna.length]};animation-duration:${durasi}s;animation-delay:-${Math.random() * durasi}s`);
+  }
+  [[14, 28], [50, 20], [84, 32]].forEach(([x, y], i) =>
+    tambahHiasan(lapis, 'b', '', `left:${x}%;top:${y}%;color:${warna[i]};animation-delay:${i * 1.5}s`));
+}
+function isiLangitMalam(lapis){
+  tambahHiasan(lapis, 'span', 'bulan', '');
+  for(let i = 0; i < 26; i++){
+    const ukuran = 8 + Math.random() * 10;
+    tambahHiasan(lapis, 'i', 'bintang', `left:${Math.random() * 100}%;top:${8 + Math.random() * 60}%;width:${ukuran}px;height:${ukuran}px;animation-duration:${1.5 + Math.random() * 2.5}s;animation-delay:-${Math.random() * 4}s`);
+  }
+}
+function isiKetupat(lapis){
+  for(let i = 0; i < 14; i++){
+    const durasi = 14 + Math.random() * 12;
+    tambahHiasan(lapis, 'i', 'ketupat', `left:${(i + Math.random()) / 14 * 98}%;animation-duration:${durasi}s;animation-delay:-${Math.random() * durasi}s`);
+  }
+  [[14, 28, '#f2c14e'], [50, 20, '#fff'], [84, 32, '#8fce4a']].forEach(([x, y, warna], i) =>
+    tambahHiasan(lapis, 'b', '', `left:${x}%;top:${y}%;color:${warna};animation-delay:${i * 1.5}s`));
+}
+function buatHiasan(induk, sebelum, isi){
   const lapis = document.createElement('div');
   lapis.className = 'season-hiasan';
   lapis.setAttribute('aria-hidden', 'true');
-  const warna = ['#f2c14e', '#e8590c', '#4dabf7', '#f06595', '#fff'];
-  for(let i = 0; i < 26; i++){
-    const kertas = document.createElement('i');
-    const durasi = 10 + Math.random() * 12;
-    kertas.style.cssText = `left:${Math.random() * 100}%;width:6px;height:${8 + Math.random() * 5}px;background:${warna[i % warna.length]};animation-duration:${durasi}s;animation-delay:-${Math.random() * durasi}s`;
-    lapis.appendChild(kertas);
-  }
-  [[14, 28], [50, 20], [84, 32]].forEach(([x, y], i) => {
-    const api = document.createElement('b');
-    api.style.cssText = `left:${x}%;top:${y}%;color:${warna[i]};animation-delay:${i * 1.5}s`;
-    lapis.appendChild(api);
-  });
+  isi(lapis);
   induk.insertBefore(lapis, sebelum);
 }
 // Desember mengucapkan tahun berikutnya; Januari tahun berjalan.
@@ -2986,15 +3108,16 @@ function ucapanTahunBaru(){
 function terapkanSeason(){
   const season = seasonSekarang();
   if(season === seasonTampil) return;
-  if(seasonTampil) document.documentElement.classList.remove('season-' + seasonTampil.nama);
+  const kelas = document.documentElement.classList;
+  if(seasonTampil) kelas.remove('season-aktif', 'season-' + seasonTampil.nama);
   document.querySelectorAll('.season-hiasan').forEach(el => el.remove());
   seasonTampil = season;
   if(!season) return;
-  document.documentElement.classList.add('season-' + season.nama);
-  document.getElementById('seasonUcapan').textContent = ucapanTahunBaru();
+  kelas.add('season-aktif', 'season-' + season.nama);
+  document.getElementById('seasonUcapan').textContent = season.ucapan();
   const hero = document.querySelector('.login-hero');
-  buatHiasan(hero, hero.querySelector('.season-lampu'));
-  buatHiasan(document.body, null);
+  buatHiasan(hero, hero.querySelector('.season-lampu'), season.hiasan);
+  buatHiasan(document.body, null, season.hiasan);
 }
 function gantiSeason(nilai){
   localStorage.setItem(SEASON_KEY, nilai);
@@ -3005,6 +3128,7 @@ terapkanSeason();
 
 function tickMonitor(){
   terapkanSeason();
+  quizPerbarui();
   perbaruiSapaan();
   const jam = document.getElementById('monitorJam');
   if(jam) jam.textContent = jamWIB(sekarangMs()) + ' WIB';
@@ -3338,6 +3462,7 @@ function tampilkanAplikasiSetelahLogin(){
   const ballerPetugas=document.getElementById('ballerPetugas');
   if(ballerPetugas){ ballerPetugas.value=currentEmployee.nama; ballerPetugas.readOnly=true; }
   setLoginStatus('Login berhasil. Selamat bekerja, '+currentEmployee.nama+'.','ok');
+  quizPerbarui();
 }
 function logoutRFID(){
   currentEmployee=null;
@@ -3347,6 +3472,7 @@ function logoutRFID(){
   document.getElementById('sessionBar').style.display='none';
   document.getElementById('rfidLoginOverlay').style.display='flex';
   document.getElementById('rfidLoginInput').value='';
+  quizPerbarui();
   tutupMenuAdmin();
   setLoginStatus('Anda telah logout. Tap ID Card untuk login kembali.');
   setTimeout(()=>document.getElementById('rfidLoginInput').focus(),100);
@@ -3393,6 +3519,364 @@ async function hapusKaryawanRFID(id){
   if(status==='gagal') alert('GAGAL: '+PESAN_SINKRON.gagal);
   else if(status!=='ok') alert('Kartu dihapus, tetapi belum tersinkron. '+PESAN_SINKRON[status]);
 }
+// ================= QUIZ KARYAWAN =================
+// Popup muncul setelah tap kartu selama karyawan belum mengisi. Jawaban hanya bisa dibaca akun PIC (Firebase Security Rules).
+// Kunci jawaban TIDAK ditulis di sini karena halaman ini publik: PIC mengunggahnya lewat Menu Admin > Quiz.
+const QUIZ_TUTUP = Date.parse('2027-01-01T00:00:00+07:00'); // sekaligus waktu nilai diumumkan; sama dengan angka di firebase-rules.json
+const QUIZ_DURASI = 30 * 60000;
+const QUIZ_PIC = 'AHMAD RAFI'; // tidak ikut quiz karena memegang kunci jawaban
+const QUIZ_POIN_PG = 7.5;
+const QUIZ_PG = [
+  ['Berat kendaraan kosong tanpa muatan disebut:', 'Bruto', 'Neto', 'Tara', 'Tonase'],
+  ['Komponen yang mengubah beban kendaraan menjadi sinyal listrik adalah:', 'Junction box', 'Load cell', 'Indikator', 'Printer'],
+  ['Sebelum kendaraan naik ke timbangan, operator harus memastikan indikator:', 'Menunjukkan angka nol dan stabil', 'Menunjukkan berat kendaraan sebelumnya', 'Dalam keadaan mati agar tidak rusak', 'Menunjukkan berat rata-rata kendaraan'],
+  ['Truk memiliki bruto 24.500 kg dan tara 8.500 kg. Jika ada potongan kualitas 2% dari neto, berapa neto akhirnya?', '16.000 kg', '15.840 kg', '15.510 kg', '15.680 kg'],
+  ['Posisi kendaraan yang benar saat ditimbang adalah:', 'Roda depan saja yang berada di platform', 'Seluruh roda di platform, kendaraan berhenti total', 'Seluruh roda di platform, kendaraan bergerak pelan', 'Sebagian roda di luar platform agar beban terbagi'],
+  ['Tujuan utama tera ulang oleh instansi metrologi yang berwenang adalah:', 'Menambah kapasitas maksimal timbangan', 'Mempercepat proses penimbangan', 'Memastikan timbangan akurat dan sah digunakan untuk transaksi', 'Mengganti kebutuhan perawatan rutin'],
+  ['Angka indikator terus berubah padahal kendaraan sudah berhenti. Tindakan pertama yang tepat adalah:', 'Menunda pencatatan dan memeriksa penyebabnya', 'Mencatat angka tertinggi yang muncul', 'Mencatat rata-rata dari angka yang muncul', 'Memakai data timbang kendaraan sebelumnya'],
+  ['Sopir menawarkan uang agar hasil timbang diubah. Sikap yang benar adalah:', 'Menerima jika selisihnya kecil', 'Menolak, lalu diam saja agar tidak ada masalah', 'Meminta sopir berbicara dengan operator lain', 'Menolak, menimbang sesuai prosedur, dan melapor ke atasan']
+];
+const QUIZ_CERITA_10 = 'Surat jalan mencantumkan neto 20.000 kg, tetapi hasil timbang Anda 19.600 kg. Toleransi perusahaan adalah 0,5% dari neto surat jalan.';
+const QUIZ_ESAI = [
+  { id: 'e9', no: '9', maks: 20, tanya: 'Jelaskan secara berurutan prosedur penimbangan truk yang datang membawa muatan untuk dibongkar, mulai dari truk masuk sampai tiket timbang diserahkan.' },
+  { id: 'e10a', no: '10a', maks: 8, tanya: 'Hitung selisihnya dalam kg dan persen, lalu tentukan apakah masih dalam toleransi.' },
+  { id: 'e10b', no: '10b', maks: 6, tanya: 'Sebutkan minimal tiga kemungkinan penyebabnya.' },
+  { id: 'e10c', no: '10c', maks: 6, tanya: 'Jelaskan tindakan yang Anda lakukan.' }
+];
+const quizData = { mulai: null, selesai: null, hasil: null }; // null = belum terbaca dari server
+let quizKid = null, quizLayar = '', quizDitunda = false, quizMengirim = false, quizCobaLagi = 0;
+
+const kidQuiz = rfid => String(rfid ?? '').replace(/[.#$\[\]\/]/g, '_'); // sama dengan key /karyawan
+const namaPicQuiz = nama => String(nama || '').trim().toUpperCase().replace(/\s+/g, ' ') === QUIZ_PIC;
+const angkaQuiz = n => Number(n).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+const elQuiz = id => document.getElementById(id);
+const batasQuiz = () => Math.min(quizData.mulai[quizKid] + QUIZ_DURASI, QUIZ_TUTUP);
+function pesertaQuiz(){
+  return getEmployeeDatabase().filter(k => k.aktif !== false && k.rfid && !namaPicQuiz(k.nama)).map(k => ({ kid: kidQuiz(k.rfid), nama: k.nama }));
+}
+function quizBelumDiisi(){
+  return !!(currentEmployee && quizData.mulai && quizData.selesai && !namaPicQuiz(currentEmployee.nama)
+    && !quizData.selesai[kidQuiz(currentEmployee.rfid)]);
+}
+// Urutan soal diacak per karyawan, tetapi selalu sama untuk karyawan yang sama (juga setelah muat ulang atau pindah komputer).
+// Hanya urutan tampil yang berubah: jawaban tetap disimpan dengan nomor asli (p1-p8, e9, e10a-c).
+function acakQuiz(daftar, benih){
+  let h = 2166136261;
+  for(const c of benih) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const acak = () => {
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const hasil = [...daftar];
+  for(let i = hasil.length - 1; i > 0; i--){ const j = Math.floor(acak() * (i + 1)); [hasil[i], hasil[j]] = [hasil[j], hasil[i]]; }
+  return hasil;
+}
+const kunciDraf = () => 'drafQuiz2026_' + quizKid;
+function bacaDraf(){ try { return JSON.parse(localStorage.getItem(kunciDraf())); } catch(e){ return null; } }
+
+// Dipanggil modul Firebase setiap data quiz berubah.
+function quizTerima(bagian, isi){
+  quizData[bagian] = isi;
+  if(bagian === 'hasil' || bagian === 'selesai') renderQuizHasil();
+  quizPerbarui();
+  if(adminAktif && adminTabAktif === 'quiz' && !quizNilaiKid) renderQuizAdmin();
+}
+
+// Dipanggil tiap detik dan setiap login/logout: menentukan popup, tombol, dan sisa waktu.
+function quizPerbarui(){
+  const kid = currentEmployee ? kidQuiz(currentEmployee.rfid) : null;
+  if(kid !== quizKid){
+    quizKid = kid; quizLayar = ''; quizDitunda = false; quizCobaLagi = 0;
+    elQuiz('quizOverlay').classList.remove('show');
+  }
+  if(sekarangMs() >= QUIZ_TUTUP) window.quizSync?.pantauHasil();
+  const belum = quizBelumDiisi();
+  const sudahMulai = belum && !!quizData.mulai[quizKid];
+  const buka = belum && (sekarangMs() < QUIZ_TUTUP || (sudahMulai && !!bacaDraf() && sekarangMs() < QUIZ_TUTUP + 120000));
+  const tombol = elQuiz('quizTombol');
+  tombol.style.display = buka ? '' : 'none';
+  if(!belum && !quizMengirim && quizLayar && quizLayar !== 'terkirim') tutupQuiz(); // sudah diisi dari komputer lain
+  if(!buka) return;
+  if(!quizLayar && !quizDitunda) bukaQuiz();
+  if(!sudahMulai){ tombol.textContent = '📝 Isi Quiz'; return; }
+
+  const sisa = Math.max(0, batasQuiz() - sekarangMs());
+  const teks = String(Math.floor(sisa / 60000)).padStart(2, '0') + ':' + String(Math.floor(sisa / 1000) % 60).padStart(2, '0');
+  tombol.textContent = '📝 Lanjutkan Quiz (' + teks + ')';
+  if(elQuiz('quizSisa')){
+    elQuiz('quizSisa').textContent = 'Sisa ' + teks;
+    elQuiz('quizSisa').classList.toggle('mepet', sisa < 5 * 60000);
+  }
+  if(sisa === 0 && quizLayar === 'soal' && !quizMengirim && Date.now() >= quizCobaLagi){
+    // Tanpa draf di komputer ini jangan kirim jawaban kosong: drafnya mungkin ada di komputer lain.
+    if(bacaDraf()) kirimQuiz(true); else layarHabisQuiz();
+  }
+}
+
+function tampilQuiz(layar, html){
+  quizLayar = layar;
+  elQuiz('quizIsi').innerHTML = html;
+  elQuiz('quizOverlay').classList.add('show');
+  elQuiz('quizOverlay').scrollTop = 0;
+}
+function tutupQuiz(){
+  quizLayar = '';
+  elQuiz('quizOverlay').classList.remove('show');
+}
+function tundaQuiz(){ quizDitunda = true; tutupQuiz(); }
+function bukaQuiz(){
+  if(!quizBelumDiisi()) return;
+  if(quizData.mulai[quizKid]) layarSoalQuiz(); else layarAwalQuiz();
+}
+function layarAwalQuiz(){
+  tampilQuiz('awal', `
+    <h2>📝 Quiz Operator Jembatan Timbang</h2>
+    <p style="margin:0;font-size:15px">Halo, <b>${escAdmin(currentEmployee.nama)}</b>. Anda belum mengisi quiz ini.</p>
+    <ul class="quiz-info">
+      <li>8 pilihan ganda dan 2 essay, nilai maksimal 100.</li>
+      <li>Waktu <b>30 menit</b>, dihitung sejak tombol Mulai ditekan dan tidak bisa dijeda.</li>
+      <li>Quiz hanya bisa dikirim satu kali.</li>
+      <li>Batas pengisian <b>31 Desember 2026 pukul 23.59 WIB</b>. Nilai diumumkan 1 Januari 2027.</li>
+    </ul>
+    <div class="quiz-aksi">
+      <button type="button" class="admin-btn" id="quizMulai" onclick="mulaiQuiz()">Mulai Quiz</button>
+      <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Nanti Saja</button>
+    </div>
+    <div id="quizStatus" class="admin-status" role="status"></div>`);
+}
+async function mulaiQuiz(){
+  if(!window.cloudSync?.isOnline()){ elQuiz('quizStatus').textContent = 'Komputer sedang offline. Coba lagi setelah tersambung.'; return; }
+  const kid = quizKid;
+  elQuiz('quizMulai').disabled = true;
+  const r = await window.quizSync.mulai(kid);
+  if(kid !== quizKid) return;
+  if(r.ok) layarSoalQuiz();
+  else if(elQuiz('quizMulai')){ elQuiz('quizMulai').disabled = false; elQuiz('quizStatus').textContent = 'Quiz gagal dimulai. Coba lagi.'; }
+}
+function layarSoalQuiz(){
+  const draf = bacaDraf() || { a: {} };
+  if(!bacaDraf() && batasQuiz() <= sekarangMs()){ layarHabisQuiz(); return; }
+  const urutanPg = acakQuiz(QUIZ_PG.map((_, i) => i), quizKid + '-pg');
+  const esai = (e, no) => `
+    <div class="quiz-soal"><label class="quiz-tanya" for="quiz_${e.id}">${no}. ${e.tanya} (${e.maks} poin)</label>
+      <textarea id="quiz_${e.id}" name="${e.id}" maxlength="4000">${escAdmin(draf.a[e.id])}</textarea></div>`;
+  const blokEsai = [
+    no => esai(QUIZ_ESAI[0], no),
+    no => `<p class="quiz-tanya" style="font-size:15px;font-weight:700;line-height:1.5;margin:0 0 10px">${no}. ${QUIZ_CERITA_10}</p>` + QUIZ_ESAI.slice(1).map((e, i) => esai(e, no + 'abc'[i])).join('')
+  ];
+  tampilQuiz('soal', `
+    <div class="quiz-kepala"><h2>Quiz Operator Jembatan Timbang</h2><div class="quiz-sisa" id="quizSisa"></div></div>
+    <form id="quizForm" onsubmit="event.preventDefault();periksaQuiz()" oninput="simpanDrafQuiz()" onkeydown="if(event.key==='Enter' && event.target.tagName==='INPUT') event.preventDefault()">
+      <div class="admin-form" style="margin-top:6px">
+        <div><label for="quizNama">Nama</label><input id="quizNama" value="${escAdmin(currentEmployee.nama)}" readonly></div>
+        <div><label for="quizJabatan">Jabatan</label><input id="quizJabatan" name="jabatan" maxlength="80" autocomplete="off" value="${escAdmin(draf.jabatan)}"></div>
+        <div><label for="quizTim">Tim</label><input id="quizTim" name="tim" maxlength="80" autocomplete="off" value="${escAdmin(draf.tim)}"></div>
+      </div>
+      <h3>A. Pilihan Ganda (8 × 7,5 poin)</h3>
+      ${urutanPg.map((i, urut) => { const [tanya, ...pilihan] = QUIZ_PG[i]; return `
+        <fieldset class="quiz-soal"><legend>${urut + 1}. ${tanya}</legend>
+          ${pilihan.map((p, n) => { const h = 'ABCD'[n]; return `<label class="quiz-pilihan"><input type="radio" name="p${i + 1}" value="${h}"${draf.a['p' + (i + 1)] === h ? ' checked' : ''}><span>${h}. ${p}</span></label>`; }).join('')}
+        </fieldset>`; }).join('')}
+      <h3>B. Essay (2 × 20 poin)</h3>
+      ${acakQuiz(blokEsai, quizKid + '-esai').map((blok, i) => blok(9 + i)).join('')}
+      <div class="quiz-aksi">
+        <button type="submit" class="admin-btn" id="quizKirim">Kirim Jawaban</button>
+        <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Sembunyikan (waktu tetap berjalan)</button>
+      </div>
+      <div id="quizStatus" class="admin-status" role="status"></div>
+    </form>`);
+  if(!bacaDraf()) simpanDrafQuiz();
+}
+function simpanDrafQuiz(){
+  const f = new FormData(elQuiz('quizForm'));
+  const a = {};
+  QUIZ_PG.forEach((_, i) => { a['p' + (i + 1)] = f.get('p' + (i + 1)) || ''; });
+  QUIZ_ESAI.forEach(e => { a[e.id] = f.get(e.id) || ''; });
+  try { localStorage.setItem(kunciDraf(), JSON.stringify({ jabatan: f.get('jabatan'), tim: f.get('tim'), a })); }
+  catch(e){ console.error('Draf quiz gagal disimpan', e); }
+}
+function periksaQuiz(){
+  const d = bacaDraf();
+  if(!d.jabatan.trim() || !d.tim.trim()){
+    elQuiz('quizStatus').textContent = 'Isi jabatan dan tim terlebih dahulu.';
+    elQuiz(d.jabatan.trim() ? 'quizTim' : 'quizJabatan').focus();
+    return;
+  }
+  const kosong = Object.values(d.a).filter(v => !v.trim()).length;
+  showModal('Kirim Jawaban', (kosong ? kosong + ' pertanyaan belum dijawab. ' : '') + 'Setelah dikirim, jawaban tidak bisa diubah. Kirim sekarang?', 'warning', () => kirimQuiz(false));
+}
+async function kirimQuiz(otomatis){
+  if(quizMengirim || quizLayar !== 'soal') return;
+  const status = elQuiz('quizStatus');
+  if(!window.cloudSync?.isOnline()){
+    quizCobaLagi = Date.now() + 5000;
+    status.textContent = 'Komputer offline. Jawaban tersimpan di komputer ini' + (otomatis ? ' dan dikirim otomatis saat tersambung. Jangan tutup halaman ini.' : '. Kirim lagi setelah tersambung.');
+    return;
+  }
+  const d = bacaDraf(), kid = quizKid, nama = currentEmployee.nama;
+  const kunci = kunciDraf();
+  quizMengirim = true;
+  document.querySelectorAll('#quizForm input,#quizForm textarea,#quizKirim').forEach(el => { el.disabled = true; });
+  status.textContent = otomatis ? 'Waktu habis. Mengirim jawaban...' : 'Mengirim jawaban...';
+  const r = await window.quizSync.kirim(kid, { nama, jabatan: d.jabatan.trim(), tim: d.tim.trim(), a: d.a, otomatis });
+  quizMengirim = false;
+  if(r.ok) localStorage.removeItem(kunci);
+  if(kid !== quizKid) return;
+  if(r.ok){
+    tampilQuiz('terkirim', `
+      <h2>✅ Jawaban Terkirim</h2>
+      <p style="font-size:15px;line-height:1.6">${otomatis ? 'Waktu habis, jadi jawaban Anda dikirim otomatis. ' : ''}Terima kasih, ${escAdmin(nama)}. Nilai diumumkan di dashboard pada 1 Januari 2027.</p>
+      <button type="button" class="admin-btn" onclick="tutupQuiz()">Tutup</button>`);
+    return;
+  }
+  quizCobaLagi = Date.now() + 30000;
+  document.querySelectorAll('#quizForm input,#quizForm textarea,#quizKirim').forEach(el => { el.disabled = false; });
+  if(elQuiz('quizStatus')) elQuiz('quizStatus').textContent = sekarangMs() >= QUIZ_TUTUP ? 'Quiz sudah ditutup dan server menolak jawaban. Hubungi PIC.' : 'Jawaban gagal dikirim, tetapi masih tersimpan di komputer ini. Coba kirim lagi.';
+}
+function layarHabisQuiz(){
+  tampilQuiz('habis', `
+    <h2>⏱️ Waktu Quiz Habis</h2>
+    <p style="font-size:15px;line-height:1.6">Quiz Anda dimulai di komputer lain dan waktunya sudah habis. Login di komputer tempat Anda mulai mengisi agar jawabannya terkirim, atau minta PIC (Ahmad Rafi) membuka ulang quiz Anda.</p>
+    <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Tutup</button>`);
+}
+
+// ----- Grafik ranking: satu batang per karyawan, skala 0-100 -----
+function grafikQuiz(hasil){
+  const semua = new Map(pesertaQuiz().map(p => [p.kid, p.nama]));
+  Object.entries(hasil).forEach(([kid, h]) => { if(!semua.has(kid)) semua.set(kid, h.nama); });
+  const tutup = sekarangMs() >= QUIZ_TUTUP;
+  const baris = [...semua].map(([kid, nama]) => {
+    if(hasil[kid]) return { nama, nilai: Number(hasil[kid].nilai) || 0, ket: '' };
+    return (quizData.selesai || {})[kid] ? { nama, nilai: null, ket: 'Menunggu penilaian' } : { nama, nilai: tutup ? 0 : null, ket: tutup ? 'Tidak mengisi' : 'Belum mengisi' };
+  });
+  if(!baris.length) return '<p class="quiz-kosong">Belum ada data karyawan.</p>';
+  const urut = b => b.nilai === null ? -1 : b.ket ? -.5 : b.nilai;
+  baris.sort((a, b) => urut(b) - urut(a) || String(a.nama).localeCompare(String(b.nama)));
+  return '<div role="list">' + baris.map(b => {
+    const rank = b.ket ? '–' : 1 + baris.filter(x => !x.ket && x.nilai > b.nilai).length;
+    const teks = b.ket ? (b.nilai === null ? '' : '0 · ') + b.ket : angkaQuiz(b.nilai);
+    return `<div class="quiz-baris" role="listitem" title="${escAdmin(b.nama)}: ${teks}">
+      <span class="quiz-rank">${rank}</span><span class="quiz-nama">${escAdmin(b.nama)}</span>
+      <span class="quiz-jalur"><span class="quiz-batang" style="width:${Math.max(0, Math.min(100, b.nilai || 0))}%"></span><span class="quiz-nilai${b.ket ? ' redup' : ''}">${teks}</span></span></div>`;
+  }).join('') + '</div>';
+}
+function renderQuizHasil(){
+  const tampil = !!quizData.hasil && !!quizData.selesai && sekarangMs() >= QUIZ_TUTUP;
+  elQuiz('quizHasil').style.display = tampil ? '' : 'none';
+  if(!tampil) return;
+  const html = grafikQuiz(quizData.hasil);
+  if(elQuiz('quizHasilIsi').dataset.html !== html){ elQuiz('quizHasilIsi').innerHTML = html; elQuiz('quizHasilIsi').dataset.html = html; }
+}
+
+// ----- Menu Admin > Quiz: khusus akun PIC -----
+let quizPic = null;      // { jawaban, nilai, kunci } selama akun PIC login
+let quizNilaiKid = null; // karyawan yang sedang dinilai
+function quizPicTerima(data){
+  quizPic = data;
+  if(!data){ renderQuizAdmin(); return; } // juga saat Menu Admin sudah ditutup: nilai tidak boleh tertinggal di halaman
+  if(adminAktif && adminTabAktif === 'quiz' && !quizNilaiKid) renderQuizAdmin();
+}
+async function masukPicQuiz(){
+  const sandi = elQuiz('picPassword'), st = elQuiz('picStatus'), tombol = elQuiz('picMasuk');
+  tombol.disabled = true;
+  st.textContent = 'Memeriksa akun...';
+  const pesan = window.quizSync ? await window.quizSync.picMasuk(elQuiz('picEmail').value.trim(), sandi.value) : 'Tidak tersambung ke server.';
+  sandi.value = '';
+  tombol.disabled = false;
+  st.textContent = pesan || '';
+}
+function nilaiPgQuiz(kid){
+  const a = quizPic.jawaban[kid]?.a || {};
+  return QUIZ_PG.filter((_, i) => quizPic.kunci && a['p' + (i + 1)] === quizPic.kunci.pg['p' + (i + 1)]).length * QUIZ_POIN_PG;
+}
+const kategoriQuiz = n => n >= 85 ? 'Sangat baik' : n >= 70 ? 'Baik' : n >= 55 ? 'Cukup, perlu penyegaran' : 'Kurang, perlu pelatihan ulang';
+function renderQuizAdmin(){
+  quizNilaiKid = null;
+  elQuiz('quizPicLogin').style.display = quizPic ? 'none' : '';
+  const isi = elQuiz('quizPicIsi');
+  if(!quizPic){ isi.innerHTML = ''; return; }
+  if(!quizPic.kunci){
+    isi.innerHTML = `<div class="admin-warning">Kunci jawaban belum diunggah. Penilaian baru bisa dilakukan setelah file kunci dipilih.</div>
+      <label for="quizFileKunci" style="font-size:13px;font-weight:700">File kunci jawaban (kunci-quiz-2026.json)</label><br>
+      <input type="file" id="quizFileKunci" accept=".json,application/json" style="margin:8px 0" onchange="unggahKunciQuiz(this.files[0])">`;
+  }else isi.innerHTML = '';
+  const buka = sekarangMs() < QUIZ_TUTUP;
+  const semua = new Map(pesertaQuiz().map(p => [p.kid, p.nama]));
+  Object.entries(quizPic.jawaban).forEach(([kid, j]) => { if(!semua.has(kid)) semua.set(kid, j.nama); });
+  const terisi = Object.keys(quizPic.jawaban).length, dinilai = Object.keys(quizPic.nilai).length;
+  isi.insertAdjacentHTML('beforeend', `
+    <p class="admin-note">Sudah mengisi: <b>${terisi} dari ${semua.size}</b>. Essay sudah dinilai: <b>${dinilai}</b>. Grafik terlihat oleh semua karyawan mulai 1 Januari 2027.</p>
+    <div class="riwayat-table-wrap"><table>
+      <thead><tr><th>Nama</th><th>Jabatan</th><th>Tim</th><th>Status</th><th>Lama</th><th>PG</th><th>Essay</th><th>Total</th><th>Kategori</th><th>Aksi</th></tr></thead>
+      <tbody>${[...semua].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([kid, nama]) => {
+        const j = quizPic.jawaban[kid], n = quizPic.nilai[kid], mulai = (quizData.mulai || {})[kid];
+        const lama = j && mulai ? Math.ceil((j.kirim - mulai) / 60000) : null;
+        const status = j ? (n ? 'Sudah dinilai' : 'Menunggu penilaian') : mulai ? 'Sedang mengisi / belum terkirim' : buka ? 'Belum mengisi' : 'Tidak mengisi';
+        return `<tr><td>${escAdmin(nama)}</td><td>${escAdmin(j?.jabatan)}</td><td>${escAdmin(j?.tim)}</td><td>${status}</td>
+          <td>${lama === null ? '' : lama + ' mnt' + (lama > 31 ? ' ⚠️ lewat waktu' : '')}</td>
+          <td>${j && quizPic.kunci ? angkaQuiz(nilaiPgQuiz(kid)) : ''}</td><td>${n ? angkaQuiz(n.total - n.pg) : ''}</td><td><b>${n ? angkaQuiz(n.total) : ''}</b></td><td>${n ? kategoriQuiz(n.total) : ''}</td>
+          <td>${j && quizPic.kunci ? `<button type="button" class="riwayat-btn riwayat-btn-edit" data-kid="${escAdmin(kid)}" onclick="bukaNilaiQuiz(this.dataset.kid)">${n ? 'Ubah Nilai' : 'Nilai'}</button>` : ''}
+            ${buka && (j || mulai) ? `<button type="button" class="riwayat-btn riwayat-btn-hapus" data-kid="${escAdmin(kid)}" data-nama="${escAdmin(nama)}" onclick="bukaUlangQuiz(this.dataset.kid,this.dataset.nama)">Buka Ulang</button>` : ''}</td></tr>`;
+      }).join('')}</tbody></table></div>
+    <h3 style="margin:22px 0 8px">Pratinjau Ranking</h3>
+    ${grafikQuiz(Object.fromEntries(Object.entries(quizPic.nilai).map(([kid, n]) => [kid, { nama: quizPic.jawaban[kid]?.nama || semua.get(kid) || kid, nilai: n.total }])))}
+    <button type="button" class="admin-btn secondary" style="margin-top:16px" onclick="window.quizSync.picKeluar()">Keluar Akun PIC</button>`);
+}
+async function unggahKunciQuiz(file){
+  if(!file) return;
+  let k;
+  try { k = JSON.parse(await file.text()); } catch(e){ k = null; }
+  const sah = k && k.pg && QUIZ_PG.every((_, i) => /^[ABCD]$/.test(k.pg['p' + (i + 1)])) && k.rubrik && QUIZ_ESAI.every(e => typeof k.rubrik[e.id] === 'string');
+  if(!sah){ showModal('File Tidak Sesuai', 'File ini bukan kunci jawaban quiz yang lengkap.', 'danger'); return; }
+  const r = await window.quizSync.picTulis({ kunci: { pg: k.pg, rubrik: k.rubrik } });
+  if(!r.ok) showModal('Gagal Disimpan', 'Kunci jawaban tidak tersimpan. Coba lagi.', 'danger');
+}
+function bukaNilaiQuiz(kid){
+  const j = quizPic.jawaban[kid], n = quizPic.nilai[kid] || {}, k = quizPic.kunci;
+  quizNilaiKid = kid;
+  elQuiz('quizPicIsi').innerHTML = `
+    <button type="button" class="admin-btn secondary" onclick="renderQuizAdmin()">← Kembali</button>
+    <h3 style="margin:12px 0">${escAdmin(j.nama)} · ${escAdmin(j.jabatan || '-')} · ${escAdmin(j.tim || '-')}</h3>
+    <p class="admin-note">Nomor di bawah ini mengikuti naskah asli. Urutan soal di layar karyawan diacak.</p>
+    <h4>A. Pilihan Ganda: ${angkaQuiz(nilaiPgQuiz(kid))} dari 60</h4>
+    <div class="riwayat-table-wrap" style="margin-bottom:18px"><table><thead><tr><th>No</th><th>Jawaban</th><th>Kunci</th><th>Hasil</th></tr></thead><tbody>
+      ${QUIZ_PG.map((_, i) => { const p = 'p' + (i + 1); return `<tr><td>${i + 1}</td><td>${escAdmin(j.a[p] || '-')}</td><td>${escAdmin(k.pg[p])}</td><td>${j.a[p] === k.pg[p] ? '✅ Benar' : '❌ Salah'}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <h4>B. Essay</h4>
+    ${QUIZ_ESAI.map(e => `
+      <p style="font-weight:700;margin:0 0 6px">${e.no}. ${e.no === '10a' ? QUIZ_CERITA_10 + ' ' : ''}${e.tanya}</p>
+      <div class="quiz-jawab">${escAdmin(j.a[e.id] || '(tidak dijawab)')}</div>
+      <p class="quiz-rubrik"><b>Kunci:</b> ${escAdmin(k.rubrik[e.id])}</p>
+      <div class="quiz-poin"><label for="nilai_${e.id}">Poin</label><input type="number" id="nilai_${e.id}" min="0" max="${e.maks}" step="0.5" value="${n[e.id] ?? ''}"> dari ${e.maks}</div>`).join('')}
+    <button type="button" class="admin-btn" id="quizSimpanNilai" onclick="simpanNilaiQuiz()">💾 Simpan Nilai</button>
+    <div id="quizNilaiStatus" class="admin-status" role="status"></div>`;
+  elQuiz('adminOverlay').scrollTop = 0;
+}
+async function simpanNilaiQuiz(){
+  const kid = quizNilaiKid, st = elQuiz('quizNilaiStatus'), nilai = {};
+  for(const e of QUIZ_ESAI){
+    const el = elQuiz('nilai_' + e.id), v = Number(el.value);
+    if(el.value === '' || !(v >= 0 && v <= e.maks)){ st.textContent = 'Poin nomor ' + e.no + ' harus antara 0 dan ' + e.maks + '.'; el.focus(); return; }
+    nilai[e.id] = v;
+  }
+  nilai.pg = nilaiPgQuiz(kid);
+  nilai.total = QUIZ_ESAI.reduce((t, e) => t + nilai[e.id], nilai.pg);
+  elQuiz('quizSimpanNilai').disabled = true;
+  st.textContent = 'Menyimpan...';
+  const r = await window.quizSync.picTulis({ ['nilai/' + kid]: nilai, ['hasil/' + kid]: { nama: quizPic.jawaban[kid].nama, nilai: nilai.total } });
+  if(quizNilaiKid !== kid) return;
+  if(r.ok) renderQuizAdmin();
+  else { elQuiz('quizSimpanNilai').disabled = false; st.textContent = 'Nilai gagal disimpan. Periksa koneksi lalu coba lagi.'; }
+}
+function bukaUlangQuiz(kid, nama){
+  showModal('Buka Ulang Quiz', 'Jawaban dan nilai ' + nama + ' akan dihapus permanen, lalu quiz bisa diisi dari awal. Lanjutkan?', 'warning', async () => {
+    const r = await window.quizSync.picTulis(Object.fromEntries(['mulai', 'selesai', 'jawaban', 'nilai', 'hasil'].map(b => [b + '/' + kid, null])));
+    if(!r.ok) showModal('Gagal', 'Quiz tidak berhasil dibuka ulang. Coba lagi.', 'danger');
+  });
+}
+
 // ================= MENU ADMIN (PIN) =================
 // Admin tidak memakai kartu RFID. PIN disimpan di Firebase (config/adminPin) sebagai hash PBKDF2
 // sehingga tidak tertulis di kode dan bisa diganti dari tab Pengaturan. Selama belum pernah diganti,
@@ -3458,6 +3942,7 @@ function bukaMenuAdmin(){
 function tutupMenuAdmin(){
   adminAktif = false;
   adminArsipData = null;
+  window.quizSync?.picKeluar();
   resetFormTruckAdmin();
   document.getElementById('adminPanel').style.display = 'none';
   document.getElementById('adminOverlay').classList.remove('show');
@@ -3513,6 +3998,7 @@ function renderTabAdmin(tab){
   else if(tab === 'spj') renderSpjAdmin();
   else if(tab === 'baller') renderBallerAdmin();
   else if(tab === 'arsip') renderArsipAdmin();
+  else if(tab === 'quiz') renderQuizAdmin();
 }
 // Dipanggil modul Firebase setiap ada data baru dari server.
 window.adminRefresh = function(path){
@@ -3790,10 +4276,10 @@ window.onload = function() {
 
 <!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, push, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, push, goOffline, goOnline, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 const konfigurasi = {
   apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
@@ -3811,6 +4297,7 @@ const auth = getAuth(app); // akun petugas komputer ini; sesinya tersimpan di br
 const safe = s => String(s ?? '').replace(/[.#$\[\]\/]/g, '_');
 const localList = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; } };
 const NOMOR_STRUK_AWAL = 102;
+const QUIZ = 'quiz/akhir2026';
 
 // Dibaca SEBELUM listener memasang data cloud ke localStorage, untuk penggabungan counter (lihat bawah).
 const counterLokalAwal = Math.max(
@@ -4052,6 +4539,9 @@ if(!localStorage.getItem(FLAG_GABUNG('counter'))){
   }
 }
 
+// Bila Security Rules quiz belum dipasang, pembacaan ditolak dan popup quiz tidak muncul; fitur lain tetap jalan.
+['mulai', 'selesai'].forEach(b => onValue(ref(db, QUIZ + '/' + b), s => window.quizTerima(b, s.val() || {}), e => console.warn('Data quiz tidak terbaca', e)));
+
 onValue(ref(db, 'perantaraStruk/terlihat'), s => { perantaraTerlihat = Number(s.val()) || 0; }, e => console.warn('Status perantara struk tidak terbaca', e));
 
 goOnline(db);
@@ -4196,6 +4686,57 @@ window.cloudSync = {
     return snap.exists() ? Object.values(snap.val()) : [];
   },
   simpanBaller
+};
+
+// ===== Quiz karyawan =====
+// Akun petugas hanya bisa menulis jawaban sekali dan tidak bisa membacanya; jawaban, kunci, dan nilai hanya untuk akun PIC.
+let hasilQuizDicoba = 0;
+let picSesi = null; // aplikasi Firebase terpisah, sesi hanya di memori: tidak mengganggu akun komputer ini
+async function picKeluar(){
+  const sesi = picSesi;
+  picSesi = null;
+  window.quizPicTerima(null);
+  if(sesi) await deleteApp(sesi.app).catch(() => {});
+}
+window.quizSync = {
+  mulai: kid => lacak('Mulai quiz', set(ref(db, QUIZ + '/mulai/' + kid), serverTimestamp())),
+  kirim: (kid, data) => lacak('Kirim quiz', update(ref(db, QUIZ), {
+    ['jawaban/' + kid]: { ...data, kirim: serverTimestamp() },
+    ['selesai/' + kid]: serverTimestamp()
+  })),
+  // Server baru mengizinkan pembacaan mulai 1 Januari 2027 00.00 WIB; jika ditolak, dicoba lagi tiap menit.
+  pantauHasil: () => {
+    if(!online || Date.now() < hasilQuizDicoba) return;
+    hasilQuizDicoba = Infinity;
+    onValue(ref(db, QUIZ + '/hasil'), s => window.quizTerima('hasil', s.val() || {}),
+      e => { hasilQuizDicoba = Date.now() + 60000; console.warn('Hasil quiz belum bisa dibaca', e); });
+  },
+  picMasuk: async (email, sandi) => {
+    await picKeluar();
+    const picApp = initializeApp(konfigurasi, 'pic-' + Date.now());
+    try{
+      const { user } = await signInWithEmailAndPassword(initializeAuth(picApp, { persistence: inMemoryPersistence }), email, sandi);
+      const picDb = getDatabase(picApp);
+      if(await ambilPeran(picDb, user.uid) !== 'pic'){ await deleteApp(picApp); return 'Akun ini bukan akun PIC quiz.'; }
+      const sesi = picSesi = { app: picApp, db: picDb };
+      const data = {};
+      await batasWaktu(new Promise((res, tolak) => ['jawaban', 'nilai', 'kunci'].forEach(b => onValue(ref(picDb, QUIZ + '/' + b), s => {
+        if(picSesi !== sesi) return;
+        data[b] = s.val() || (b === 'kunci' ? null : {});
+        if('jawaban' in data && 'nilai' in data && 'kunci' in data){ window.quizPicTerima({ ...data }); res(); }
+      }, tolak))), 15000);
+      return '';
+    }catch(err){
+      if(picSesi && picSesi.app === picApp) await picKeluar(); else await deleteApp(picApp).catch(() => {});
+      return aksesDitolak(err) ? 'Server menolak akses. Pasang Security Rules terbaru di Firebase Console.' : pesanLogin(err);
+    }
+  },
+  picKeluar,
+  picTulis: async perubahan => {
+    if(!picSesi) return { ok: false };
+    try { await batasWaktu(update(ref(picSesi.db, QUIZ), perubahan), 15000); return { ok: true }; }
+    catch(err){ console.error('Simpan data quiz', err); return { ok: false, error: err }; }
+  }
 };
 laporStatus();
 

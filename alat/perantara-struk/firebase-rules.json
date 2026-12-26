@@ -10,6 +10,24 @@
     "baller":    { ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'", ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'" },
     "counters":  { ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'", ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'" },
     "config":    { ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'", ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'" },
+    "quiz": {
+      "akhir2026": {
+        ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'pic'",
+        ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'pic'",
+        "mulai": {
+          ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'",
+          "$k": { ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas' && !data.exists() && now < 1798736400000", ".validate": "newData.val() === now" }
+        },
+        "selesai": {
+          ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas'",
+          "$k": { ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas' && !data.exists() && now < 1798736520000 && newData.parent().parent().child('jawaban').child($k).exists()", ".validate": "newData.val() === now" }
+        },
+        "jawaban": {
+          "$k": { ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas' && !data.exists() && now < 1798736520000 && root.child('quiz/akhir2026/mulai').child($k).exists()", ".validate": "newData.hasChildren(['nama', 'a', 'kirim']) && newData.child('kirim').val() === now" }
+        },
+        "hasil": { ".read": "auth != null && root.child('peran').child(auth.uid).val() === 'petugas' && now >= 1798736400000" }
+      }
+    },
     "perantaraStruk": {
       ".read": "auth != null && (root.child('peran').child(auth.uid).val() === 'petugas' || root.child('peran').child(auth.uid).val() === 'printer')",
       ".write": "auth != null && root.child('peran').child(auth.uid).val() === 'printer'"
