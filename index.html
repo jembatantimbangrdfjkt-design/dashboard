@@ -1592,17 +1592,7 @@ th{height:26px}
 
       <section id="adminTab-quiz" class="admin-section">
         <h3>Hasil Quiz Karyawan</h3>
-        <div id="quizPicLogin">
-          <p class="admin-note">Hanya untuk PIC (Ahmad Rafi). Login dengan akun PIC untuk melihat jawaban dan memberi nilai.</p>
-          <form class="admin-login" style="margin:0" onsubmit="event.preventDefault();masukPicQuiz()">
-            <label for="picEmail">Email akun PIC</label>
-            <input id="picEmail" type="email" autocomplete="off" required>
-            <label for="picPassword">Password</label>
-            <input id="picPassword" type="password" autocomplete="off" required>
-            <button type="submit" class="admin-btn" id="picMasuk" style="width:100%">Masuk</button>
-            <div id="picStatus" class="admin-status" role="status"></div>
-          </form>
-        </div>
+        <div id="picStatus" class="admin-status" role="status"></div>
         <div id="quizPicIsi"></div>
       </section>
       <section id="adminTab-pengaturan" class="admin-section">
@@ -3520,7 +3510,7 @@ async function hapusKaryawanRFID(id){
   else if(status!=='ok') alert('Kartu dihapus, tetapi belum tersinkron. '+PESAN_SINKRON[status]);
 }
 // ================= QUIZ KARYAWAN =================
-// Popup muncul setelah tap kartu selama karyawan belum mengisi. Jawaban hanya bisa dibaca akun PIC (Firebase Security Rules).
+// Popup muncul setelah tap kartu selama karyawan belum mengisi. Jawaban dan nilai dibuka PIC lewat Menu Admin (PIN).
 // Kunci jawaban TIDAK ditulis di sini karena halaman ini publik: PIC mengunggahnya lewat Menu Admin > Quiz.
 const QUIZ_TUTUP = Date.parse('2027-01-01T00:00:00+07:00'); // sekaligus waktu nilai diumumkan; sama dengan angka di firebase-rules.json
 const QUIZ_DURASI = 30 * 60000;
@@ -3770,22 +3760,20 @@ function renderQuizHasil(){
   if(elQuiz('quizHasilIsi').dataset.html !== html){ elQuiz('quizHasilIsi').innerHTML = html; elQuiz('quizHasilIsi').dataset.html = html; }
 }
 
-// ----- Menu Admin > Quiz: khusus akun PIC -----
-let quizPic = null;      // { jawaban, nilai, kunci } selama akun PIC login
+// ----- Menu Admin > Quiz: dibuka dengan PIN admin -----
+let quizPic = null;      // { jawaban, nilai, kunci }, hanya dimuat selama tab Quiz dibuka dengan PIN
 let quizNilaiKid = null; // karyawan yang sedang dinilai
 function quizPicTerima(data){
   quizPic = data;
   if(!data){ renderQuizAdmin(); return; } // juga saat Menu Admin sudah ditutup: nilai tidak boleh tertinggal di halaman
   if(adminAktif && adminTabAktif === 'quiz' && !quizNilaiKid) renderQuizAdmin();
 }
-async function masukPicQuiz(){
-  const sandi = elQuiz('picPassword'), st = elQuiz('picStatus'), tombol = elQuiz('picMasuk');
-  tombol.disabled = true;
-  st.textContent = 'Memeriksa akun...';
-  const pesan = window.quizSync ? await window.quizSync.picMasuk(elQuiz('picEmail').value.trim(), sandi.value) : 'Tidak tersambung ke server.';
-  sandi.value = '';
-  tombol.disabled = false;
-  st.textContent = pesan || '';
+async function muatPicQuiz(){
+  const st = elQuiz('picStatus');
+  st.textContent = 'Memuat data quiz...';
+  const pesan = window.quizSync ? await window.quizSync.picBuka() : 'Tidak tersambung ke server.';
+  if(!adminAktif){ window.quizSync?.picTutup(); return; }
+  st.textContent = pesan;
 }
 function nilaiPgQuiz(kid){
   const a = quizPic.jawaban[kid]?.a || {};
@@ -3794,7 +3782,6 @@ function nilaiPgQuiz(kid){
 const kategoriQuiz = n => n >= 85 ? 'Sangat baik' : n >= 70 ? 'Baik' : n >= 55 ? 'Cukup, perlu penyegaran' : 'Kurang, perlu pelatihan ulang';
 function renderQuizAdmin(){
   quizNilaiKid = null;
-  elQuiz('quizPicLogin').style.display = quizPic ? 'none' : '';
   const isi = elQuiz('quizPicIsi');
   if(!quizPic){ isi.innerHTML = ''; return; }
   if(!quizPic.kunci){
@@ -3821,8 +3808,7 @@ function renderQuizAdmin(){
             ${buka && (j || mulai) ? `<button type="button" class="riwayat-btn riwayat-btn-hapus" data-kid="${escAdmin(kid)}" data-nama="${escAdmin(nama)}" onclick="bukaUlangQuiz(this.dataset.kid,this.dataset.nama)">Buka Ulang</button>` : ''}</td></tr>`;
       }).join('')}</tbody></table></div>
     <h3 style="margin:22px 0 8px">Pratinjau Ranking</h3>
-    ${grafikQuiz(Object.fromEntries(Object.entries(quizPic.nilai).map(([kid, n]) => [kid, { nama: quizPic.jawaban[kid]?.nama || semua.get(kid) || kid, nilai: n.total }])))}
-    <button type="button" class="admin-btn secondary" style="margin-top:16px" onclick="window.quizSync.picKeluar()">Keluar Akun PIC</button>`);
+    ${grafikQuiz(Object.fromEntries(Object.entries(quizPic.nilai).map(([kid, n]) => [kid, { nama: quizPic.jawaban[kid]?.nama || semua.get(kid) || kid, nilai: n.total }])))}`);
 }
 async function unggahKunciQuiz(file){
   if(!file) return;
@@ -3942,7 +3928,7 @@ function bukaMenuAdmin(){
 function tutupMenuAdmin(){
   adminAktif = false;
   adminArsipData = null;
-  window.quizSync?.picKeluar();
+  window.quizSync?.picTutup();
   resetFormTruckAdmin();
   document.getElementById('adminPanel').style.display = 'none';
   document.getElementById('adminOverlay').classList.remove('show');
@@ -3998,7 +3984,7 @@ function renderTabAdmin(tab){
   else if(tab === 'spj') renderSpjAdmin();
   else if(tab === 'baller') renderBallerAdmin();
   else if(tab === 'arsip') renderArsipAdmin();
-  else if(tab === 'quiz') renderQuizAdmin();
+  else if(tab === 'quiz'){ renderQuizAdmin(); if(!quizPic) muatPicQuiz(); }
 }
 // Dipanggil modul Firebase setiap ada data baru dari server.
 window.adminRefresh = function(path){
@@ -4276,10 +4262,10 @@ window.onload = function() {
 
 <!-- ===== SINKRON FIREBASE REALTIME DATABASE (multi-komputer) ===== -->
 <script type="module">
-import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, push, goOffline, goOnline, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
-import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 const konfigurasi = {
   apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
@@ -4689,14 +4675,13 @@ window.cloudSync = {
 };
 
 // ===== Quiz karyawan =====
-// Akun petugas hanya bisa menulis jawaban sekali dan tidak bisa membacanya; jawaban, kunci, dan nilai hanya untuk akun PIC.
+// Jawaban, kunci, dan nilai baru diambil dari server setelah PIN admin benar, dan tidak disimpan di localStorage.
 let hasilQuizDicoba = 0;
-let picSesi = null; // aplikasi Firebase terpisah, sesi hanya di memori: tidak mengganggu akun komputer ini
-async function picKeluar(){
-  const sesi = picSesi;
-  picSesi = null;
+let lepasPic = null;
+function picTutup(){
+  if(lepasPic) lepasPic.forEach(lepas => lepas());
+  lepasPic = null;
   window.quizPicTerima(null);
-  if(sesi) await deleteApp(sesi.app).catch(() => {});
 }
 window.quizSync = {
   mulai: kid => lacak('Mulai quiz', set(ref(db, QUIZ + '/mulai/' + kid), serverTimestamp())),
@@ -4704,37 +4689,35 @@ window.quizSync = {
     ['jawaban/' + kid]: { ...data, kirim: serverTimestamp() },
     ['selesai/' + kid]: serverTimestamp()
   })),
-  // Server baru mengizinkan pembacaan mulai 1 Januari 2027 00.00 WIB; jika ditolak, dicoba lagi tiap menit.
+  // Dipanggil script utama mulai 1 Januari 2027 00.00 WIB; jika gagal, dicoba lagi tiap menit.
   pantauHasil: () => {
     if(!online || Date.now() < hasilQuizDicoba) return;
     hasilQuizDicoba = Infinity;
     onValue(ref(db, QUIZ + '/hasil'), s => window.quizTerima('hasil', s.val() || {}),
       e => { hasilQuizDicoba = Date.now() + 60000; console.warn('Hasil quiz belum bisa dibaca', e); });
   },
-  picMasuk: async (email, sandi) => {
-    await picKeluar();
-    const picApp = initializeApp(konfigurasi, 'pic-' + Date.now());
+  // '' jika berhasil, selain itu pesan untuk ditampilkan.
+  picBuka: async () => {
+    picTutup();
+    if(!online) return 'Komputer sedang offline. Buka lagi tab ini setelah tersambung.';
+    const sesi = lepasPic = [];
+    const data = {};
     try{
-      const { user } = await signInWithEmailAndPassword(initializeAuth(picApp, { persistence: inMemoryPersistence }), email, sandi);
-      const picDb = getDatabase(picApp);
-      if(await ambilPeran(picDb, user.uid) !== 'pic'){ await deleteApp(picApp); return 'Akun ini bukan akun PIC quiz.'; }
-      const sesi = picSesi = { app: picApp, db: picDb };
-      const data = {};
-      await batasWaktu(new Promise((res, tolak) => ['jawaban', 'nilai', 'kunci'].forEach(b => onValue(ref(picDb, QUIZ + '/' + b), s => {
-        if(picSesi !== sesi) return;
+      await batasWaktu(new Promise((res, tolak) => ['jawaban', 'nilai', 'kunci'].forEach(b => sesi.push(onValue(ref(db, QUIZ + '/' + b), s => {
+        if(lepasPic !== sesi) return;
         data[b] = s.val() || (b === 'kunci' ? null : {});
         if('jawaban' in data && 'nilai' in data && 'kunci' in data){ window.quizPicTerima({ ...data }); res(); }
-      }, tolak))), 15000);
+      }, tolak)))), 15000);
       return '';
     }catch(err){
-      if(picSesi && picSesi.app === picApp) await picKeluar(); else await deleteApp(picApp).catch(() => {});
-      return aksesDitolak(err) ? 'Server menolak akses. Pasang Security Rules terbaru di Firebase Console.' : pesanLogin(err);
+      if(lepasPic === sesi) picTutup();
+      return aksesDitolak(err) ? 'Server menolak akses. Pasang Security Rules terbaru di Firebase Console.' : 'Data quiz gagal dimuat: ' + pesanError(err) + '. Buka lagi tab ini.';
     }
   },
-  picKeluar,
+  picTutup,
   picTulis: async perubahan => {
-    if(!picSesi) return { ok: false };
-    try { await batasWaktu(update(ref(picSesi.db, QUIZ), perubahan), 15000); return { ok: true }; }
+    if(!lepasPic) return { ok: false };
+    try { await batasWaktu(update(ref(db, QUIZ), perubahan), 15000); return { ok: true }; }
     catch(err){ console.error('Simpan data quiz', err); return { ok: false, error: err }; }
   }
 };
