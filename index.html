@@ -786,6 +786,7 @@ th{height:26px}
 
 /* ===== Menu Admin ===== */
 #adminOverlay{z-index:100000}
+#aktivasiOverlay{z-index:100010}
 #customModal{z-index:100050}
 .admin-box{max-width:1200px;font-family:Arial,sans-serif}
 .admin-login{max-width:360px;margin:30px auto}
@@ -1392,14 +1393,15 @@ th{height:26px}
     </div>
 
     <div id="adminLogin" class="admin-login">
-      <label for="adminPinInput">PIN Admin</label>
-      <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN admin">
+      <label for="adminEmailInput">Email admin</label>
+      <input id="adminEmailInput" type="email" autocomplete="off" placeholder="Email akun admin">
+      <label for="adminPasswordInput">Password</label>
+      <input id="adminPasswordInput" type="password" autocomplete="off" placeholder="Password akun admin">
       <button type="button" class="admin-btn" id="adminMasukBtn" onclick="masukAdmin()" style="width:100%">Masuk</button>
       <div id="adminLoginStatus" class="admin-status"></div>
     </div>
 
     <div id="adminPanel" style="display:none">
-      <div id="adminPinWarning" class="admin-warning" style="display:none">⚠️ PIN admin masih PIN bawaan. Segera ganti di tab <b>Pengaturan</b>.</div>
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn" data-tab="karyawan" onclick="pilihTabAdmin('karyawan')">👤 Karyawan</button>
         <button type="button" class="admin-tab-btn" data-tab="truck" onclick="pilihTabAdmin('truck')">🚚 RFID Truck</button>
@@ -1473,17 +1475,32 @@ th{height:26px}
       </section>
 
       <section id="adminTab-pengaturan" class="admin-section">
-        <h3>Ganti PIN Admin</h3>
-        <p class="admin-note">PIN baru berlaku di semua komputer. Penggantian PIN harus dilakukan saat online.</p>
-        <div class="admin-form" style="max-width:420px;grid-template-columns:1fr">
-          <div><label for="adminPinLama">PIN lama</label><input id="adminPinLama" type="password" autocomplete="off"></div>
-          <div><label for="adminPinBaru">PIN baru (minimal 6 karakter)</label><input id="adminPinBaru" type="password" autocomplete="new-password"></div>
-          <div><label for="adminPinKonfirmasi">Ulangi PIN baru</label><input id="adminPinKonfirmasi" type="password" autocomplete="new-password"></div>
-        </div>
-        <button type="button" class="admin-btn" id="adminPinSimpan" onclick="gantiPinAdmin()">💾 Simpan PIN Baru</button>
-        <div id="adminPinStatus" class="admin-status"></div>
+        <h3>Password Admin</h3>
+        <p class="admin-note">Tautan untuk mengganti password dikirim ke email akun admin yang sedang login.</p>
+        <button type="button" class="admin-btn" onclick="kirimGantiPasswordAdmin()">✉️ Kirim Tautan Ganti Password</button>
+        <h3 style="margin-top:22px">Akses Komputer Ini</h3>
+        <p class="admin-note">Akun petugas komputer ini: <b id="akunKomputer">-</b>. Jika dicabut, komputer harus diaktifkan lagi sebelum bisa membaca atau menyimpan data.</p>
+        <button type="button" class="admin-btn secondary" onclick="cabutAksesKomputer()">🔌 Cabut Akses Komputer Ini</button>
+        <div id="adminAkunStatus" class="admin-status"></div>
       </section>
     </div>
+  </div>
+</div>
+
+<!-- ===== AKTIVASI KOMPUTER: login akun petugas ke server, cukup sekali per komputer ===== -->
+<div id="aktivasiOverlay" class="riwayat-overlay">
+  <div class="riwayat-box admin-box" style="max-width:460px">
+    <h2 style="margin:0 0 6px;font-size:20px">🔐 Aktifkan Komputer Ini</h2>
+    <p class="admin-note" id="aktivasiPesan"></p>
+    <form class="admin-login" style="margin:0;max-width:none" onsubmit="event.preventDefault();aktifkanKomputer()">
+      <label for="aktivasiEmail">Email akun petugas</label>
+      <input id="aktivasiEmail" type="email" autocomplete="off" required>
+      <label for="aktivasiPassword">Password</label>
+      <input id="aktivasiPassword" type="password" autocomplete="off" required>
+      <button type="submit" class="admin-btn" id="aktivasiBtn" style="width:100%">Aktifkan</button>
+      <button type="button" class="admin-btn secondary" id="aktivasiLewati" style="width:100%" onclick="window.cloudSync.lewatiAktivasi()">Lewati sementara</button>
+      <div id="aktivasiStatus" class="admin-status" role="status"></div>
+    </form>
   </div>
 </div>
 
@@ -3162,45 +3179,18 @@ async function hapusKaryawanRFID(id){
   if(status==='gagal') alert('GAGAL: '+PESAN_SINKRON.gagal);
   else if(status!=='ok') alert('Kartu dihapus, tetapi belum tersinkron. '+PESAN_SINKRON[status]);
 }
-// ================= MENU ADMIN (PIN) =================
-// Admin tidak memakai kartu RFID. PIN disimpan di Firebase (config/adminPin) sebagai hash PBKDF2
-// sehingga tidak tertulis di kode dan bisa diganti dari tab Pengaturan. Selama belum pernah diganti,
-// berlaku PIN bawaan dan muncul peringatan untuk menggantinya.
-const ADMIN_PIN_DEFAULT = '123456';
-const ADMIN_PIN_CACHE_KEY = 'adminPinRDF';
-const ADMIN_LOCK_KEY = 'adminKunciRDF';
-const ADMIN_MAX_SALAH = 5;
-const ADMIN_KUNCI_MENIT = 5;
-const ADMIN_PBKDF2_ITER = 150000;
+// ================= MENU ADMIN =================
+// Admin login dengan akun Firebase berperan 'admin'. Hak ubah/hapus diperiksa oleh server (Security Rules),
+// bukan hanya oleh halaman ini. Sesi admin tidak disimpan: berakhir saat Menu Admin ditutup.
 let adminAktif = false;
 let adminTabAktif = 'karyawan';
 let adminTruckEditRfid = null;
 let adminArsipData = null;
 
-const bufKeHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-const hexKeBuf = hex => new Uint8Array((hex.match(/../g) || []).map(h => parseInt(h, 16)));
 const escAdmin = v => escapeHtmlAuth(v);
 const cocokCari = (obj, q) => !q || JSON.stringify(obj).toLowerCase().includes(q);
 const nilaiCari = id => (document.getElementById(id)?.value || '').trim().toLowerCase();
 
-async function hashPinAdmin(pin, saltHex, iter){
-  if(!window.crypto || !crypto.subtle) throw new Error('Browser tidak mendukung enkripsi PIN. Buka aplikasi lewat https atau localhost.');
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: hexKeBuf(saltHex), iterations: iter }, key, 256);
-  return bufKeHex(bits);
-}
-function ambilConfigPinAdmin(){
-  try { return JSON.parse(localStorage.getItem(ADMIN_PIN_CACHE_KEY)) || null; } catch(e){ return null; }
-}
-async function cekPinAdmin(pin){
-  const cfg = ambilConfigPinAdmin();
-  if(!cfg || !cfg.hash) return pin === ADMIN_PIN_DEFAULT;
-  return (await hashPinAdmin(pin, cfg.salt, cfg.iter)) === cfg.hash;
-}
-function statusKunciAdmin(){
-  try { return JSON.parse(localStorage.getItem(ADMIN_LOCK_KEY)) || { salah: 0, sampai: 0 }; }
-  catch(e){ return { salah: 0, sampai: 0 }; }
-}
 
 // Gabungkan status beberapa operasi sinkron: gagal > lokal > tertunda > ok.
 async function tungguSemuaSinkron(list){
@@ -3219,12 +3209,13 @@ function bukaMenuAdmin(){
   adminAktif = false;
   document.getElementById('adminLogin').style.display = 'block';
   document.getElementById('adminPanel').style.display = 'none';
-  document.getElementById('adminPinInput').value = '';
+  document.getElementById('adminPasswordInput').value = '';
   document.getElementById('adminLoginStatus').textContent = '';
   document.getElementById('adminOverlay').classList.add('show');
-  setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+  setTimeout(() => document.getElementById('adminEmailInput').focus(), 100);
 }
 function tutupMenuAdmin(){
+  if(adminAktif) window.cloudSync?.keluarAdmin();
   adminAktif = false;
   adminArsipData = null;
   resetFormTruckAdmin();
@@ -3234,38 +3225,24 @@ function tutupMenuAdmin(){
 }
 async function masukAdmin(){
   const status = document.getElementById('adminLoginStatus');
-  const input = document.getElementById('adminPinInput');
+  const email = document.getElementById('adminEmailInput').value.trim();
+  const sandi = document.getElementById('adminPasswordInput');
   const tombol = document.getElementById('adminMasukBtn');
-  const kunci = statusKunciAdmin();
-  if(kunci.sampai > Date.now()){
-    status.textContent = 'Terlalu banyak percobaan salah. Coba lagi dalam ' + Math.ceil((kunci.sampai - Date.now()) / 60000) + ' menit.';
-    return;
-  }
-  const pin = input.value;
-  if(!pin){ status.textContent = 'Masukkan PIN admin.'; input.focus(); return; }
+  if(!email || !sandi.value){ status.textContent = 'Isi email dan password admin.'; return; }
+  if(!window.cloudSync){ status.textContent = 'Tidak tersambung ke server. Periksa koneksi lalu muat ulang halaman.'; return; }
   tombol.disabled = true;
-  status.textContent = 'Memeriksa PIN...';
-  let benar = false;
-  try { benar = await cekPinAdmin(pin); }
-  catch(e){ status.textContent = e.message; tombol.disabled = false; return; }
-  tombol.disabled = false;
-  input.value = '';
-  if(!benar){
-    const salah = (kunci.salah || 0) + 1;
-    const baru = salah >= ADMIN_MAX_SALAH ? { salah: 0, sampai: Date.now() + ADMIN_KUNCI_MENIT * 60000 } : { salah, sampai: 0 };
-    localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify(baru));
-    status.textContent = baru.sampai
-      ? 'PIN salah ' + ADMIN_MAX_SALAH + ' kali. Menu admin dikunci ' + ADMIN_KUNCI_MENIT + ' menit.'
-      : 'PIN salah. Sisa percobaan: ' + (ADMIN_MAX_SALAH - salah) + '.';
-    input.focus();
-    return;
-  }
-  localStorage.removeItem(ADMIN_LOCK_KEY);
+  status.textContent = 'Memeriksa akun...';
+  let pesan;
+  try { pesan = await window.cloudSync.masukAdmin(email, sandi.value); }
+  finally { tombol.disabled = false; }
+  sandi.value = '';
+  if(pesan){ status.textContent = pesan; return; }
+  if(!document.getElementById('adminOverlay').classList.contains('show')){ window.cloudSync.keluarAdmin(); return; } // ditutup saat menunggu
   status.textContent = '';
   adminAktif = true;
   document.getElementById('adminLogin').style.display = 'none';
   document.getElementById('adminPanel').style.display = 'block';
-  document.getElementById('adminPinWarning').style.display = ambilConfigPinAdmin() ? 'none' : 'block';
+  document.getElementById('akunKomputer').textContent = window.cloudSync.akunKomputer() || 'belum diaktifkan';
   pilihTabAdmin(adminTabAktif);
 }
 function pilihTabAdmin(tab){
@@ -3431,37 +3408,45 @@ function renderArsipAdmin(){
     </tr>`).join('');
 }
 
-// ----- Pengaturan: ganti PIN -----
-async function gantiPinAdmin(){
+// ----- Pengaturan: akun -----
+async function kirimGantiPasswordAdmin(){
   if(!adminAktif) return;
-  const st = document.getElementById('adminPinStatus');
-  const lama = document.getElementById('adminPinLama').value;
-  const baru = document.getElementById('adminPinBaru').value;
-  const ulang = document.getElementById('adminPinKonfirmasi').value;
-  st.style.color = '#b91c1c';
-  if(baru.length < 6){ st.textContent = 'PIN baru minimal 6 karakter.'; return; }
-  if(baru !== ulang){ st.textContent = 'Konfirmasi PIN baru tidak sama.'; return; }
-  if(baru === ADMIN_PIN_DEFAULT){ st.textContent = 'Jangan memakai PIN bawaan.'; return; }
-  if(!window.cloudSync || !window.cloudSync.isOnline()){ st.textContent = 'Harus online agar PIN baru berlaku di semua komputer.'; return; }
-  const tombol = document.getElementById('adminPinSimpan');
+  const st = document.getElementById('adminAkunStatus');
+  st.style.color = '#334155';
+  st.textContent = 'Mengirim...';
+  const pesan = await window.cloudSync.kirimGantiPassword();
+  st.style.color = pesan ? '#b91c1c' : '#15803d';
+  st.textContent = pesan || 'Tautan sudah dikirim. Periksa kotak masuk dan folder spam.';
+}
+function cabutAksesKomputer(){
+  if(!adminAktif) return;
+  const antre = window.cloudSync.jumlahAntrean();
+  if(antre){ showModal('Belum Bisa Dicabut', antre + ' perubahan di komputer ini belum terkirim ke server. Tunggu sampai status hijau.', 'warning'); return; }
+  showModal('Cabut Akses', 'Komputer ini tidak akan bisa membaca atau menyimpan data sampai diaktifkan lagi. Lanjutkan?', 'warning', () => window.cloudSync.cabutAkses());
+}
+
+// ----- Aktivasi komputer -----
+function tampilAktivasi(pesan, bolehLewati){
+  document.getElementById('aktivasiPesan').textContent = pesan;
+  document.getElementById('aktivasiLewati').style.display = bolehLewati ? '' : 'none';
+  document.getElementById('aktivasiOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('aktivasiEmail').focus(), 400);
+}
+function tutupAktivasi(){
+  document.getElementById('aktivasiOverlay').classList.remove('show');
+  if(!currentEmployee) document.getElementById('rfidLoginInput').focus();
+}
+async function aktifkanKomputer(){
+  const st = document.getElementById('aktivasiStatus');
+  const sandi = document.getElementById('aktivasiPassword');
+  const tombol = document.getElementById('aktivasiBtn');
   tombol.disabled = true;
-  st.textContent = 'Memproses...';
-  try {
-    if(!(await cekPinAdmin(lama))){ st.textContent = 'PIN lama salah.'; return; }
-    const salt = bufKeHex(crypto.getRandomValues(new Uint8Array(16)));
-    const cfg = { salt, iter: ADMIN_PBKDF2_ITER, hash: await hashPinAdmin(baru, salt, ADMIN_PBKDF2_ITER), diubahPada: sekarangISO() };
-    const status = await tungguSinkron(window.cloudSync.simpanPinAdmin(cfg));
-    if(status !== 'ok'){ st.textContent = status === 'gagal' ? PESAN_SINKRON.gagal : 'Server belum mengonfirmasi. Periksa koneksi lalu coba lagi.'; return; }
-    localStorage.setItem(ADMIN_PIN_CACHE_KEY, JSON.stringify(cfg));
-    ['adminPinLama', 'adminPinBaru', 'adminPinKonfirmasi'].forEach(id => { document.getElementById(id).value = ''; });
-    document.getElementById('adminPinWarning').style.display = 'none';
-    st.style.color = '#15803d';
-    st.textContent = 'PIN admin berhasil diganti dan berlaku di semua komputer.';
-  } catch(e){
-    st.textContent = 'Gagal mengganti PIN: ' + (e && e.message || e);
-  } finally {
-    tombol.disabled = false;
-  }
+  st.textContent = 'Memeriksa akun...';
+  let pesan;
+  try { pesan = await window.cloudSync.aktifkan(document.getElementById('aktivasiEmail').value.trim(), sandi.value); }
+  finally { tombol.disabled = false; }
+  sandi.value = '';
+  st.textContent = pesan || 'Berhasil. Memuat ulang...';
 }
 
 // Foto latar halaman login berganti otomatis; garis di bawah foto untuk memilih langsung.
@@ -3504,7 +3489,8 @@ function initRFIDAuth(){
   // USB RFID reader umumnya bekerja sebagai keyboard: UID diketik lalu diakhiri tombol Enter.
   loginInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();prosesLoginRFID();}});
   enrollInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('employeeNameInput').focus();}});
-  document.getElementById('adminPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); masukAdmin();}});
+  document.getElementById('adminEmailInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('adminPasswordInput').focus();}});
+  document.getElementById('adminPasswordInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); masukAdmin();}});
   document.getElementById('adminTruckRfid').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('adminTruckNopol').focus();}});
   if(!currentEmployee) setTimeout(()=>loginInput.focus(),250);
 }
@@ -3526,14 +3512,25 @@ window.onload = function() {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import { getDatabase, ref, onValue, set, remove, update, runTransaction, get, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
-const app = initializeApp({
+import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+const konfigurasi = {
   apiKey: "AIzaSyDRYhjdzD6QrPHBTSoyKS7T9DqmON7lkK0",
   authDomain: "dashboard-bc1d8.firebaseapp.com",
   databaseURL: "https://dashboard-bc1d8-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "dashboard-bc1d8",
   storageBucket: "dashboard-bc1d8.firebasestorage.app"
-});
+};
+const app = initializeApp(konfigurasi);
 const db = getDatabase(app);
+goOffline(db); // baru disambungkan setelah akun komputer diketahui (lihat bagian Akses server)
+const auth = getAuth(app); // akun petugas komputer ini; sesinya tersimpan di browser
+
+// Akun admin memakai sambungan terpisah agar sesi petugas komputer tidak terganti.
+const appAdmin = initializeApp(konfigurasi, 'admin');
+const authAdmin = initializeAuth(appAdmin, { persistence: inMemoryPersistence });
+const dbAdmin = getDatabase(appAdmin);
+goOffline(dbAdmin);
 
 // Key Firebase tidak boleh mengandung . # $ [ ] /
 const safe = s => String(s ?? '').replace(/[.#$\[\]\/]/g, '_');
@@ -3549,6 +3546,7 @@ const counterLokalAwal = Math.max(
 // ===== Status koneksi & pelacakan perubahan (indikator di pojok kanan bawah) =====
 let online = false;
 let pernahTersambung = false;
+let sinkronMulai = false;
 let masaTunggu = true;    // jeda awal: jangan langsung tampil "Offline" saat halaman baru dibuka
 let pending = 0;          // jumlah perubahan yang belum dikonfirmasi server
 let errorTerakhir = null; // dihapus lagi setelah ada perubahan yang berhasil
@@ -3591,6 +3589,7 @@ function lacak(label, promise){
 
 // 'ok' | 'gagal' | 'tertunda'. Saat offline tidak menunggu: Firebase mengirim otomatis setelah tersambung.
 function tunggu(hasil, ms = 8000){
+  if(hasil && hasil.ditolakLangsung) return Promise.resolve('gagal');
   if(!online) return Promise.resolve('tertunda');
   return Promise.race([
     Promise.resolve(hasil).then(r => (r && r.ok === false) ? 'gagal' : 'ok'),
@@ -3606,7 +3605,7 @@ onValue(ref(db, '.info/serverTimeOffset'), snap => {
 let jamAwal = Date.now() - performance.now();
 setInterval(() => {
   const kini = Date.now() - performance.now();
-  if(Math.abs(kini - jamAwal) > 30000){ goOffline(db); goOnline(db); }
+  if(sinkronMulai && Math.abs(kini - jamAwal) > 30000){ goOffline(db); goOnline(db); }
   jamAwal = kini;
 }, 5000);
 
@@ -3627,12 +3626,16 @@ onValue(ref(db, '.info/connected'), snap => {
 // disimpan ke key baru bertanda konflikSinkron agar tidak hilang.
 const FLAG_GABUNG = path => 'sinkronDigabung_' + path;
 
+// opts.hanyaAdmin: petugas tidak boleh menulis data ini, jadi record lokal tidak digabung ke cloud.
+const pasangUlang = {}; // path -> pasang lagi data cloud terakhir ke cache (dipakai jika perubahan admin ditolak)
+
 function bindList(path, localKey, keyOf, sortFn, after, opts = {}){
   const node = ref(db, path);
-  let sudahCek = false;
+  let sudahCek = !!opts.hanyaAdmin;
   let pendingGabung = null; // record lokal yang sedang diunggah: tetap di cache sampai server mengonfirmasi
 
-  onValue(node, snap => {
+  const terapkan = snap => {
+    pasangUlang[path] = () => terapkan(snap);
     const cloud = snap.exists() ? snap.val() : {};
 
     if(!sudahCek){
@@ -3670,7 +3673,8 @@ function bindList(path, localKey, keyOf, sortFn, after, opts = {}){
     if(after) after(arr);
     if(typeof window.adminRefresh === 'function') window.adminRefresh(path);
     if((path === 'spj' || path === 'rfidTruck') && typeof window.renderMonitor === 'function') window.renderMonitor();
-  }, laporGagal('Gagal membaca data ' + path));
+  };
+  onValue(node, terapkan, gagalBaca('Gagal membaca data ' + path));
 }
 
 // ===== Antrean perubahan offline (persisten) =====
@@ -3704,6 +3708,29 @@ function tulisTercatat(label, op, path, value){
   return kirimAntrean(item);
 }
 
+// Perubahan admin: langsung lewat akun admin, tidak masuk antrean offline (harus online).
+const tulisanAdmin = new Set();
+function tulisAdmin(label, op, path, value){
+  const pulihkan = () => { const f = pasangUlang[path.split('/')[0]]; if(f) f(); };
+  if(!online || !authAdmin.currentUser){
+    laporGagal(label)(new Error(online ? 'sesi admin berakhir, login lagi' : 'perubahan admin harus dilakukan saat online'));
+    pulihkan();
+    const gagal = Promise.resolve({ ok: false });
+    gagal.ditolakLangsung = true;
+    return gagal;
+  }
+  const node = ref(dbAdmin, path);
+  const p = lacak(label, op === 'remove' ? remove(node) : set(node, value)).then(r => { if(!r.ok) pulihkan(); return r; });
+  tulisanAdmin.add(p);
+  p.then(() => tulisanAdmin.delete(p));
+  return p;
+}
+
+// Semua pembacaan dan pengiriman data dimulai di sini, setelah akses komputer ini jelas.
+function mulaiSinkron(){
+if(sinkronMulai) return;
+sinkronMulai = true;
+
 // Dijalankan sebelum listener dipasang, agar data dari antrean ikut terlihat di cache sejak snapshot pertama.
 const antreanAwal = bacaAntrean();
 if(antreanAwal.length){
@@ -3712,32 +3739,16 @@ if(antreanAwal.length){
   antreanAwal.forEach(kirimAntrean);
 }
 
-// Arsip SPJ lebih dari 3 bulan ke /arsipSpj (sekali per pemuatan halaman)
-let arsipSelesai = false;
-function arsipkanSpjLama(list){
-  if(arsipSelesai || !list.length) return;
-  arsipSelesai = true;
-  const batas = new Date(tanggalISOHariIni() + 'T00:00');
-  batas.setMonth(batas.getMonth() - 3);
-  const cutoff = batas.getFullYear() + '-' +
-    String(batas.getMonth() + 1).padStart(2, '0') + '-' +
-    String(batas.getDate()).padStart(2, '0');
-  list.filter(r => r.tanggalInput && r.tanggalInput < cutoff).forEach(r => {
-    lacak('Arsip SPJ ' + r.id, set(ref(db, 'arsipSpj/' + safe(r.id)), r)
-      .then(() => remove(ref(db, 'spj/' + safe(r.id)))));
-  });
-}
 
 bindList('spj', DB_KEY, x => x.id,
   (a, b) => String(b.id).localeCompare(String(a.id)),
   arr => {
-    arsipkanSpjLama(arr);
     window.renderRiwayatTerbaru();
     if(document.getElementById('riwayatOverlay').classList.contains('show')) renderRiwayatTable();
   });
 
 bindList('karyawan', EMPLOYEE_DB_KEY, x => x.rfid,
-  (a, b) => String(a.nama).localeCompare(String(b.nama)));
+  (a, b) => String(a.nama).localeCompare(String(b.nama)), null, { hanyaAdmin: true });
 
 // Record baller dengan nomor struk sama tetapi waktuSimpan berbeda = dua struk berbeda: simpan keduanya.
 bindList('baller', BALLER_DB_KEY, x => x.noStruk,
@@ -3746,23 +3757,17 @@ bindList('baller', BALLER_DB_KEY, x => x.noStruk,
   { samaDengan: (lokal, cloud) => lokal.waktuSimpan === cloud.waktuSimpan });
 
 bindList('rfidTruck', RFID_KEY, x => x.rfid,
-  (a, b) => String(b.id).localeCompare(String(a.id)));
+  (a, b) => String(b.id).localeCompare(String(a.id)), null, { hanyaAdmin: true });
 
-// ===== PIN admin =====
-// Hash PIN disalin ke localStorage agar Menu Admin tetap bisa dibuka saat offline.
-onValue(ref(db, 'config/adminPin'), snap => {
-  if(snap.exists()) localStorage.setItem('adminPinRDF', JSON.stringify(snap.val()));
-}, laporGagal('Gagal membaca konfigurasi admin'));
 
 // ===== Counter nomor struk baller =====
 // Nilai counter = nomor struk BERIKUTNYA yang akan dipakai.
-const counterRef = ref(db, 'counters/nomorStruk');
 onValue(counterRef, snap => {
   if(!snap.exists()) return;
   localStorage.setItem(BALLER_COUNTER_KEY, String(snap.val()));
   const input = document.getElementById('ballerNoStruk');
   if(input) input.value = ambilNomorStrukBaller();
-}, laporGagal('Gagal membaca nomor struk'));
+}, gagalBaca('Gagal membaca nomor struk'));
 
 // Sekali per device: counter cloud tidak boleh lebih kecil dari nomor yang pernah dipakai di device ini.
 if(!localStorage.getItem(FLAG_GABUNG('counter'))){
@@ -3774,8 +3779,99 @@ if(!localStorage.getItem(FLAG_GABUNG('counter'))){
   }
 }
 
+goOnline(db);
+}
+
+// ===== Akses server =====
+// Akun hanya berlaku jika terdaftar di /peran/<uid> ('petugas' atau 'admin'), yang diisi lewat Firebase Console.
+const LEWATI_KEY = 'aktivasiDilewati_RDF';
+const batasWaktu = (p, ms) => Promise.race([p, new Promise((_, tolak) => setTimeout(() => tolak(new Error('server tidak menjawab')), ms))]);
+const ambilPeran = async (basis, uid) => (await batasWaktu(get(ref(basis, 'peran/' + uid)), 10000)).val();
+const aksesDitolak = err => /permission[_ -]?denied/i.test(String((err && (err.code || err.message)) || err || ''));
+
+function pesanLogin(err){
+  const kode = String((err && err.code) || '');
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(kode)) return 'Email atau password salah.';
+  if(/too-many-requests/.test(kode)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
+  if(/user-disabled/.test(kode)) return 'Akun ini dinonaktifkan.';
+  if(/network-request-failed/.test(kode)) return 'Tidak ada koneksi internet.';
+  if(/operation-not-allowed/.test(kode)) return 'Login email/password belum diaktifkan di Firebase Console.';
+  return 'Gagal masuk: ' + pesanError(err);
+}
+
+// Pembacaan ditolak server = komputer belum/tidak lagi punya akses: wajib aktivasi.
+function gagalBaca(label){
+  return err => {
+    laporGagal(label)(err);
+    if(!aksesDitolak(err)) return;
+    sessionStorage.removeItem(LEWATI_KEY);
+    window.tampilAktivasi('Server menolak akses komputer ini. Login dengan akun petugas untuk melanjutkan. Data yang disimpan sebelum aktif tidak akan masuk ke server.', false);
+  };
+}
+
+async function aktifkan(email, sandi){
+  try{
+    goOffline(db);
+    const { user } = await signInWithEmailAndPassword(auth, email, sandi);
+    goOnline(db);
+    const peran = await ambilPeran(db, user.uid);
+    if(peran !== 'petugas'){
+      await signOut(auth);
+      return peran === 'admin' ? 'Gunakan akun petugas, bukan akun admin.' : 'Akun ini belum diberi peran petugas di server.';
+    }
+    sessionStorage.removeItem(LEWATI_KEY);
+    location.reload(); // semua listener dipasang ulang dengan akun ini
+    return '';
+  }catch(err){
+    if(auth.currentUser) await signOut(auth).catch(() => {});
+    return pesanLogin(err);
+  }finally{
+    if(sinkronMulai) goOnline(db);
+  }
+}
+
+async function masukAdmin(email, sandi){
+  try{
+    const { user } = await signInWithEmailAndPassword(authAdmin, email, sandi);
+    goOnline(dbAdmin);
+    if(await ambilPeran(dbAdmin, user.uid) !== 'admin'){
+      await keluarAdmin();
+      return 'Akun ini bukan akun admin.';
+    }
+    arsipkanSpjLama();
+    return '';
+  }catch(err){
+    await keluarAdmin();
+    return pesanLogin(err);
+  }
+}
+async function keluarAdmin(){
+  const user = authAdmin.currentUser;
+  if(tulisanAdmin.size) await batasWaktu(Promise.all([...tulisanAdmin]), 8000).catch(() => {});
+  if(authAdmin.currentUser !== user) return; // admin sudah login lagi selama menunggu
+  goOffline(dbAdmin);
+  if(user) await signOut(authAdmin).catch(() => {});
+}
+
+// Arsip SPJ lebih dari 3 bulan ke /arsipSpj. Hanya admin yang boleh menghapus SPJ, jadi berjalan saat admin login.
+function arsipkanSpjLama(){
+  if(!online) return;
+  const batas = new Date(tanggalISOHariIni() + 'T00:00');
+  batas.setMonth(batas.getMonth() - 3);
+  const cutoff = batas.getFullYear() + '-' +
+    String(batas.getMonth() + 1).padStart(2, '0') + '-' +
+    String(batas.getDate()).padStart(2, '0');
+  localList(DB_KEY).filter(r => r.tanggalInput && r.tanggalInput < cutoff).forEach(r => {
+    const p = lacak('Arsip SPJ ' + r.id, set(ref(dbAdmin, 'arsipSpj/' + safe(r.id)), r)
+      .then(() => remove(ref(dbAdmin, 'spj/' + safe(r.id)))));
+    tulisanAdmin.add(p);
+    p.then(() => tulisanAdmin.delete(p));
+  });
+}
+
 // Ambil nomor struk secara atomik, lalu klaim baller/<noStruk> hanya jika masih kosong.
 // Jika nomor ternyata sudah terpakai (mis. dari device versi lama), ambil nomor berikutnya.
+const counterRef = ref(db, 'counters/nomorStruk');
 async function simpanBaller(data){
   if(!online) throw new Error('tidak tersambung ke server');
   pending++;
@@ -3814,21 +3910,32 @@ window.cloudSync = {
   isOnline: () => online,
   tunggu,
   saveSpj: r => tulisTercatat('Simpan SPJ', 'set', 'spj/' + safe(r.id), r),
-  removeSpj: id => tulisTercatat('Hapus SPJ', 'remove', 'spj/' + safe(id)),
-  saveKaryawan: r => tulisTercatat('Simpan karyawan', 'set', 'karyawan/' + safe(r.rfid), r),
-  removeKaryawan: rfid => tulisTercatat('Hapus karyawan', 'remove', 'karyawan/' + safe(rfid)),
-  saveRfid: r => tulisTercatat('Simpan RFID truck', 'set', 'rfidTruck/' + safe(r.rfid), r),
-  removeRfid: rfid => tulisTercatat('Hapus RFID truck', 'remove', 'rfidTruck/' + safe(rfid)),
+  removeSpj: id => tulisAdmin('Hapus SPJ', 'remove', 'spj/' + safe(id)),
+  saveKaryawan: r => tulisAdmin('Simpan karyawan', 'set', 'karyawan/' + safe(r.rfid), r),
+  removeKaryawan: rfid => tulisAdmin('Hapus karyawan', 'remove', 'karyawan/' + safe(rfid)),
+  saveRfid: r => tulisAdmin('Simpan RFID truck', 'set', 'rfidTruck/' + safe(r.rfid), r),
+  removeRfid: rfid => tulisAdmin('Hapus RFID truck', 'remove', 'rfidTruck/' + safe(rfid)),
   jumlahAntrean: () => bacaAntrean().length,
-  simpanPinAdmin: cfg => tulisTercatat('Ganti PIN admin', 'set', 'config/adminPin', cfg),
+  aktifkan, masukAdmin, keluarAdmin,
+  akunKomputer: () => auth.currentUser?.email || '',
+  lewatiAktivasi: () => { sessionStorage.setItem(LEWATI_KEY, '1'); window.tutupAktivasi(); mulaiSinkron(); },
+  cabutAkses: async () => { await signOut(auth); location.reload(); },
+  kirimGantiPassword: () => sendPasswordResetEmail(authAdmin, authAdmin.currentUser?.email || '').then(() => '', pesanLogin),
   ambilArsipSpj: async () => {
     if(!online) throw new Error('sedang offline');
-    const snap = await get(ref(db, 'arsipSpj'));
+    const snap = await get(ref(dbAdmin, 'arsipSpj'));
     return snap.exists() ? Object.values(snap.val()) : [];
   },
   simpanBaller
 };
 laporStatus();
+
+// Sesi petugas yang tersimpan langsung dipakai (juga saat offline). Tanpa sesi: minta aktivasi.
+const lepasPantau = onAuthStateChanged(auth, user => {
+  lepasPantau();
+  if(user || sessionStorage.getItem(LEWATI_KEY)) mulaiSinkron();
+  else window.tampilAktivasi('Login dengan akun petugas komputer ini. Cukup sekali; setelah itu petugas memakai kartu RFID seperti biasa.', true);
+});
 </script>
 
 </body>
