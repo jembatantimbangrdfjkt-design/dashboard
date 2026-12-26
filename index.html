@@ -1277,6 +1277,13 @@ th{height:26px}
     <div><label for="ballerProduk">Produk</label><input id="ballerProduk" value="" placeholder="Ketik nama produk"></div>
     <div><label for="ballerPetugas">Petugas</label><input id="ballerPetugas" value="" readonly placeholder="Otomatis dari login RFID"></div>
     <div><label for="ballerTanggal">Tanggal Struk</label><input id="ballerTanggal" type="date"></div>
+    <div><label for="ballerPrinter">Printer Struk</label><select id="ballerPrinter">
+      <option value="">Jendela cetak Windows</option>
+      <option value="1">Timbangan 1</option>
+      <option value="2">Timbangan 2</option>
+      <option value="3">Timbangan 3</option>
+      <option value="4">Timbangan 4</option>
+    </select></div>
   </div>
   <div class="baller-section-title">Rincian Penimbangan Baller</div>
   <div id="ballerRows"></div>
@@ -2900,6 +2907,9 @@ function initBaller(){
   if(dateInput && !dateInput.value) dateInput.value = tanggalISOHariIni();
   document.getElementById('ballerNoStruk').value = ambilNomorStrukBaller();
   for(let i=0;i<10;i++) tambahBarisBaller(false);
+  const pilihPrinter = document.getElementById('ballerPrinter');
+  pilihPrinter.value = localStorage.getItem(PRINTER_STRUK_KEY) || '';
+  pilihPrinter.addEventListener('change', () => localStorage.setItem(PRINTER_STRUK_KEY, pilihPrinter.value));
   hitungTotalBaller();
 }
 function tambahBarisBaller(focus=true){
@@ -2972,13 +2982,14 @@ async function simpanDanCetakBaller(){
     showModal('Sedang Offline','Struk baller hanya bisa disimpan saat online agar nomor struk tidak dobel antar komputer. Periksa koneksi internet lalu coba lagi.','warning');
     return;
   }
+  const printer = printerStruk();
   // Buka pop-up sekarang (masih dalam klik pengguna) agar tidak diblokir browser; isinya ditulis setelah nomor didapat.
-  const popup = window.open('','_blank','width=420,height=700');
-  if(!popup){
+  const popup = printer ? null : window.open('','_blank','width=420,height=700');
+  if(!printer && !popup){
     showModal('Pop-up Diblokir','Izinkan pop-up untuk situs ini, kemudian tekan tombol cetak kembali.','warning');
     return;
   }
-  popup.document.write('<p style="font-family:monospace;padding:12px">Mengambil nomor struk dari server...</p>');
+  popup?.document.write('<p style="font-family:monospace;padding:12px">Mengambil nomor struk dari server...</p>');
 
   const data = {
     tanggal: document.getElementById('ballerTanggal').value || tanggalISOHariIni(),
@@ -2996,7 +3007,7 @@ async function simpanDanCetakBaller(){
     tersimpan = await window.cloudSync.simpanBaller(data);
   }catch(error){
     console.error('Gagal menyimpan baller:', error);
-    try{ popup.close(); }catch(e){}
+    try{ popup?.close(); }catch(e){}
     showModal('Gagal Menyimpan','Struk baller gagal disimpan ke server ('+(error && error.message || error)+'). Data belum tersimpan, silakan coba lagi.','danger');
   }finally{
     ballerSedangDisimpan = false;
@@ -3004,11 +3015,96 @@ async function simpanDanCetakBaller(){
   }
   if(!tersimpan) return;
   document.getElementById('ballerNoStruk').value = ambilNomorStrukBaller();
+  if(printer){ await cetakStrukLangsung(tersimpan, printer); return; }
   if(popup.closed){
     showModal('Tersimpan','Struk No '+tersimpan.noStruk+' sudah tersimpan, tetapi jendela cetak telah ditutup.','warning');
     return;
   }
   cetakStrukBaller(tersimpan, popup);
+}
+// ----- Cetak langsung ke printer LAN lewat program di komputer ini (alat/printer-struk) -----
+const PRINTER_STRUK_KEY = 'printerStrukBaller_RDF';
+const LEBAR_STRUK = 33; // karakter per baris TM-U220
+const printerStruk = () => Number(document.getElementById('ballerPrinter').value) || 0; // 0 = jendela cetak Windows
+
+function barisStrukBaller(data){
+  const bersih = v => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const hasil = [];
+  const tulis = (teks, tengah = false) => hasil.push({ teks, tengah });
+  // Potong di spasi jika bisa; baris lanjutan diberi indentasi.
+  const bungkus = (awal, isi) => {
+    let sisa = bersih(isi), depan = awal;
+    const lebar = LEBAR_STRUK - awal.length;
+    do{
+      let n = sisa.length <= lebar ? sisa.length : sisa.lastIndexOf(' ', lebar);
+      if(n <= 0) n = Math.min(lebar, sisa.length);
+      tulis(depan + sisa.slice(0, n));
+      sisa = sisa.slice(n).trim();
+      depan = ' '.repeat(awal.length);
+    }while(sisa);
+  };
+  const garis = '-'.repeat(LEBAR_STRUK);
+  bungkus('No Struk : ', data.noStruk);
+  tulis('');
+  tulis('Struk Penimbangan Sampah', true);
+  tulis('STRUK PENIMBANGAN (KELUAR)', true);
+  tulis('RDF Jakarta', true);
+  tulis(garis);
+  bungkus('Sumber   : ', data.penugasan || 'Gudang Produk');
+  bungkus('Produk   : ', data.produk);
+  bungkus('Tanggal  : ', data.tanggal);
+  tulis(garis);
+  tulis('RINCIAN PENIMBANGAN BALLER');
+  tulis('No Jam           Netto Line');
+  tulis(garis);
+  data.detail.forEach((item, i) => bungkus(
+    String(i + 1).padStart(2) + ' ' + bersih(item.jam || '-').slice(0, 5).padEnd(5) + ' ' + (formatAngkaBaller(item.netto) + ' KG').padStart(13) + ' ',
+    item.line || '-'));
+  tulis(garis);
+  tulis('Total Penimbangan : ' + data.jumlah + ' kali');
+  tulis(garis);
+  tulis('BERAT NETTO / TOTAL:');
+  tulis(formatAngkaBaller(data.total) + ' KG');
+  tulis('');
+  tulis('Paraf Petugas :');
+  tulis(''); tulis(''); tulis('');
+  bungkus('', data.petugas);
+  tulis(garis);
+  tulis('RDF Jakarta', true);
+  tulis('Struk Penimbangan Baller', true);
+  return hasil;
+}
+async function cetakStrukLangsung(data, printer){
+  if(ballerSedangDisimpan) return;
+  const nama = 'Timbangan ' + printer;
+  const tombol = document.querySelector('.baller-print');
+  const label = tombol.textContent;
+  ballerSedangDisimpan = true;
+  tombol.disabled = true;
+  tombol.textContent = 'Mencetak...';
+  let hasil;
+  try{
+    const r = await fetch('http://localhost:8124/cetak', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ printer, baris: barisStrukBaller(data) }),
+      signal: AbortSignal.timeout(45000)
+    });
+    hasil = await r.json();
+  }catch(e){
+    console.error('Cetak langsung gagal:', e);
+    hasil = e.name === 'TimeoutError'
+      ? { ok: false, pesan: 'program printer tidak menjawab', mungkinTercetak: true }
+      : { ok: false, pesan: 'program printer tidak aktif di komputer ini, atau browser belum diizinkan mengakses jaringan lokal' };
+  }finally{
+    ballerSedangDisimpan = false;
+    tombol.disabled = false;
+    tombol.textContent = label;
+  }
+  if(hasil.ok){ showModal('Struk Tercetak', 'Struk No ' + data.noStruk + ' dicetak di printer ' + nama + '.', 'success'); return; }
+  showModal(hasil.mungkinTercetak ? 'Periksa Printer Dulu' : 'Struk Belum Tercetak',
+    'Struk No ' + data.noStruk + ' sudah tersimpan. Printer ' + nama + ': ' + hasil.pesan + '. ' +
+    (hasil.mungkinTercetak ? 'Struk mungkin sudah keluar, periksa kertasnya. Jika belum keluar, cetak lewat jendela Windows?' : 'Cetak lewat jendela Windows?'),
+    'warning', () => cetakStrukBaller(data));
 }
 function cetakStrukBaller(data, popupAda){
   const popup = popupAda || window.open('','_blank','width=420,height=700');
@@ -3027,25 +3123,26 @@ function cetakStrukBaller(data, popupAda){
   popup.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
     <title>Struk Penimbangan Baller ${escapeHtmlBaller(data.noStruk)}</title>
     <style>
-      @page{size:76mm auto;margin:2mm}
+      /* Epson TM-U220 (dot matrix, kertas 76 mm): area cetak hanya 63 mm dan titiknya kasar, jadi huruf besar & tebal.
+         Ukuran kertas mengikuti driver printer (Roll Paper 76 mm). */
+      @page{margin:2mm 6.4mm}
       *{box-sizing:border-box}
-      html,body{width:72mm;margin:0;padding:0;background:#fff;color:#000}
-      body{font-family:"Courier New",monospace;font-size:10px;line-height:1.25}
-      .receipt{width:72mm;margin:0 auto}
+      html,body{margin:0;padding:0;background:#fff;color:#000}
+      body{font-family:Consolas,"Courier New",monospace;font-size:12px;font-weight:bold;line-height:1.25}
+      .receipt{width:100%;max-width:63mm;margin:0 auto}
       .center{text-align:center}.right{text-align:right}
-      .bold{font-weight:bold}
-      .top{font-size:11px;line-height:1.35}
-      .title{font-size:11px;font-weight:bold;margin-top:5px}
-      .dash{border-top:1px dashed #000;margin:5px 0}
-      .meta{display:grid;grid-template-columns:25mm 3mm 1fr;gap:1px 0}
+      .top{line-height:1.35}
+      .title{font-size:13px;margin-top:5px}
+      .dash{border-top:1px dashed #000;margin:6px 0}
+      .meta{display:grid;grid-template-columns:auto auto 1fr;gap:1px 6px}
       .meta div{overflow-wrap:anywhere}
-      table{width:100%;border-collapse:collapse;font-size:9px;margin-top:4px}
-      th{border-bottom:1px solid #000;text-align:left;padding:2px 1px} th:last-child,td:last-child{padding-left:7px}
-      td{padding:2px 1px;vertical-align:top}
-      .total{font-size:11px;font-weight:bold}
+      .meta div:nth-child(3n+1){white-space:nowrap}
+      table{width:100%;border-collapse:collapse;margin-top:4px;font:inherit}
+      th{border-bottom:1px solid #000;text-align:left;padding:2px 1px} th.right{text-align:right}
+      td{padding:2px 4px 2px 1px;vertical-align:top} td.right{white-space:nowrap}
+      .total{font-size:14px}
       .sign{margin-top:16px;min-height:35px}
-      .small{font-size:9px}
-      @media screen{body{padding:4px}.receipt{border:1px dashed #aaa;padding:2mm}}
+      @media screen{body{padding:4px}.receipt{border:1px dashed #aaa}}
     </style></head><body><main class="receipt">
       \n      <div class="bold">No Struk : ${escapeHtmlBaller(data.noStruk)}</div>
       <div class="center top" style="margin-top:8px">Struk Penimbangan Sampah</div>
@@ -3066,7 +3163,7 @@ function cetakStrukBaller(data, popupAda){
         <div>Total Penimbangan</div><div>:</div><div>${data.jumlah} kali</div>
       </div>
       <div class="dash"></div>
-      <div class="total">BERAT NETTO / TOTAL : ${formatAngkaBaller(data.total)} KG</div>
+      <div class="total">BERAT NETTO / TOTAL:<br>${formatAngkaBaller(data.total)} KG</div>
       <div class="sign">Paraf Petugas :<br><br><br>${escapeHtmlBaller(data.petugas || '')}</div>
       <div class="dash"></div>
       <div class="center small">RDF Jakarta - Struk Penimbangan Baller</div>
@@ -3418,7 +3515,10 @@ function renderBallerAdmin(){
 function cetakUlangBallerAdmin(noStruk, waktuSimpan){
   const d = ambilBallerAdmin().find(x => String(x.noStruk) === noStruk && String(x.waktuSimpan) === waktuSimpan);
   if(!d){ showModal('Tidak Ditemukan', 'Data struk tidak ditemukan.', 'danger'); return; }
-  cetakStrukBaller({ ...d, detail: Array.isArray(d.detail) ? d.detail : Object.values(d.detail || {}) });
+  const struk = { ...d, detail: Array.isArray(d.detail) ? d.detail : Object.values(d.detail || {}) };
+  const printer = printerStruk();
+  if(printer) cetakStrukLangsung(struk, printer);
+  else cetakStrukBaller(struk);
 }
 
 // ----- Arsip SPJ -----
