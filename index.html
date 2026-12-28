@@ -3639,7 +3639,7 @@ function quizPerbarui(){
   const tombol = elQuiz('quizTombol');
   tombol.style.display = buka ? '' : 'none';
   if(!belum && !quizMengirim && quizLayar && !['terkirim', 'nilai'].includes(quizLayar)) tutupQuiz(); // sudah diisi dari komputer lain
-  if(quizKid && !quizNilaiDicek && quizData.hasil && !quizLayar && sekarangMs() >= QUIZ_TUTUP){ quizNilaiDicek = true; tampilNilaiQuiz(); }
+  if(quizKid && !quizNilaiDicek && quizData.hasil && quizData.selesai && !quizLayar && !buka && sekarangMs() >= QUIZ_TUTUP){ quizNilaiDicek = true; tampilNilaiQuiz(); }
   if(!buka) return;
   if(!quizLayar && !quizDitunda) bukaQuiz();
   if(!sudahMulai){ tombol.textContent = '📝 Isi Quiz'; return; }
@@ -3786,17 +3786,20 @@ function layarHabisQuiz(){
 
 // ----- Popup nilai: mulai 1 Januari 2027, sekali per karyawan saat login pertama setelah nilainya tersedia (yang libur melihatnya saat masuk) -----
 // Tanda "dilihat" disimpan di server supaya tidak muncul lagi di komputer lain; localStorage cadangan jika gagal terkirim.
+// Yang tidak mengisi quiz mendapat ucapan tanpa nilai, hanya sampai akhir Januari agar karyawan baru tidak ikut menerimanya.
 function tampilNilaiQuiz(){
   const h = quizData.hasil[quizKid], kunci = 'nilaiQuiz2026Dilihat_' + quizKid;
-  if(typeof h?.nilai !== 'number' || h.dilihat || localStorage.getItem(kunci)) return;
+  if(h?.dilihat || localStorage.getItem(kunci)) return;
+  const adaNilai = typeof h?.nilai === 'number';
+  if(!adaNilai && (quizData.selesai[quizKid] || namaPicQuiz(currentEmployee.nama) || sekarangMs() >= QUIZ_TUTUP + 31 * 86400000)) return;
   tampilQuiz('nilai', `
     <div style="text-align:center">
-      <h2>Nilai Quiz Anda</h2>
+      ${adaNilai ? `<h2>Nilai Quiz Anda</h2>
       <p style="margin:0;font-size:15px">${escAdmin(currentEmployee.nama)}</p>
-      <p style="margin:18px 0;font-size:64px;line-height:1;font-weight:800;color:#1d4ed8">${angkaQuiz(h.nilai)}<span style="font-size:20px;color:#64748b"> / 100</span></p>
+      <p style="margin:18px 0;font-size:64px;line-height:1;font-weight:800;color:#1d4ed8">${angkaQuiz(h.nilai)}<span style="font-size:20px;color:#64748b"> / 100</span></p>` : `<h2 style="margin-bottom:14px">Halo, ${escAdmin(currentEmployee.nama)}</h2>`}
       <p style="margin:0 auto 10px;max-width:520px;font-size:17px;line-height:1.5;font-weight:700">Terima kasih atas kerja samanya sepanjang tahun 2026.</p>
-      <p style="margin:0 auto 18px;max-width:520px;font-size:15px;line-height:1.6;color:#334155">Berapa pun nilainya, jadikan ini langkah awal untuk terus belajar. Ketelitian dan kejujuran Anda di setiap penimbangan sangat berarti. Tetap semangat, dan mari jadikan 2027 lebih baik bersama-sama!</p>
-      <p style="margin:0 0 18px;font-size:14px;color:#475569">Ranking lengkap ada di Monitoring Harian.</p>
+      <p style="margin:0 auto 18px;max-width:520px;font-size:15px;line-height:1.6;color:#334155">${adaNilai ? 'Berapa pun nilainya, jadikan ini langkah awal untuk terus belajar.' : 'Selalu ada kesempatan untuk belajar dan berkembang.'} Ketelitian dan kejujuran Anda di setiap penimbangan sangat berarti. Tetap semangat, dan mari jadikan 2027 lebih baik bersama-sama!</p>
+      ${adaNilai ? '<p style="margin:0 0 18px;font-size:14px;color:#475569">Ranking lengkap ada di Monitoring Harian.</p>' : ''}
       <button type="button" class="admin-btn" onclick="tutupQuiz()">Tutup</button>
     </div>`);
   try { localStorage.setItem(kunci, '1'); } catch(e){ /* tanda di server sudah cukup */ }
@@ -3806,7 +3809,7 @@ function tampilNilaiQuiz(){
 // ----- Grafik ranking: satu batang per karyawan, skala 0-100 -----
 function grafikQuiz(hasil){
   const semua = new Map(pesertaQuiz().map(p => [p.kid, p.nama]));
-  Object.entries(hasil).forEach(([kid, h]) => { if(!semua.has(kid)) semua.set(kid, h.nama); });
+  Object.entries(hasil).forEach(([kid, h]) => { if(!semua.has(kid) && h.nama) semua.set(kid, h.nama); }); // tanpa nama = hanya tanda "dilihat"
   const tutup = sekarangMs() >= QUIZ_TUTUP;
   const baris = [...semua].map(([kid, nama]) => {
     // Hasil yang sempat tersimpan sebagai huruf menunggu PIC menyimpan ulang nilainya.

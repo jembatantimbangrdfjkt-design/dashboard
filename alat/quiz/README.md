@@ -3,6 +3,7 @@
 Popup quiz muncul setelah karyawan tap kartu dan hilang setelah jawabannya terkirim. Quiz ditutup 31 Desember 2026
 pukul 23.59 WIB. Ranking tampil di Monitoring Harian untuk semua karyawan mulai 1 Januari 2027.
 Mulai saat itu, tiap karyawan juga melihat popup nilainya sendiri satu kali, saat login pertama setelah nilainya keluar.
+Yang tidak mengisi quiz mendapat popup ucapan tanpa nilai, juga satu kali, sampai 31 Januari 2027.
 
 Kerjakan langkah 1 dulu. Selama aturan database masih terbuka untuk umum, quiz tetap berjalan, tetapi siapa pun di
 internet bisa membaca dan mengubah jawaban, nilai, serta data dashboard lainnya.
