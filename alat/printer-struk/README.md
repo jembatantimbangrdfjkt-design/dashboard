@@ -1,21 +1,43 @@
 # Printer struk baller lewat LAN
 
 Mencetak struk baller langsung ke Epson TM-U220 di jembatan timbang 1-4, tanpa driver dan tanpa jendela cetak.
+Program dipasang sekali di tiap komputer yang mencetak struk. Komputer harus tersambung ke jaringan 192.168.40.x
+dan, saat memasang, ke internet. Tidak perlu akun administrator.
 
-## Memasang (sekali di tiap komputer yang mencetak struk)
+## Windows
 
-1. Salin folder `printer-struk` ini ke komputer tersebut.
-2. Klik dua kali `pasang.cmd` dan tunggu tulisan BERHASIL. Tidak perlu akun administrator.
-3. Buka dashboard, tab Penimbangan Baller, lalu pilih printer di kolom **Printer Struk**. Pilihan ini diingat.
-4. Jika browser meminta izin mengakses perangkat atau jaringan lokal, pilih **Izinkan**.
+1. Buka <https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer-struk/pasang.cmd>, file akan terunduh.
+2. Klik dua kali `pasang.cmd` dan tunggu tulisan BERHASIL.
 
-Komputer harus tersambung ke jaringan 192.168.40.x. Program berjalan otomatis setiap kali Windows login.
-Untuk melepasnya, klik dua kali `hapus.cmd`.
+Jika Windows menampilkan peringatan SmartScreen, pilih **More info**, lalu **Run anyway**.
+Untuk melepasnya, unduh dan jalankan `hapus.cmd` dari alamat yang sama.
+
+## Linux
+
+Buka Terminal dengan akun yang dipakai membuka dashboard (tanpa `sudo`), tempel perintah ini, lalu tekan Enter:
+
+```bash
+curl -fsSL https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer-struk/pasang.sh | bash
+```
+
+Jika `curl` tidak ada, ganti `curl -fsSL` dengan `wget -qO-`. Program memerlukan Python 3.
+Untuk melepasnya:
+
+```bash
+curl -fsSL https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer-struk/pasang.sh | bash -s -- --hapus
+```
+
+## Setelah dipasang
+
+1. Buka dashboard dengan Chrome atau Edge (di Linux: Chrome atau Chromium), tab Penimbangan Baller, lalu pilih
+   printer di kolom **Printer Struk**. Pilihan ini diingat.
+2. Jika browser meminta izin mengakses perangkat atau jaringan lokal, pilih **Izinkan**.
 
 ## Jika tidak mencetak
 
-- "Program printer tidak aktif": jalankan `pasang.cmd` lagi, atau periksa izin jaringan lokal di browser.
+- "Program printer tidak aktif": pasang lagi, atau periksa izin jaringan lokal di browser.
 - "Printer tidak memberi konfirmasi selesai": periksa kertasnya dulu sebelum mencetak ulang, agar tidak dobel.
-- Selama ada masalah, struk tetap bisa dicetak lewat jendela cetak Windows.
+- Selama ada masalah, struk tetap bisa dicetak lewat jendela cetak Windows atau Linux.
 
-Alamat printer dan situs yang diizinkan ada di bagian atas `printer-struk.ps1`. Jalankan `pasang.cmd` lagi setelah mengubahnya.
+Alamat printer dan situs yang diizinkan ada di bagian atas `printer-struk.ps1` (Windows) dan `printer_struk.py`
+(Linux). Ubah keduanya bersamaan, lalu pasang lagi di tiap komputer.

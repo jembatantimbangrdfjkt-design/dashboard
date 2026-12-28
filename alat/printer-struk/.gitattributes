@@ -1,0 +1,4 @@
+# Situs menyajikan file persis seperti di repo: .cmd harus CRLF, skrip Linux harus LF.
+*.cmd -text
+*.sh text eol=lf
+*.py text eol=lf
