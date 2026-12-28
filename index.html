@@ -767,9 +767,13 @@ th{height:26px}
 #employeeList{font-size:12px;color:#334155;margin-top:10px;max-height:130px;overflow:auto}
 .employee-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e2e8f0}
 .employee-row button{border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:4px 8px;cursor:pointer}
-#sessionBar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;margin:0 0 12px;background:#eaf2ff;border:1px solid #bfdbfe;border-radius:10px;color:#12366b;font-size:13px}
-#sapaanOperator{font-size:20px;font-weight:800;line-height:1.3;margin-bottom:2px;overflow-wrap:anywhere}
-#sessionBar button{border:0;border-radius:7px;background:#1d4ed8;color:#fff;padding:7px 12px;font-weight:700;cursor:pointer}
+#sessionBar{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;width:min(1100px,96%);margin:16px auto 0;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+#sapaanOperator{font-size:22px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.session-aksi{display:flex;flex-wrap:wrap;gap:8px}
+#sessionBar button{min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(15,23,42,.5);color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
+#sessionBar button:hover{background:rgba(15,23,42,.8)}
+#sessionBar button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+#sessionBar #quizTombol{background:#b45309}
 
 /* ===== Indikator status sinkron & notifikasi ===== */
 .status-sinkron{position:fixed;right:14px;bottom:14px;z-index:100001;padding:7px 13px;border-radius:999px;font:600 12px/1.2 Arial,sans-serif;color:#fff;background:#64748b;box-shadow:0 6px 18px rgba(0,0,0,.25);user-select:none}
@@ -1000,7 +1004,6 @@ th{height:26px}
 
   .season-aktif body::before{background:var(--s-latar)}
   .season-aktif #sessionBar,.season-aktif .main-tabs,.season-aktif .baller-panel{position:relative;z-index:1}
-  .season-aktif #sessionBar{background:#fff8e6;border-color:#eed9a0;color:#4a3600}
   .season-aktif .main-tab{background:var(--s-gelap);border-color:rgba(242,193,78,.45)}
   .season-aktif .main-tab.active{background:#f2c14e;border-color:#ffe3a0;color:var(--s-gelap);box-shadow:0 6px 18px rgba(242,193,78,.3)}
   .season-aktif .type-btn.active{background:#f2c14e;color:var(--s-gelap);box-shadow:0 8px 20px rgba(242,193,78,.3)}
@@ -1068,10 +1071,10 @@ th{height:26px}
 </div>
 <div class="season-lampu" aria-hidden="true"></div>
 <div id="sessionBar">
-  <div><div id="sapaanOperator"></div>Login sebagai: <strong id="sessionEmployeeName">-</strong> <span id="sessionEmployeeId"></span></div>
-  <div style="display:flex;gap:8px">
-    <button type="button" id="quizTombol" onclick="bukaQuiz()" style="display:none;background:#b45309"></button>
-    <button type="button" onclick="bukaMenuAdmin()" style="background:#334155">🔒 Menu Admin</button>
+  <div><div id="sapaanOperator"></div><div id="sessionEmployeeId"></div></div>
+  <div class="session-aksi">
+    <button type="button" id="quizTombol" onclick="bukaQuiz()" style="display:none"></button>
+    <button type="button" onclick="bukaMenuAdmin()">🔒 Menu Admin</button>
     <button type="button" onclick="logoutRFID()">Logout</button>
   </div>
 </div>
@@ -3482,9 +3485,8 @@ function tampilkanAplikasiSetelahLogin(){
   if(!currentEmployee) return;
   document.getElementById('rfidLoginOverlay').style.display='none';
   document.getElementById('sessionBar').style.display='flex';
-  document.getElementById('sessionEmployeeName').textContent=currentEmployee.nama;
   perbaruiSapaan();
-  document.getElementById('sessionEmployeeId').textContent=currentEmployee.idKaryawan ? ' | ID: '+currentEmployee.idKaryawan : '';
+  document.getElementById('sessionEmployeeId').textContent=currentEmployee.idKaryawan ? 'ID: '+currentEmployee.idKaryawan : '';
   document.getElementById('ttdPetugas').value=currentEmployee.nama;
   document.getElementById('ttdPetugas').readOnly=true;
 
