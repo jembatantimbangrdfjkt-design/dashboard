@@ -3584,6 +3584,7 @@ const QUIZ_ESAI = [
 ];
 const quizData = { mulai: null, selesai: null, hasil: null }; // null = belum terbaca dari server
 let quizKid = null, quizLayar = '', quizDitunda = false, quizMengirim = false, quizCobaLagi = 0;
+let quizNilaiDicek = false; // popup nilai hanya diperiksa sekali per login
 
 const kidQuiz = rfid => String(rfid ?? '').replace(/[.#$\[\]\/]/g, '_'); // sama dengan key /karyawan
 const namaPicQuiz = nama => String(nama || '').trim().toUpperCase().replace(/\s+/g, ' ') === QUIZ_PIC;
@@ -3628,7 +3629,7 @@ function quizPerbarui(){
   if(picMenunggu && adminAktif && adminTabAktif === 'quiz' && !quizPic && window.cloudSync?.isOnline()) muatPicQuiz();
   const kid = currentEmployee ? kidQuiz(currentEmployee.rfid) : null;
   if(kid !== quizKid){
-    quizKid = kid; quizLayar = ''; quizDitunda = false; quizCobaLagi = 0;
+    quizKid = kid; quizLayar = ''; quizDitunda = false; quizCobaLagi = 0; quizNilaiDicek = false;
     elQuiz('quizOverlay').classList.remove('show');
   }
   if(sekarangMs() >= QUIZ_TUTUP) window.quizSync?.pantauHasil();
@@ -3637,7 +3638,8 @@ function quizPerbarui(){
   const buka = belum && (sekarangMs() < QUIZ_TUTUP || (sudahMulai && !!bacaDraf() && sekarangMs() < QUIZ_TUTUP + 120000));
   const tombol = elQuiz('quizTombol');
   tombol.style.display = buka ? '' : 'none';
-  if(!belum && !quizMengirim && quizLayar && quizLayar !== 'terkirim') tutupQuiz(); // sudah diisi dari komputer lain
+  if(!belum && !quizMengirim && quizLayar && !['terkirim', 'nilai'].includes(quizLayar)) tutupQuiz(); // sudah diisi dari komputer lain
+  if(quizKid && !quizNilaiDicek && quizData.hasil && !quizLayar && sekarangMs() >= QUIZ_TUTUP){ quizNilaiDicek = true; tampilNilaiQuiz(); }
   if(!buka) return;
   if(!quizLayar && !quizDitunda) bukaQuiz();
   if(!sudahMulai){ tombol.textContent = '📝 Isi Quiz'; return; }
@@ -3782,6 +3784,23 @@ function layarHabisQuiz(){
     <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Tutup</button>`);
 }
 
+// ----- Popup nilai: mulai 1 Januari 2027, sekali per karyawan saat login pertama setelah nilainya tersedia (yang libur melihatnya saat masuk) -----
+// Tanda "dilihat" disimpan di server supaya tidak muncul lagi di komputer lain; localStorage cadangan jika gagal terkirim.
+function tampilNilaiQuiz(){
+  const h = quizData.hasil[quizKid], kunci = 'nilaiQuiz2026Dilihat_' + quizKid;
+  if(typeof h?.nilai !== 'number' || h.dilihat || localStorage.getItem(kunci)) return;
+  tampilQuiz('nilai', `
+    <div style="text-align:center">
+      <h2>Nilai Quiz Anda</h2>
+      <p style="margin:0;font-size:15px">${escAdmin(currentEmployee.nama)}</p>
+      <p style="margin:18px 0;font-size:64px;line-height:1;font-weight:800;color:#1d4ed8">${angkaQuiz(h.nilai)}<span style="font-size:20px;color:#64748b"> / 100</span></p>
+      <p style="margin:0 0 18px;font-size:14px;color:#475569">Ranking lengkap ada di Monitoring Harian.</p>
+      <button type="button" class="admin-btn" onclick="tutupQuiz()">Tutup</button>
+    </div>`);
+  try { localStorage.setItem(kunci, '1'); } catch(e){ /* tanda di server sudah cukup */ }
+  window.quizSync?.nilaiDilihat(quizKid);
+}
+
 // ----- Grafik ranking: satu batang per karyawan, skala 0-100 -----
 function grafikQuiz(hasil){
   const semua = new Map(pesertaQuiz().map(p => [p.kid, p.nama]));
@@ -3905,7 +3924,7 @@ async function simpanNilaiQuiz(){
   nilai.total = QUIZ_ESAI.reduce((t, e) => t + nilai[e.id], nilai.pg);
   elQuiz('quizSimpanNilai').disabled = true;
   st.textContent = 'Menyimpan...';
-  const r = await window.quizSync.picTulis({ ['nilai/' + kid]: nilai, ['hasil/' + kid]: { nama: quizPic.jawaban[kid].nama, nilai: nilai.total } });
+  const r = await window.quizSync.picTulis({ ['nilai/' + kid]: nilai, ['hasil/' + kid + '/nama']: quizPic.jawaban[kid].nama, ['hasil/' + kid + '/nilai']: nilai.total });
   if(quizNilaiKid !== kid) return;
   if(r.ok) renderQuizAdmin();
   else { elQuiz('quizSimpanNilai').disabled = false; st.textContent = 'Nilai gagal disimpan. Periksa koneksi lalu coba lagi.'; }
@@ -4750,6 +4769,7 @@ window.quizSync = {
     onValue(ref(db, QUIZ + '/hasil'), s => window.quizTerima('hasil', s.val() || {}),
       e => { hasilQuizDicoba = Date.now() + 60000; console.warn('Hasil quiz belum bisa dibaca', e); });
   },
+  nilaiDilihat: kid => lacak('Tandai nilai quiz', set(ref(db, QUIZ + '/hasil/' + kid + '/dilihat'), serverTimestamp())),
   // '' jika berhasil, selain itu pesan untuk ditampilkan.
   picBuka: async () => {
     picTutup();
