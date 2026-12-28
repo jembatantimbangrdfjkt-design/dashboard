@@ -727,44 +727,63 @@ th{height:26px}
 
 /* ===== AUTENTIKASI RFID KARYAWAN ===== */
 @font-face{font-family:"Archivo";src:url("font/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-#rfidLoginOverlay{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow-y:auto;background:#222d3a;color:#fff;font-family:"Archivo",Arial,sans-serif}
+@font-face{font-family:"Plus Jakarta Sans";src:url("font/plus-jakarta-sans.woff2") format("woff2");font-weight:200 800;font-display:swap}
+/* Halaman login. --u = 1/192 lebar atau 1/108 tinggi layar, supaya gambar dan teks mengecil bersama. */
+#rfidLoginOverlay{--u:min(calc(100vw / 192),calc(100vh / 108));position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow:hidden auto;background:#fff;color:#1d2529;font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif}
 #rfidLoginOverlay *{box-sizing:border-box}
-.login-hero{position:relative;flex:1 0 240px;overflow:hidden;border-bottom:8px solid #e04e1b;background:#3b4a58}
-.login-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.login-slide.aktif{opacity:1}
-.login-top{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 5% 0}
-.login-logo{display:flex;align-items:center;height:56px}
-.login-logo img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
-.login-admin-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border:0;border-radius:0;background:#222d3a;color:#fff;font:600 16px/1 "Archivo",Arial,sans-serif;white-space:nowrap;cursor:pointer}
-.login-admin-btn:hover{background:#33414f}
-.login-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center}
-.login-dots button{width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer}
-.login-dots button::before{content:"";display:block;width:28px;height:5px;margin:auto;background:#fff;opacity:.6;box-shadow:0 0 4px rgba(0,0,0,.6)}
-.login-dots button[aria-current="true"]::before{background:#e04e1b;opacity:1}
-.login-panel{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;padding:56px 5% 60px}
-.login-panel h1{margin:0 0 16px;font-size:clamp(30px,2.6vw,48px);line-height:1.12;font-weight:700;font-stretch:105%;letter-spacing:-.015em;color:#fff}
-.login-panel h2{margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:700;font-stretch:105%;color:#fff}
-.login-panel p{margin:0;font-size:16px;line-height:1.5;color:#c9d1d9}
-.login-form p{font-size:18px}
-.login-form label{display:block;margin:16px 0 8px;font-size:16px;font-weight:600;color:#fff}
-.login-field{display:flex;gap:10px}
-.login-field input{flex:1;min-width:0;height:70px;margin:0;padding:0 22px;border:0;border-radius:0;background:#fff;color:#1b2430;font:500 20px "Archivo",Arial,sans-serif}
-.login-field input::placeholder{color:#3d4855;opacity:1}
-.login-field button{flex:0 0 170px;height:70px;border:0;border-radius:0;background:#c93a12;color:#fff;font:700 21px "Archivo",Arial,sans-serif;cursor:pointer}
-.login-field button:hover{background:#ad300d}
-#rfidLoginOverlay :focus-visible{outline:3px solid #ff9a6b;outline-offset:2px}
-.rfid-auth-status{min-height:24px;margin-top:14px;font-size:16px;line-height:1.5;font-weight:600;color:#fff}
-.rfid-auth-status.ok{color:#8ee6a8}.rfid-auth-status.bad{color:#ffb3a1}
-@media (max-width:800px){
-  .login-hero{border-bottom-width:6px}
-  .login-top{padding-top:14px}.login-logo{height:36px;min-width:0}
-  .login-admin-btn{padding:0 14px;font-size:14px}
-  .login-panel{grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 5% 64px}
-  .login-panel h1{margin-bottom:12px}.login-panel h2{font-size:24px;margin-bottom:8px}.login-form p{font-size:16px}
-  .login-field input{height:58px;padding:0 14px;font-size:17px}.login-field button{flex-basis:104px;height:58px;font-size:18px}
+#rfidLoginOverlay :focus-visible{outline:3px solid #cf3b1b;outline-offset:3px}
+.login-hero{position:relative;flex:1 0 auto;min-height:100%;overflow:hidden}
+.login-gambar{position:absolute;right:0;bottom:0;width:calc(192 * var(--u));height:calc(108 * var(--u));overflow:visible}
+.login-kota{position:absolute;left:0;bottom:0;width:calc(140 * var(--u));height:calc(42 * var(--u));overflow:visible}
+.login-slide{opacity:0;transition:opacity 1.4s ease}.login-slide.aktif{opacity:1}
+.login-merek{position:absolute;left:calc(11 * var(--u));top:calc(6 * var(--u));font-weight:800;font-size:calc(4.6 * var(--u));line-height:1;color:#cf3b1b;letter-spacing:-.03em}
+.login-merek span{font-size:.52em;color:#1c8038;letter-spacing:0}
+.login-jam{position:absolute;left:calc(55 * var(--u));top:calc(7.2 * var(--u));font-size:max(13px,calc(2.1 * var(--u)));color:#48545a;white-space:nowrap}
+.login-jam b{color:#1d2529;margin-right:.7em}
+.login-teks{position:absolute;left:calc(11 * var(--u));top:calc(18 * var(--u));width:calc(78 * var(--u))}
+.login-teks h1{margin:0;font-size:calc(9.4 * var(--u));line-height:1.02;font-weight:700;letter-spacing:-.04em;word-spacing:.12em}
+.login-teks p{margin:calc(2.6 * var(--u)) 0 0;max-width:calc(64 * var(--u));font-size:max(14px,calc(2.4 * var(--u)));line-height:1.5;color:#48545a}
+.login-teks .season-ucapan{margin:0 0 calc(1.4 * var(--u));font-weight:700;color:#a8330f}
+.rfid-auth-status{max-width:calc(64 * var(--u));margin-top:calc(2 * var(--u));font-size:max(14px,calc(2.2 * var(--u)));line-height:1.4;font-weight:700;color:#1d2529}
+.rfid-auth-status::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.6em;border-radius:50%;background:#1c8038}
+.rfid-auth-status.ok{color:#1c8038}.rfid-auth-status.bad{color:#b3261e}.rfid-auth-status.bad::before{background:#b3261e}
+.login-aksi,.login-manual{display:flex;flex-wrap:wrap;gap:calc(1.4 * var(--u));margin-top:calc(2.4 * var(--u))}
+.login-aksi button,.login-manual button,.login-manual input{min-height:40px;font:600 max(14px,calc(2 * var(--u))) "Plus Jakarta Sans","Segoe UI",Arial,sans-serif;color:#1d2529;background:#fff;border:max(1.5px,calc(.15 * var(--u))) solid #c3cbcf;border-radius:calc(1.4 * var(--u));padding:calc(1.5 * var(--u)) calc(2.6 * var(--u))}
+.login-aksi button,.login-manual button{cursor:pointer}
+.login-aksi button:hover{border-color:#1d2529}
+.login-manual button{background:#cf3b1b;border-color:#cf3b1b;color:#fff}.login-manual button:hover{background:#ad300d}
+.login-manual input{flex:0 1 calc(40 * var(--u));min-width:0;margin:0}
+/* Kolom kartu selalu ada dan fokus: reader USB mengetik UID ke sini. Tampil hanya lewat tombol "Kartu tidak terbaca". */
+.login-manual:not(.tampil){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;opacity:0;pointer-events:none}
+.lg-jauh{animation:lgJauh 120s linear infinite}.lg-awan{animation:lgAwan 70s linear infinite}
+.lg-api{animation:lgApi 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.lg-truk{animation:lgJalan 16s infinite}.lg-palang{animation:lgPalang 16s infinite;transform-origin:744px 378px}.lg-lampu{animation:lgLampu 16s infinite}.lg-sinyal{opacity:0;animation:lgSinyal 16s infinite}
+.lg-tangan{animation:lgTap 2.6s ease-in-out infinite;transform-origin:1310px 745px}
+.lg-mata{animation:lgKedip 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lgJauh{to{transform:translateX(-1400px)}}
+@keyframes lgAwan{from{transform:translateX(-1100px)}to{transform:translateX(1000px)}}
+@keyframes lgApi{50%{transform:scale(.94,1.1)}}
+@keyframes lgJalan{0%{transform:translateX(-640px);animation-timing-function:cubic-bezier(.3,.5,.4,1)}36%,50%{transform:translateX(112px);animation-timing-function:cubic-bezier(.5,0,.8,.7)}100%{transform:translateX(1000px)}}
+@keyframes lgPalang{0%,45%{transform:none}50%,76%{transform:rotate(-78deg)}81%,100%{transform:none}}
+@keyframes lgLampu{0%,43%{fill:#ff5b3d}44%,76%{fill:#35c463}77%,100%{fill:#ff5b3d}}
+@keyframes lgSinyal{0%,36%{opacity:0}38%{opacity:1}40%{opacity:.2}42%,46%{opacity:1}48%,100%{opacity:0}}
+@keyframes lgTap{0%,55%,100%{transform:none}70%{transform:rotate(-7deg)}85%{transform:rotate(3deg)}}
+@keyframes lgKedip{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+/* HP dan layar tegak: teks di atas, maskot di bawah. */
+@media (max-width:800px),(max-aspect-ratio:1/1){
+  #rfidLoginOverlay{--u:min(calc(100vw / 128),5.5px)}
+  .login-hero{display:flex;flex-direction:column;padding:20px 20px calc(120 * var(--u))}
+  .login-kota{display:none}
+  .login-merek,.login-jam,.login-teks{position:relative;z-index:1;left:auto;top:auto;width:auto}
+  .login-merek{font-size:30px}.login-jam{margin:8px 0 22px;font-size:14px}
+  .login-teks h1{font-size:clamp(38px,11vw,64px)}
+  .login-teks p,.rfid-auth-status{max-width:none;margin-top:14px;font-size:16px}
+  .login-teks .season-ucapan{margin:0 0 10px}
+  .login-aksi,.login-manual{gap:10px;margin-top:16px}
+  .login-aksi button,.login-manual button,.login-manual input{min-height:46px;padding:0 16px;border-radius:12px;font-size:15px}
+  .login-manual input{flex:1 1 160px}
 }
-@media (min-width:801px) and (max-height:760px){.login-panel{padding-top:32px;padding-bottom:56px}}
-@media (prefers-reduced-motion:reduce){.login-slide{transition:none}}
+@media (prefers-reduced-motion:reduce){.login-hero *{animation:none!important;transition:none!important}.lg-truk{transform:translateX(112px)}.lg-sinyal{opacity:1}}
 #employeeList{font-size:12px;color:#334155;margin-top:10px;max-height:130px;overflow:auto}
 .employee-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e2e8f0}
 .employee-row button{border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:4px 8px;cursor:pointer}
@@ -985,13 +1004,12 @@ th{height:26px}
  --s-latar:linear-gradient(160deg,rgba(10,70,36,.6),rgba(14,74,42,.38) 50%,rgba(110,82,10,.42));
  --s-lampu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M0 1H200' stroke='%23e3b341' stroke-width='2'/%3E%3Cpath d='M30 0V10' stroke='%23e3b341'/%3E%3Cg transform='translate(30 10)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3Cpath d='M130 0V5' stroke='%23e3b341'/%3E%3Cg transform='translate(130 5)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3C/svg%3E");
  --s-lampu-kedip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='38' viewBox='0 0 200 38'%3E%3Cpath d='M80 0V8' stroke='%23e3b341'/%3E%3Cpath transform='translate(80 8)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3Cpath d='M180 0V16' stroke='%23e3b341'/%3E%3Cpath transform='translate(180 16)' d='M0 0L2 5L7 7L2 9L0 14L-2 9L-7 7L-2 5Z' fill='%23fff1c4'/%3E%3C/svg%3E")}
-.season-lampu,.season-ucapan{display:none}
+.season-lampu,.login-teks .season-ucapan{display:none}
 @media screen{
   .season-aktif .season-lampu{display:block;position:relative;z-index:1;height:var(--s-tinggi);pointer-events:none;background:var(--s-lampu) repeat-x}
   .season-aktif .season-lampu::after{content:"";position:absolute;inset:0;background:var(--s-lampu-kedip) repeat-x;animation:seasonKedip 2.4s ease-in-out infinite alternate}
   .season-aktif .login-hero .season-lampu{position:absolute;inset:0 0 auto}
-  .season-aktif .login-top{padding-top:calc(var(--s-tinggi) + 6px)}
-  .season-aktif .login-panel .season-ucapan{display:block;margin:0 0 12px;font-weight:600;color:#ffd98a}
+  .season-aktif .login-teks .season-ucapan{display:block}
 
   .season-hiasan{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
   .login-hero .season-hiasan{position:absolute;z-index:auto}
@@ -1001,7 +1019,6 @@ th{height:26px}
   .season-hiasan .bintang{top:auto;background:#ffe9a8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:seasonKedip ease-in-out infinite alternate}
   .season-hiasan .ketupat{top:-34px;width:24px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='30' viewBox='0 0 24 30'%3E%3Cg transform='translate(12 1)'%3E%3Cpath d='M0 0L10 10L0 20L-10 10Z' fill='%238fce4a' stroke='%23e3b341'/%3E%3Cpath d='M-6.7 6.7L3.3 16.7M-3.3 3.3L6.7 13.3M6.7 6.7L-3.3 16.7M3.3 3.3L-6.7 13.3' stroke='%23f7f3b0' stroke-width='1.4'/%3E%3Cpath d='M0 20L-3 27M0 20L3 27' stroke='%23e3b341' stroke-width='1.4' fill='none'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation-name:seasonKetupat}
   .season-hiasan .bulan{position:absolute;right:2%;top:14%;width:100px;height:100px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M62 8A43 43 0 1 0 92 70A36 36 0 1 1 62 8Z' fill='%23f2c14e'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(242,193,78,.55))}
-  .login-hero .season-hiasan .bulan{right:26%;top:12%}
 
   .season-aktif body::before{background:var(--s-latar)}
   .season-aktif #sessionBar,.season-aktif .main-tabs,.season-aktif .baller-panel{position:relative;z-index:1}
@@ -1011,14 +1028,8 @@ th{height:26px}
   .season-aktif .toolbar::before{background:linear-gradient(90deg,#f2c14e,#fff1c4,#f2c14e)}
   .season-aktif .monitor-clock{background:#fff6dc;color:#7a5200}
 
-  .season-aktif #rfidLoginOverlay,.season-aktif .login-admin-btn{background:var(--s-gelap)}
-  .season-aktif .login-admin-btn:hover{background:var(--s-gelap-hover)}
-  .season-aktif .login-hero{border-bottom-color:#f2c14e}
-  .season-aktif .login-dots button[aria-current="true"]::before{background:#f2c14e}
-  .season-aktif .login-field button{background:#f2c14e;color:var(--s-gelap)}
-  .season-aktif .login-field button:hover{background:#ffd36b}
 }
-@media screen and (max-width:800px){.season-aktif .login-top{padding-top:calc(var(--s-tinggi) + 4px)}.login-hero .season-hiasan .bulan{right:42%;top:14%;width:64px;height:64px}}
+@media screen and (max-width:800px),screen and (max-aspect-ratio:1/1){.season-aktif .login-hero{padding-top:calc(var(--s-tinggi) + 12px)}.login-hero .season-hiasan .bulan{display:none}}
 @keyframes seasonKedip{from{opacity:1}to{opacity:.35}}
 @keyframes seasonKonfeti{to{transform:translate(40px,110vh) rotate(720deg)}}
 @keyframes seasonKetupat{0%{transform:translate(0,0) rotate(-18deg)}25%{transform:translate(18px,29vh) rotate(18deg)}50%{transform:translate(0,58vh) rotate(-18deg)}75%{transform:translate(18px,87vh) rotate(18deg)}100%{transform:translate(0,116vh) rotate(-18deg)}}
@@ -1034,39 +1045,86 @@ th{height:26px}
 <!-- LOGIN RFID KARYAWAN: aplikasi terkunci sampai identitas tervalidasi -->
 <div id="rfidLoginOverlay">
   <div class="login-hero">
-    <!-- Foto latar bergantian. Tambah/hapus foto cukup dengan menambah/menghapus baris <img class="login-slide">. -->
-    <div id="loginSlides">
-      <img class="login-slide aktif" src="img/login/rdf-gerbang.jpg" alt="" style="object-position:50% 62%">
-      <img class="login-slide" src="img/login/rdf-kawasan-depan.jpg" alt="" style="object-position:50% 46%">
-      <img class="login-slide" src="img/login/rdf-kawasan-samping.jpg" alt="" style="object-position:50% 55%">
-      <img class="login-slide" src="img/login/rdf-kawasan-belakang.jpg" alt="" style="object-position:50% 55%">
-      <img class="login-slide" src="img/login/rdf-ilustrasi.webp" alt="" style="object-position:50% 50%">
-    </div>
+<svg class="login-kota" viewBox="0 0 1400 420" aria-hidden="true">
+<defs><path id="lgKotaJauh" d="M0 420V262h52v-40h46v70h40V190h20v-26h26v26h22v90h48v-52l44-22v96h56V176h54v100h38v-44h60v64h42V206l30-24 30 24v80h52v-60h44v-30h34v96h60V170h48v110h46v-56h56v74h38V200h26v-34h8v34h28v88h50v-48h60v52h44v-84l48 20v70h50v132z"/></defs>
+<g class="lg-jauh" fill="#eff3f5"><use href="#lgKotaJauh"/><use href="#lgKotaJauh" x="1400"/><use href="#lgKotaJauh" x="2800"/></g>
+<g class="lg-awan" fill="#eff3f5"><path d="M470 92a22 22 0 0 1 4-43 34 34 0 0 1 64-8 26 26 0 0 1 40 51z"/><path d="M1010 60a16 16 0 0 1 3-31 25 25 0 0 1 47-6 19 19 0 0 1 29 37z"/></g>
+<g transform="translate(0 -50)">
+<g fill="#e2e8eb">
+<!-- Gedung DPR/MPR --><path d="M44 312c14-54 72-82 130-84v84zM182 312v-84c58 2 116 30 130 84zM70 320h216v100H70z"/>
+<!-- Wisma 46 --><path d="M362 420V196l34-44q32 14 32 62v206zM393 90h5v70h-5z"/>
+<path d="M446 420V236h50v184zM508 420V204l52-22v238z"/>
+<!-- Istiqlal --><path d="M580 420v-74h22q4-52 46-58v-16h4v16q42 6 46 58h16v74zM701 420l3-176 5-22 5 22 3 176z"/>
+<!-- Monas --><path transform="translate(-28)" d="M818 90h32l-6-16h-20zM827 90h14l11 248h-36zM746 330h176q-22 42-62 46v44h-52v-44q-40-4-62-46z"/>
+<g transform="translate(-46)"><path d="M956 420l6-166h8l2 166zM980 420l2-166h8l6 166zM952 246h48v10h-48z"/><circle cx="968" cy="208" r="6"/><circle cx="985" cy="211" r="6"/></g>
+<path d="M1040 420V200h60v220zM1112 420V160l30-26 30 26v260zM1186 420V230h70v190zM1270 420V186h56v234zM1338 420V250h62v170z"/>
+</g>
+<path transform="translate(-46)" d="M968 218v28M985 220v26M968 220l-12-20M985 222l13-20M968 221l8 12M985 223l-7 10" stroke="#e2e8eb" stroke-width="6" stroke-linecap="round"/>
+<g transform="translate(-28)"><path class="lg-api" d="M834 74q-22-12-10-32 6-8 6-20 18 12 17 28 5 14-13 24z" fill="#ffc647"/></g>
+<g stroke="#fff" stroke-width="5"><path d="M96 332v88M124 332v88M152 332v88M204 332v88M232 332v88M260 332v88M378 220v200M395 210v210M412 220v200"/><path d="M458 254h26M458 272h26M458 290h26M458 308h26M520 226h28M520 244h28M520 262h28M520 280h28M520 298h28"/></g>
+</g><path d="M0 350h2400v70H0z" fill="#e2e8eb"/>
+<!-- Kawasan RDF: cerobong, pipa, hanggar -->
+<g stroke="#a9b7be" stroke-width="3" fill="none"><path d="M36 404V206M56 404V206M36 206h20M36 230l20 24-20 24 20 24-20 24 20 24-20 24 20 24M56 230l-20 24 20 24-20 24 20 24-20 24 20 24-20 24"/></g><path d="M41 200h10v204H41z" fill="#a9b7be"/>
+<path d="M78 404V318Q270 214 486 318V404z" fill="#cdd7db"/><path d="M140 292v30M200 272v50M260 264v58M320 268v54M380 281v41M436 299v23" stroke="#fff" stroke-width="4"/>
+<path d="M66 396V318q0-20 20-20h16q14 0 14 14v20" fill="none" stroke="#dfe6e9" stroke-width="13"/>
+<path d="M100 404V328q0-14 14-14h366q14 0 14 14v76z" fill="#dfe6e9"/><path d="M100 330h394v74H100z" fill="#8d9da5"/><path d="M100 330h394v4H100z" fill="#d8533a"/>
+<path d="M100 404V366h210l24 38zM350 404l0-32h144v32z" fill="#d8533a"/><path d="M100 366h210l24 38" fill="none" stroke="#fff" stroke-width="4"/><path d="M172 374h38v30h-38z" fill="#fff"/><path d="M112 376h48M112 385h48M112 394h48M222 376h48M222 385h48M222 394h48M362 382h30M362 393h30M402 382h30M402 393h30M442 382h40M442 393h40" stroke="#b93f28" stroke-width="3"/>
+<text x="114" y="357" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="19" fill="#fff">RDF<tspan font-size="11">JAKARTA</tspan></text>
+<!-- kantor --><path d="M506 334l26-32h84l26 32z" fill="#8a5a55"/><path d="M512 334h124v70H512z" fill="#f6f8f9"/><path d="M512 334h22v70h-22zM614 334h22v70h-22z" fill="#d8533a"/><path d="M542 346h64M542 368h64M542 390h64" stroke="#8d9da5" stroke-width="9" stroke-dasharray="13 4"/>
+<!-- jembatan timbang --><path d="M984 340l56-26 56 26 56-26 56 26v14H984z" fill="#cdd7db"/><path d="M992 354h8v50h-8zM1092 354h8v50h-8zM1192 354h8v50h-8z" fill="#a9b7be"/><path d="M1030 368h30v36h-30zM1130 368h30v36h-30z" fill="#d8533a"/><g font-family="Segoe UI" font-weight="700" font-size="18" fill="#fff"><text x="1040" y="392">1</text><text x="1140" y="392">2</text></g>
+<!-- gerbang --><path d="M694 336h34v68h-34zM806 336h30v68h-30zM914 336h34v68h-34z" fill="#a9b7be"/><path d="M660 304h322l-26 30H686z" fill="#f6f8f9"/><path d="M660 301h322v6H660z" fill="#cdd7db"/><path d="M728 313h200l-10 13H738z" fill="#9a5348"/><path d="M688 334h266v4H688z" fill="#d8533a"/><path d="M688 340h266" stroke="#d8533a" stroke-width="6" stroke-dasharray="5 4"/>
+<text x="676" y="301" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="30" fill="#cf3b1b">RDF<tspan font-size="17" fill="#1c8038">JAKARTA</tspan></text>
+<path d="M0 404h2400v16H0z" fill="#a9b7be"/>
+<!-- palang dan pembaca RFID --><g class="lg-palang"><path d="M744 375h68v6h-68z" fill="#fff"/><path d="M752 375h12v6h-12zM776 375h12v6h-12zM800 375h12v6h-12z" fill="#cf3b1b"/></g><path d="M736 366h14v38h-14z" fill="#2b3338"/><circle class="lg-lampu" cx="743" cy="373" r="4" fill="#ff5b3d"/>
+<g class="lg-sinyal" fill="none" stroke="#1c8038" stroke-width="3" stroke-linecap="round"><path d="M731 358a12 12 0 0 1 12-9"/><path d="M724 355a20 20 0 0 1 18-14"/></g>
+<g class="lg-truk"><path d="M520 398v-24q0-6 7-7 25-5 50 0 5 1 5 6v25z" fill="#24468c"/><path d="M585 398v-27h17q5 0 7 5l5 11v11z" fill="#d8401f"/><path d="M594 375h8l5 10h-13z" fill="#e4f1f5"/><g fill="#1d2529"><circle cx="537" cy="400" r="7"/><circle cx="556" cy="400" r="7"/><circle cx="600" cy="400" r="7"/></g></g>
+</svg>
+<svg class="login-gambar" viewBox="0 0 1920 1080" aria-hidden="true">
+<defs><clipPath id="lgLingkar"><circle cx="1610" cy="540" r="700"/></clipPath><clipPath id="lgFoto"><path d="M880-200H1930V742L880 826z"/></clipPath></defs>
+<circle cx="1610" cy="540" r="699" fill="#dfe6e9"/><g clip-path="url(#lgLingkar)"><g clip-path="url(#lgFoto)">
+<!-- Foto bergantian. Tambah/hapus foto cukup dengan menambah/menghapus baris <image class="login-slide">. -->
+<g id="loginSlides">
+<image class="login-slide aktif" href="img/login/rdf-gerbang.jpg" x="800" y="-190" width="1360" height="1020" preserveAspectRatio="xMidYMid slice"/>
+<image class="login-slide" href="img/login/rdf-kawasan-depan.jpg" x="800" y="-190" width="1360" height="1020" preserveAspectRatio="xMidYMid slice"/>
+<image class="login-slide" href="img/login/rdf-kawasan-samping.jpg" x="800" y="-190" width="1360" height="1020" preserveAspectRatio="xMidYMid slice"/>
+<image class="login-slide" href="img/login/rdf-kawasan-belakang.jpg" x="800" y="-190" width="1360" height="1020" preserveAspectRatio="xMidYMid slice"/>
+</g>
+</g><path d="M880 842L1930 758V1300H880z" fill="#ffd166"/></g>
+<ellipse cx="1540" cy="962" rx="270" ry="20" fill="#e5ab35"/>
+<!-- maskot truk -->
+<g fill="#1d2529"><rect x="1346" y="860" width="92" height="104" rx="24"/><rect x="1642" y="860" width="92" height="104" rx="24"/></g>
+<path d="M1322 560V452q0-34 32-44 60-40 186-40t186 40q32 10 32 44v108z" fill="#24468c"/><path d="M1400 400q-14 70-6 150M1540 372q10 80 0 180M1680 400q14 70 6 150" fill="none" stroke="#1a356d" stroke-width="7" stroke-linecap="round"/>
+<path d="M1758 740q70 20 62 84" fill="none" stroke="#b93214" stroke-width="36" stroke-linecap="round"/>
+<g fill="#1d2529"><rect x="1282" y="560" width="30" height="86" rx="14"/><rect x="1768" y="560" width="30" height="86" rx="14"/><rect x="1300" y="588" width="480" height="13"/></g>
+<rect x="1322" y="490" width="436" height="410" rx="62" fill="#d8401f"/>
+<rect x="1356" y="530" width="368" height="166" rx="40" fill="#e4f1f5"/>
+<g class="lg-mata"><ellipse cx="1466" cy="622" rx="27" ry="35" fill="#1d2529"/><circle cx="1475" cy="608" r="10" fill="#fff"/></g><g class="lg-mata"><ellipse cx="1614" cy="622" rx="27" ry="35" fill="#1d2529"/><circle cx="1623" cy="608" r="10" fill="#fff"/></g>
+<path d="M1500 736q40 42 80 0" fill="none" stroke="#1d2529" stroke-width="13" stroke-linecap="round"/>
+<ellipse cx="1420" cy="744" rx="34" ry="20" fill="#ff9d86"/><ellipse cx="1660" cy="744" rx="34" ry="20" fill="#ff9d86"/>
+<rect x="1306" y="812" width="468" height="70" rx="26" fill="#fff"/><circle cx="1362" cy="847" r="21" fill="#ffd166"/><circle cx="1718" cy="847" r="21" fill="#ffd166"/>
+<text x="1540" y="858" text-anchor="middle" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="32" fill="#cf3b1b">RDF<tspan font-size="19" fill="#1c8038">JAKARTA</tspan></text>
+<g class="lg-tangan"><path d="M1326 750q-96 10-122-92" fill="none" stroke="#d8401f" stroke-width="36" stroke-linecap="round"/>
+<g transform="rotate(-9 1120 580)"><rect x="985" y="490" width="270" height="170" rx="18" fill="#fff"/><path d="M985 604h270v38q0 18-18 18h-234q-18 0-18-18z" fill="#1c8038"/><text x="1008" y="546" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="38" fill="#cf3b1b">RDF<tspan font-size="21" fill="#1c8038">JAKARTA</tspan></text><text x="1008" y="582" font-family="Plus Jakarta Sans,Segoe UI" font-weight="500" font-size="19" fill="#48545a">Kartu RFID</text><text x="1008" y="640" font-family="Consolas,monospace" font-size="21" fill="#fff">0001234567</text></g>
+<circle cx="1204" cy="656" r="25" fill="#d8401f"/></g>
+<!-- lembar SPJ -->
+<g transform="rotate(-5 1130 900)"><path d="M990 800h280v196l-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13z" fill="#d9ecff"/><g font-family="Consolas,monospace" font-size="21" fill="#1d2529"><text x="1012" y="840" font-weight="700">SURAT PERINTAH JALAN</text><path d="M1012 858h236" stroke="#8b979d" stroke-width="2" stroke-dasharray="6 5"/><text x="1012" y="892">Truk</text><text x="1248" y="892" text-anchor="end">B 1234 XYZ</text><text x="1012" y="926">Jam</text><text x="1248" y="926" text-anchor="end">07.30</text><text x="1012" y="960">Ritase</text><text x="1248" y="960" text-anchor="end">1</text></g></g>
+</svg>
     <div class="season-lampu" aria-hidden="true"></div>
-    <div class="login-top">
-      <div class="login-logo"><img src="png/logo_RDF-.png" alt="RDF Jakarta"></div>
-      <button class="login-admin-btn" type="button" onclick="bukaMenuAdmin()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        Menu Admin
-      </button>
-    </div>
-    <div id="loginDots" class="login-dots"></div>
-  </div>
-  <div class="login-panel">
-    <div>
+    <div class="login-merek">RDF<span>JAKARTA</span></div>
+    <div class="login-jam"><b id="loginJam"></b><span id="loginTanggal"></span></div>
+    <div class="login-teks">
       <p class="season-ucapan" id="seasonUcapan"></p>
-      <h1>Sistem Surat<br>Perintah Jalan</h1>
-      <p>Gunakan kartu RFID karyawan yang telah terdaftar.<br>Kartu yang tidak dikenali tidak dapat mengakses aplikasi.</p>
-    </div>
-    <div class="login-form">
-      <h2>Login Petugas</h2>
-      <p>Tempelkan ID Card RFID karyawan pada reader USB.</p>
-      <label for="rfidLoginInput">UID Kartu RFID</label>
-      <div class="login-field">
-        <input id="rfidLoginInput" type="text" autocomplete="off" placeholder="Menunggu tap kartu RFID..." autofocus>
-        <button type="button" onclick="prosesLoginRFID()">Login</button>
-      </div>
+      <h1>Tempelkan<br>kartu untuk<br>login</h1>
+      <p>Masuk ke sistem Surat Perintah Jalan cukup dengan kartu RFID, tanpa kata sandi.</p>
       <div id="rfidLoginStatus" class="rfid-auth-status" role="status">Sistem siap. Silakan tap kartu.</div>
+      <div class="login-manual" id="loginManual">
+        <input id="rfidLoginInput" type="text" autocomplete="off" aria-label="Nomor kartu RFID" placeholder="Ketik nomor kartu" autofocus>
+        <button type="button" id="loginManualKirim" onclick="prosesLoginRFID()" tabindex="-1">Login</button>
+      </div>
+      <div class="login-aksi">
+        <button type="button" id="loginManualTombol" aria-expanded="false" aria-controls="loginManual" onclick="tampilLoginManual()">Kartu tidak terbaca</button>
+        <button type="button" onclick="bukaMenuAdmin()">Menu Admin</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3133,6 +3191,7 @@ document.getElementById('pilihSeason').value = localStorage.getItem(SEASON_KEY) 
 terapkanSeason();
 
 function tickMonitor(){
+  tickLogin();
   terapkanSeason();
   quizPerbarui();
   perbaruiSapaan();
@@ -3480,6 +3539,7 @@ function prosesLoginRFID(){
   if(!employee){ setLoginStatus('Kartu RFID tidak terdaftar atau dinonaktifkan. Akses ditolak.','bad'); input.focus(); return; }
   currentEmployee={idKaryawan:employee.idKaryawan||'',nama:employee.nama,rfid:employee.rfid};
   sessionStorage.setItem(EMPLOYEE_SESSION_KEY,JSON.stringify(currentEmployee));
+  tampilLoginManual(false);
   tampilkanAplikasiSetelahLogin();
 }
 function tampilkanAplikasiSetelahLogin(){
@@ -4281,29 +4341,38 @@ async function aktifkanKomputer(){
   st.textContent = pesan || 'Berhasil. Memuat ulang...';
 }
 
-// Foto latar halaman login berganti otomatis; garis di bawah foto untuk memilih langsung.
+// Foto halaman login berganti otomatis.
 const JEDA_SLIDE_LOGIN = 6000;
 function initSlideLogin(){
   const slides=[...document.querySelectorAll('#loginSlides .login-slide')];
-  const dots=document.getElementById('loginDots');
-  if(slides.length<2) return;
-  let aktif=0, timer;
-  const tampilkan=i=>{
-    aktif=i;
-    slides.forEach((s,n)=>s.classList.toggle('aktif',n===i));
-    [...dots.children].forEach((d,n)=>d.setAttribute('aria-current',String(n===i)));
-    clearTimeout(timer);
-    timer=setTimeout(()=>tampilkan((aktif+1)%slides.length),JEDA_SLIDE_LOGIN);
-  };
-  slides.forEach((s,i)=>{
-    const dot=document.createElement('button');
-    dot.type='button';
-    dot.setAttribute('aria-label','Tampilkan foto '+(i+1));
-    dot.addEventListener('mousedown',e=>e.preventDefault()); // fokus tetap di kolom RFID agar tap kartu terbaca
-    dot.addEventListener('click',()=>tampilkan(i));
-    dots.appendChild(dot);
-  });
+  let aktif=0;
+  const tampilkan=i=>{ aktif=i; slides.forEach((s,n)=>s.classList.toggle('aktif',n===i)); };
   tampilkan(0);
+  tickLogin();
+  if(slides.length>1) setInterval(()=>tampilkan((aktif+1)%slides.length),JEDA_SLIDE_LOGIN);
+}
+function tickLogin(){
+  const t=sekarangMs(), jam=jamWIB(t).slice(0,5).replace(':','.'), elJam=document.getElementById('loginJam');
+  if(elJam.textContent===jam) return;
+  elJam.textContent=jam;
+  document.getElementById('loginTanggal').textContent=new Date(t).toLocaleDateString('id-ID',{timeZone:ZONA_WIB,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+// Kolom ketik nomor kartu untuk kartu yang tidak terbaca reader.
+function tampilLoginManual(tampil=!document.getElementById('loginManual').classList.contains('tampil')){
+  document.getElementById('loginManual').classList.toggle('tampil',tampil);
+  document.getElementById('loginManualTombol').setAttribute('aria-expanded',String(tampil));
+  document.getElementById('loginManualKirim').tabIndex=tampil?0:-1;
+  if(!currentEmployee) document.getElementById('rfidLoginInput').focus();
+}
+// Reader mengetik ke kolom yang sedang fokus. Selama layar login terbuka tanpa jendela lain di atasnya,
+// ketikan selalu diarahkan ke kolom kartu, walau petugas sempat mengeklik bagian lain.
+function jagaFokusKartu(){
+  const input=document.getElementById('rfidLoginInput');
+  const siap=()=>!currentEmployee && !document.querySelector('.riwayat-overlay.show,.modal-popup.show,.rfid-popup.show');
+  document.addEventListener('keydown',e=>{
+    if(e.key.length===1 && !e.ctrlKey && !e.altKey && !e.metaKey && e.key!==' ' && document.activeElement!==input && siap()) input.focus();
+  },true);
+  document.getElementById('rfidLoginOverlay').addEventListener('click',e=>{ if(!e.target.closest('button,input') && siap()) input.focus(); });
 }
 
 function initRFIDAuth(){
@@ -4323,6 +4392,7 @@ function initRFIDAuth(){
   enrollInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('employeeNameInput').focus();}});
   document.getElementById('adminPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); masukAdmin();}});
   document.getElementById('adminTruckRfid').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); document.getElementById('adminTruckNopol').focus();}});
+  jagaFokusKartu();
   if(!currentEmployee) setTimeout(()=>loginInput.focus(),250);
 }
 
