@@ -760,6 +760,8 @@ th{height:26px}
 .lg-truk{animation:lgJalan 16s infinite}.lg-palang{animation:lgPalang 16s infinite;transform-origin:744px 378px}.lg-lampu{animation:lgLampu 16s infinite}.lg-sinyal{opacity:0;animation:lgSinyal 16s infinite}
 .lg-tangan{animation:lgTap 2.6s ease-in-out infinite;transform-origin:1310px 745px}
 .lg-mata{animation:lgKedip 5s infinite;transform-box:fill-box;transform-origin:center}
+.lg-peci{display:none}:is(.season-ramadhan,.season-idulfitri) .lg-peci{display:block;animation:lgPeci 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes lgPeci{0%,70%,100%{transform:none}76%{transform:translateY(-14px) rotate(-3deg)}82%{transform:none}86%{transform:translateY(-5px) rotate(2deg)}90%{transform:none}}
 @keyframes lgJauh{to{transform:translateX(-1400px)}}
 @keyframes lgAwan{from{transform:translateX(-1100px)}to{transform:translateX(1000px)}}
 @keyframes lgApi{50%{transform:scale(.94,1.1)}}
@@ -1094,6 +1096,8 @@ th{height:26px}
 <!-- maskot truk -->
 <g fill="#1d2529"><rect x="1346" y="860" width="92" height="104" rx="24"/><rect x="1642" y="860" width="92" height="104" rx="24"/></g>
 <path d="M1322 560V452q0-34 32-44 60-40 186-40t186 40q32 10 32 44v108z" fill="#24468c"/><path d="M1400 400q-14 70-6 150M1540 372q10 80 0 180M1680 400q14 70 6 150" fill="none" stroke="#1a356d" stroke-width="7" stroke-linecap="round"/>
+<!-- peci: hanya tampil di tema Ramadhan dan Idul Fitri -->
+<g class="lg-peci"><path d="M1396 394L1406 314Q1410 296 1430 292 1540 270 1650 292q20 4 24 22l10 80Q1540 352 1396 394z" fill="#1b1f24"/><path d="M1408 312q4-16 22-20 110-22 220 0 18 4 22 20Q1540 286 1408 312z" fill="#3a424b"/><path d="M1436 300Q1540 280 1644 300" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linecap="round"/><path d="M1426 330l-5 36" stroke="#4a535c" stroke-width="8" stroke-linecap="round"/></g>
 <path d="M1758 740q70 20 62 84" fill="none" stroke="#b93214" stroke-width="36" stroke-linecap="round"/>
 <g fill="#1d2529"><rect x="1282" y="560" width="30" height="86" rx="14"/><rect x="1768" y="560" width="30" height="86" rx="14"/><rect x="1300" y="588" width="480" height="13"/></g>
 <rect x="1322" y="490" width="436" height="410" rx="62" fill="#d8401f"/>
