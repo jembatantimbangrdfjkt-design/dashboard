@@ -789,19 +789,11 @@ th{height:26px}
 #aktivasiOverlay{z-index:100010}
 #customModal{z-index:100050}
 #pembaruanPopup{z-index:100040;padding:16px}
-.pembaruan-box{width:min(440px,100%);background:#fff;border-radius:20px;overflow:hidden;text-align:center;font-family:"Archivo",Arial,sans-serif;color:#0f172a;box-shadow:0 25px 60px rgba(0,0,0,.4);animation:popupScale .25s ease}
-.pembaruan-logo{padding:32px 32px 24px}
-.pembaruan-logo img{display:block;width:min(270px,100%);height:auto;margin:auto}
-.pembaruan-garis{position:relative;height:4px;background:#e2e8f0;overflow:hidden}
-.pembaruan-garis::after{content:"";position:absolute;inset:0 auto 0 0;width:35%;background:#e04e1b;animation:pembaruanJalan 1.6s ease-in-out infinite}
-@keyframes pembaruanJalan{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
-.pembaruan-isi{padding:26px 32px 30px}
-.pembaruan-isi h2{margin:0 0 22px;font-size:24px;line-height:1.2;font-weight:700}
-.pembaruan-isi button{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 16px "Archivo",Arial,sans-serif;cursor:pointer}
-.pembaruan-muat{background:#c93a12;color:#fff}.pembaruan-muat:hover{background:#ad300d}
-.pembaruan-isi .pembaruan-nanti{margin-top:8px;padding:10px;background:none;color:#475569;font-weight:600;font-size:14px}.pembaruan-nanti:hover{text-decoration:underline}
-.pembaruan-isi button:focus-visible{outline:3px solid #ff9a6b;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.pembaruan-garis::after{animation:none;width:100%}}
+.pembaruan-box{width:min(400px,100%);border:0;border-radius:8px;padding:40px 24px;background:#fff;color:#0f172a;font:400 17px/1.6 "Archivo",Arial,sans-serif;text-align:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pembaruan-box:focus-visible{outline:3px solid #ff9a6b;outline-offset:2px}
+.pembaruan-titik{display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:#e04e1b;vertical-align:middle;position:relative;top:-1px;animation:pembaruanKedip 1.2s ease-in-out infinite}
+@keyframes pembaruanKedip{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pembaruan-titik{animation:none}}
 .admin-box{max-width:1200px;font-family:Arial,sans-serif}
 .admin-login{max-width:360px;margin:30px auto}
 .admin-login label,.admin-form label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#334155}
@@ -1492,16 +1484,9 @@ th{height:26px}
   </div>
 </section>
 <!-- ===== PEMBARUAN DASHBOARD ===== -->
-<div id="pembaruanPopup" class="modal-popup" role="alertdialog" aria-labelledby="pembaruanJudul">
-  <div class="pembaruan-box">
-    <div class="pembaruan-logo"><img src="png/logo_RDF-.png" alt="RDF Jakarta"></div>
-    <div class="pembaruan-garis" aria-hidden="true"></div>
-    <div class="pembaruan-isi">
-      <h2 id="pembaruanJudul">Rejoining to Server</h2>
-      <button type="button" class="pembaruan-muat" onclick="location.reload()">Muat Ulang</button>
-      <button type="button" class="pembaruan-nanti" onclick="tundaPembaruan()">Ingatkan 5 menit lagi</button>
-    </div>
-  </div>
+<!-- Klik kotak = muat ulang; klik di luar kotak = tunda 5 menit (mis. masih ada isian yang belum disimpan) -->
+<div id="pembaruanPopup" class="modal-popup" role="alertdialog" aria-labelledby="pembaruanJudul" onclick="if(event.target === this) tundaPembaruan()">
+  <button type="button" class="pembaruan-box" id="pembaruanJudul" onclick="location.reload()"><span class="pembaruan-titik" aria-hidden="true"></span>Rejoining to server.<br>Please reload the page.</button>
 </div>
 
 <!-- ===== QUIZ KARYAWAN ===== -->
