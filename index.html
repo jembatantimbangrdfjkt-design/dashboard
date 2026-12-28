@@ -744,7 +744,7 @@ th{height:26px}
 .login-teks h1{margin:0;font-size:calc(9.4 * var(--u));line-height:1.02;font-weight:700;letter-spacing:-.04em;word-spacing:.12em}
 .login-teks p{margin:calc(2.6 * var(--u)) 0 0;max-width:calc(64 * var(--u));font-size:max(14px,calc(2.4 * var(--u)));line-height:1.5;color:#48545a}
 .login-teks .season-ucapan{margin:0 0 calc(1.4 * var(--u));font-weight:700;color:#a8330f}
-.rfid-auth-status{max-width:calc(64 * var(--u));margin-top:calc(2 * var(--u));font-size:max(14px,calc(2.2 * var(--u)));line-height:1.4;font-weight:700;color:#1d2529}
+.rfid-auth-status{max-width:calc(64 * var(--u));margin-top:calc(3.2 * var(--u));font-size:max(14px,calc(2.2 * var(--u)));line-height:1.4;font-weight:700;color:#1d2529}
 .rfid-auth-status::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.6em;border-radius:50%;background:#1c8038}
 .rfid-auth-status.ok{color:#1c8038}.rfid-auth-status.bad{color:#b3261e}.rfid-auth-status.bad::before{background:#b3261e}
 .login-aksi,.login-manual{display:flex;flex-wrap:wrap;gap:calc(1.4 * var(--u));margin-top:calc(2.4 * var(--u))}
@@ -1119,7 +1119,6 @@ th{height:26px}
     <div class="login-teks">
       <p class="season-ucapan" id="seasonUcapan"></p>
       <h1>Tempelkan<br>kartu untuk<br>login</h1>
-      <p>Masuk ke sistem Surat Perintah Jalan cukup dengan kartu RFID, tanpa kata sandi.</p>
       <div id="rfidLoginStatus" class="rfid-auth-status" role="status">Sistem siap. Silakan tap kartu.</div>
       <div class="login-manual" id="loginManual">
         <input id="rfidLoginInput" type="text" autocomplete="off" aria-label="Nomor kartu RFID" placeholder="Ketik nomor kartu" autofocus>
