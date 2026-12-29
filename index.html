@@ -819,6 +819,7 @@ th{height:26px}
 .baller-panel .label-cek{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-size:14px;cursor:pointer}
 .baller-panel .label-cek input{width:20px;height:20px;margin:0;padding:0}
 #labelPratinjau{font:11px/1.2 Consolas,"Liberation Mono","Courier New",monospace;box-sizing:content-box;width:42ch;min-height:120px;padding:18px 14px;background:#fff;color:#000;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#labelPratinjau img{display:block;width:40ch;margin:0 auto}
 #labelPratinjau div{white-space:pre;min-height:1.2em}
 @media(max-width:900px){.label-tata{grid-template-columns:minmax(0,1fr)}#labelPratinjau{justify-self:center}}
 
@@ -1551,7 +1552,7 @@ th{height:26px}
         </select></div>
         <div><label for="labelJumlah">Jumlah label</label><input id="labelJumlah" type="number" min="1" max="20" value="1"></div>
       </div>
-      <label class="label-cek"><input type="checkbox" id="labelKop" checked onchange="perbaruiLabel()">Tulis "RDF JAKARTA" di atas</label>
+      <label class="label-cek"><input type="checkbox" id="labelLogo" checked onchange="perbaruiLabel()">Tampilkan logo RDF Jakarta</label>
       <div class="baller-actions"><button type="button" class="baller-print" id="labelTombol" onclick="cetakLabel()">Cetak Label</button></div>
     </div>
     <div id="labelPratinjau" aria-label="Pratinjau label"></div>
@@ -2958,6 +2959,8 @@ function switchMainTab(tab){
 // ================= CETAK LABEL (printer thermal timbangan, kertas 80 mm) =================
 const PRINTER_LABEL_KEY = 'printerLabel_RDF';
 const KOLOM_LABEL = 42; // karakter ukuran normal per baris; huruf N kali lebih besar muat 42/N
+// png/logo_RDF-.png sebagai bitmap 1 bit untuk printer: 60 byte per baris, 85 baris titik
+const LOGO_LABEL = { teks: '', tengah: true, lebar: 60, gambar: 'AAAAAQAAAAAAAAAAAAAAAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAADAAAAAAAAAAAhoeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAADgAAAAAAAAAEhAYEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAABAAAAAAAAAAGhIcEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAABCAAAAAAAAGHhIcMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOAAABiAAAAAAAAIHxsQIHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8OAAABmMAAAAAAAICw4YIMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+MAAAB8eAAAAAAAPCQQcYJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfMAAAD4cAAAAAAMECAAAcZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPMAAADw4AAAAAAaGAAAAATDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQHsACADw4AAAAAAbDgAAAAaCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4DsAfgDg4AAAAAAPCAAAAAOEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8B/4Dh4EAAAAAGAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0P//nB4OAAAAAGAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ2P//nB58AAAAADAAAAAAAYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAP2P//jB/4AAAAAAAAAAAAAMHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfADyP9/jB/8QAAAgAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwA6P9/jB//wAABgAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOfAaP9/jB/g4AABgAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGB+aP9/jB8AAAAAYAAAAAAAAAMAAAB///AAAA//8AAAAP///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAfOP5/jDwAAAAAMAAAAAAAAAIAAAD///+AAB///4AAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAPuP6/jngAGAAAGAAAAAAAAAAAAAD////gAB////AAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgHuP//jvAP8AAAAAAAAAAAAAAAAAD////4AB////wAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDwDvP//j+AfxAAMAAAAAAAAAAAAAAD////8AB////8AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/4D/P//j8B4DAAHAAAAAAAAAAAAAAD////+AB////+AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+B2P//D4DwGAABwAAAD//wAAAAAAD/////AB/////AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//2D/8DwHgeAAAQAAAH//4AAAAAAD/////AB/////gAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//yAfwHwP/8gAAAAAAP//4AAAAAAD/////gB/////wAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/7AGAP/4PxwA4AAAAP//4////wAD/8D//gB/////4Af///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9gAAf/AADwAPAAAAf//z////wAD/4A//gB/8D//8Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAA/wAA/4AAPAB/AAAAf//z////gAD/4Af/wB/8Af/8Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/4AB/+AB/wAA/wBwAAAA/7/n////AAD/4AP/wB/8AP/+Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4f//wH/8AD/4AeAA8A/x/n////AAD/4AP/wB/8AD//Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////4AAAB+B/x/v///+AAD/4AP/wB/8AB//Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////D/+H////4AAAB+B/j/P///8AAD/4AP/wB/8AB//gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwB//wD/+AD///AAAAD+D/v/f///4AAD/4AP/wB/8AA//gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAD4AD/D/f+f4f4AAAD/4AP/wB/8AAf/gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAAMAH+H/f+/4/4AAAD/4AP/wB/8AAf/gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/8AAAAAAAGAH+H+/8/w/wAAAD/4Af/gB/8AAP/wf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AP+P+/9/w/wAAAD/4A//gB/8AAP/wf///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAP8P9/5/h/gAAAD/4B//gB/8AAP/wf///8AH8AD+AA/gB/gAfwAH//gH///gB/AAAAAAAB/8AAAAAAAAAf8f9/7/h/gAAAD/////AB/8AAP/wf///8AH8AD/AA/gD/AAf4AH//wH///gB/gAAAAAAB/8AAAAAAAAAf4f5/z/D/AAAAD////+AB/8AAP/wf///8AH8AH/AA/gH+AA/4AH//8H///gD/gAAAAAAB/8AAAAAAAAA/4/7/3/D/AAAAD////+AB/8AAP/wf///8AH8AH/gA/gP8AA/8AH//8H///gD/wAD//4AD/+AH/wAAAAA/w/z/n+H+AAAAD////8AB/8AAP/wf///8AH8AH/gA/gf8AA/8AH//+H///gD/wAf///8D/+B////4AAB/w/3/v+H+AAAAD////4AB/8AAP/wf///8AH8AP/gA/g/4AB/8AH8P+D///AH/wA//gH////////8AAAB/h/n/P8P8AAAAD////gAB/8AAP/wf///8AH8AP/wA/g/wAB/+AH8D/AD+AAH/4A/8AB//////AH8AAAD/h/v/f8P8ADAAD///+AAB/8AAP/wf///8AH8Af/wA/h/gAD/+AH8D/AD+AAP/4APwAAf////4AAfwAAD/D/P+f4P4AB8AD///8AAB/8AAP/wf///8AH8Af/4A/j/AAD//AH8D/AD+AAP/8AHAAB/////wAADwAB////f+f4P4AAEAD///+AAB/8AAf/wf/AAAAH8Af/4A/n+AAD//AH8D/AD+AAP/8AOAAH/////4AAAAAH////f4/wPwAHEAD/5//AAB/8AAf/gf/AAAAH8A/v4A/v+AAH9/AH8D/AD+AAf3+AYfg4f//4//fwAAAP///+/4/gHwAD8AD/4//gAB/8AA//gf/AAAAH8A/n8A//8AAH8/gH8D+AD+AAfz+AB8fgf//4H///AAAf///+/x/gDgAAAAD/4//gAB/8AA//gf/AAAAH8B/n8A//4AAP8/gH8P+AD+AA/z+ADgOAeD/4B///wAAf///9/z/AAAAAAAD/4f/wAB/8AB//Af/AAAAH8B/D+A//wAAP4fwH//+AD+AA/h/AGAMA4D/8A+P/8AA////5///AAAAAAAD/4P/4AB/8AD//Af/AAAAH8B/D+A//wAAP4fwH//8AD+AA/h/AEA4BgD/+AQB+eAA////7//+AAAAfAAD/4H/8AB/8AH/+Af/AAAAH8D+D+A//4AAfwf4H//4AD+AB/B/gAfwBgH//AYAcCAB////z//+AAAARgAD/4D/+AB/8AP/+Af/AAAAH8D+B/A//8AAfwP4H//gAD+AB/A/gB8ADAH//gMAOAAAAAAAD//8AAAAYQAD/4D//AB/8A//8Af/AAAAH8H+B/A//+AA/wP4H//AAD+AD/A/gCAAGAH/74OAGAAAAAAAD//8AAAAPwAD/4B//AB/+P//8Af/AAAAH8H///g/v/AA///8H//gAD+AD///wAAAcAP/w+HACAAAAAAAB//4AAAABgAD/4A//gB/////4Af/AAAAH8H///g/n/gA///8H9/wAD+AD///wAAA8Af/wfzwDAAAAAAAA//wAAAAAAAD/4Af/wB/////wAf/AAAAH8P///g/j/wB///8H8/wAD+AH///4AwH8A//wP8DjAAAAYAAAAAAAAACAAAD/4Af/4B/////gAf/AAAAH8P///w/h/wB///+H8f4AD+AH///4A//4H//wH+AfAAAA8AAAAAAAAADwAAD/4AP/8B/////AAf/AAAYP8f///w/g/4D///+H8P8AD+AP///4AA/4///wH/AHgAAA0AAAAAAAAADeAAD/4AH/+B////+AAf/AAAf/8f///4/gf8D////H8P+AD+AP///8AA/5/7/4H/gBgAAG0AAAAAAAAABwAAD/4AD/+B////4AAf/AAA//4fwAP4/gP+D+AB/H8H/AD+AP4AH8AB47/R/4D8gAAAAGwAAAAAAAAAAwAAD/4AB//B////gAAf/AAA//4/wAP8/gP/H+AB/n8D/gD+Af4AH8ADg7+B/8D8AAAAADgAAAAAAAAA4YAAD/4AB//h///+AAAf/AAA//4/gAP8/gH/n8AA/n8B/gD+AfwAD+AAA78B78D8AAAAAAAQAAAAAAABsAAAD/4AA//x///wAAAf/AAA//x/gAH8/gD//8AA/n8B/wD+A/wAD+AAA58B4+B+AwAAAABwAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAf/h/AAH+/gB//4AA/38A/4D+A/wAD/AAA5mBwfA+AQAAAAHwAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAH+B/AAD+/gA//4AAfz8Af4B+A/gAB/AAB5GB4PgfAAAAAAPgAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABxCA4HwPgAAAAABBgAAAAAAcEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADiCA4HwH8AAAAADBgAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABiCAcD4D4AAAAACDMAAAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAMD8BgAAAAAAH4AAAAAIeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGGAOB+AAAAAAAAF4wAAAAwNgAAAD////////////////////////////////////////////////+AAAAGAHB/AAAAAAAAIw4AAAIwEAAAAD////////////////////////////////////////////////+AAAAGAHB/AAAAAAAAAgsYAA4cAAAAAD////////////////////////////////////////////////+AAAAAADg8AAAAAAAABhoYSAIYAAAAAD////////////////////////////////////////////////+AAAAAADggAAAAAAAAAB44SAIJAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAADAoSAIPAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAACB4eAMEAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAAAB4SAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
 let labelSedangDicetak = false;
 
 // Ukuran terbesar yang muat dalam maksBaris tanpa memenggal kata. Hanya di ukuran terkecil kata panjang dipenggal.
@@ -2985,17 +2988,25 @@ function barisLabel(){
   if(!judul && !isi) return [];
   const garis = { teks: '-'.repeat(40), tengah: true, besar: 1 };
   return [
-    ...(document.getElementById('labelKop').checked ? [{ teks: 'RDF JAKARTA', tengah: true, besar: 2 }, garis] : []),
+    ...(document.getElementById('labelLogo').checked ? [LOGO_LABEL, garis] : []),
     ...(judul ? pasangHuruf(judul, 6, 2) : []),
     ...(judul && isi ? [garis] : []),
     ...(isi ? pasangHuruf(isi, 3, isi.split('\n').length + 3) : [])
   ];
 }
+// Bitmap printer -> gambar untuk pratinjau, supaya yang terlihat sama dengan yang dicetak
+function gambarLabel({ gambar, lebar }){
+  const bit = atob(gambar), k = document.createElement('canvas');
+  k.width = lebar * 8; k.height = bit.length / lebar;
+  const x = k.getContext('2d');
+  for(let i = 0; i < bit.length * 8; i++) if(bit.charCodeAt(i >> 3) & (128 >> (i & 7))) x.fillRect(i % k.width, Math.floor(i / k.width), 1, 1);
+  return k.toDataURL();
+}
 function perbaruiLabel(){
   const pilih = document.getElementById('labelPrinter');
   if(!pilih.value) pilih.value = localStorage.getItem(PRINTER_LABEL_KEY) || '';
   document.getElementById('labelPratinjau').innerHTML = barisLabel()
-    .map(b => `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
+    .map(b => b.gambar ? `<img src="${gambarLabel(b)}" alt="Logo RDF Jakarta">` : `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
 }
 async function cetakLabel(){
   if(labelSedangDicetak) return;
@@ -3010,9 +3021,9 @@ async function cetakLabel(){
   let jadi = 0, hasil = { ok: true };
   try{
     if(!window.cloudSync?.perantaraAktif()){
-      // Program versi 1 belum mengenal huruf besar
+      // Program di bawah versi 3 belum mengenal huruf besar dan logo
       const status = await fetch('http://localhost:8124/status', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).catch(() => null);
-      if(status && !(status.versi >= 2)){
+      if(status && !(status.versi >= 3)){
         showModal('Perbarui Program Printer', 'Program printer di komputer ini versi lama dan belum bisa mencetak label. Pasang ulang programnya sekali, lalu coba lagi.', 'warning');
         return;
       }

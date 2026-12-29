@@ -5,11 +5,13 @@ Dipasang di SATU PC yang menyala 24 jam di jaringan 192.168.40.x. Program hanya 
 Alur status di antreanCetak/<id>: menunggu -> mencetak -> tercetak | gagal   (menunggu -> batal oleh aplikasi)
 """
 import argparse
+import base64
 import getpass
 import json
 import os
 import re
 import socket
+import struct
 import sys
 import threading
 import time
@@ -70,6 +72,10 @@ def kirim_struk(ip, port, baris):
             b = bytearray(b"\x1b\x40")
             for r in baris:
                 b += bytes([0x1B, 0x61, 1 if r.get("tengah") else 0])
+                if "gambar" in r:  # logo label: bitmap 1 bit (printer thermal)
+                    g = base64.b64decode(r["gambar"])
+                    b += b"\x1d\x76\x30\x00" + struct.pack("<HH", r["lebar"], len(g) // r["lebar"]) + g
+                    continue
                 if "besar" in r:  # label: 1-8 kali ukuran normal (printer thermal); struk baller tidak memakainya
                     b += bytes([0x1D, 0x21, (r["besar"] - 1) * 17])
                 # karakter kendali tidak boleh sampai ke printer
@@ -88,13 +94,30 @@ def kirim_struk(ip, port, baris):
         return {"status": "gagal", "pesan": pesan, "mungkinTercetak": terkirim}
 
 
+def baris_valid(r):
+    if not (isinstance(r, dict) and isinstance(r.get("teks"), str) and len(r["teks"]) <= 40):
+        return False
+    besar = r.get("besar", 1)
+    if type(besar) is not int or not 1 <= besar <= 8:
+        return False
+    if "gambar" not in r:
+        return True
+    lebar = r.get("lebar")
+    if type(lebar) is not int or not 1 <= lebar <= 72 or not isinstance(r["gambar"], str):
+        return False
+    try:
+        n = len(base64.b64decode(r["gambar"], validate=True))
+    except ValueError:
+        return False
+    return n > 0 and n % lebar == 0 and n // lebar <= 400
+
+
 def struk_valid(kerja, jumlah_printer):
     no, baris = kerja.get("printer"), kerja.get("baris")
     return (
         type(no) is int and 1 <= no <= jumlah_printer
         and isinstance(baris, list) and 1 <= len(baris) <= 500
-        and all(isinstance(r, dict) and isinstance(r.get("teks"), str) and len(r["teks"]) <= 40
-                and type(r.get("besar", 1)) is int and 1 <= r.get("besar", 1) <= 8 for r in baris)
+        and all(baris_valid(r) for r in baris)
     )
 
 

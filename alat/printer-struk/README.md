@@ -35,8 +35,8 @@ curl -fsSL https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer
 
 ## Jika tidak mencetak
 
-- "Perbarui Program Printer" saat mencetak label: jalankan lagi langkah pemasangan di atas. Label memerlukan versi 2
-  (huruf besar, hanya untuk printer thermal); struk baller tetap jalan di versi 1.
+- "Perbarui Program Printer" saat mencetak label: jalankan lagi langkah pemasangan di atas. Label memerlukan versi 3
+  (huruf besar dan logo, hanya untuk printer thermal); struk baller tetap jalan di versi 1.
 - "Program printer tidak aktif": pasang lagi, atau periksa izin jaringan lokal di browser.
 - "Printer tidak memberi konfirmasi selesai": periksa kertasnya dulu sebelum mencetak ulang, agar tidak dobel.
 - Selama ada masalah, struk tetap bisa dicetak lewat jendela cetak Windows atau Linux.

@@ -69,6 +69,12 @@ function Send-Struk([string]$ip, $baris) {
     $b.AddRange([byte[]](0x1B, 0x40))
     foreach ($r in $baris) {
       $b.AddRange([byte[]](0x1B, 0x61, [int][bool]$r.tengah))
+      if ($r.gambar) {                                       # logo label: bitmap 1 bit (printer thermal)
+        $g = [Convert]::FromBase64String($r.gambar); $t = $g.Length / $r.lebar
+        $b.AddRange([byte[]](0x1D, 0x76, 0x30, 0, $r.lebar, 0, ($t % 256), [Math]::Floor($t / 256)))
+        $b.AddRange($g)
+        continue
+      }
       if ($r.besar) { $b.AddRange([byte[]](0x1D, 0x21, (($r.besar - 1) * 17))) }  # label: 1-8 kali ukuran normal (printer thermal)
       $teks = [string]$r.teks -replace '[^\x20-\x7E]', '?'   # karakter kendali tidak boleh sampai ke printer
       $b.AddRange([Text.Encoding]::ASCII.GetBytes($teks + "`n"))
@@ -85,6 +91,15 @@ function Send-Struk([string]$ip, $baris) {
     $pesan = if ($terkirim) { 'printer tidak memberi konfirmasi selesai' } else { $e.Message }
     return @{ ok = $false; pesan = $pesan; mungkinTercetak = $terkirim }
   } finally { $c.Close() }
+}
+
+function Test-Baris($r) {
+  if (([string]$r.teks).Length -gt 40) { return $false }
+  if ($null -ne $r.besar -and ($r.besar -isnot [int] -or $r.besar -lt 1 -or $r.besar -gt 8)) { return $false }
+  if ($null -eq $r.gambar) { return $true }
+  if ($r.gambar -isnot [string] -or $r.lebar -isnot [int] -or $r.lebar -lt 1 -or $r.lebar -gt 72) { return $false }
+  try { $n = [Convert]::FromBase64String($r.gambar).Length } catch { return $false }
+  return $n -gt 0 -and $n % $r.lebar -eq 0 -and $n / $r.lebar -le 400
 }
 
 function Send-Jawaban($k, [int]$kode, $isi) {
@@ -110,7 +125,7 @@ while ($true) {
       $k.Response.Headers['Vary'] = 'Origin'
     }
     $jalur = "$($q.HttpMethod) $($q.Url.AbsolutePath)"
-    if ($jalur -eq 'GET /status') { Send-Jawaban $k 200 @{ program = 'printer-struk'; versi = 2 } }
+    if ($jalur -eq 'GET /status') { Send-Jawaban $k 200 @{ program = 'printer-struk'; versi = 3 } }
     elseif (-not $diizinkan) { Send-Jawaban $k 403 @{ ok = $false; pesan = 'situs ini tidak diizinkan' } }
     elseif ($jalur -eq 'OPTIONS /cetak') {
       $k.Response.Headers['Access-Control-Allow-Methods'] = 'POST'
@@ -127,7 +142,7 @@ while ($true) {
       $no = 0
       $baris = @($data.baris)
       if (-not $data -or -not [int]::TryParse([string]$data.printer, [ref]$no) -or $no -lt 1 -or $no -gt $Printer.Count -or
-          $baris.Count -lt 1 -or $baris.Count -gt 500 -or @($baris | Where-Object { ([string]$_.teks).Length -gt 40 -or ($null -ne $_.besar -and ($_.besar -isnot [int] -or $_.besar -lt 1 -or $_.besar -gt 8)) }).Count) {
+          $baris.Count -lt 1 -or $baris.Count -gt 500 -or @($baris | Where-Object { -not (Test-Baris $_) }).Count) {
         Send-Jawaban $k 400 @{ ok = $false; pesan = 'data struk tidak valid'; mungkinTercetak = $false }
       } else {
         Send-Jawaban $k 200 (Send-Struk $Printer[$no - 1] $baris)
