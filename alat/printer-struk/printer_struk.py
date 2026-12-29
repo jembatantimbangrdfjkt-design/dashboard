@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Penerus struk baller versi Linux: dashboard (browser) -> program ini -> printer Epson TM-U220 lewat LAN.
+"""Penerus struk baller versi Linux: dashboard (browser) -> program ini -> printer Epson lewat LAN,
+atau TM-U220 yang tersambung USB ke komputer ini (lewat antrean CUPS).
 
 Perilakunya sama dengan printer-struk.ps1 (Windows). Hanya bisa diakses dari komputer ini, hanya oleh
 situs dashboard, dan hanya mengirim teks ke printer di bawah.
@@ -7,10 +8,13 @@ situs dashboard, dan hanya mengirim teks ke printer di bawah.
 import argparse
 import base64
 import json
+import os
 import re
 import socket
 import struct
+import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PRINTER = ["192.168.40.8", "192.168.40.9", "192.168.40.10", "192.168.40.11"]  # Timbangan 1-4
@@ -20,6 +24,59 @@ kunci = threading.Lock()  # satu struk pada satu waktu
 
 class PrinterGagal(Exception):
     pass
+
+
+def susun(baris):
+    b = bytearray(b"\x1b\x40")
+    for r in baris:
+        b += bytes([0x1B, 0x61, 1 if r.get("tengah") else 0])
+        if "gambar" in r:  # logo label: bitmap 1 bit (printer thermal)
+            g = base64.b64decode(r["gambar"])
+            b += b"\x1d\x76\x30\x00" + struct.pack("<HH", r["lebar"], len(g) // r["lebar"]) + g
+            continue
+        if "besar" in r:  # label: 1-8 kali ukuran normal (printer thermal); struk baller tidak memakainya
+            b += bytes([0x1D, 0x21, (r["besar"] - 1) * 17])
+        # karakter kendali tidak boleh sampai ke printer
+        b += re.sub(r"[^\x20-\x7e]", "?", r["teks"]).encode("ascii") + b"\n"
+    return b + b"\x1d\x56\x42\x00"  # majukan lalu potong kertas
+
+
+def perintah(*a, masukan=None, batas=5):
+    """Jalankan perintah CUPS. Kembalikan (berhasil, keluaran)."""
+    try:
+        h = subprocess.run(a, input=masukan, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=batas,
+                           env=dict(os.environ, LC_ALL="C"))  # LC_ALL: keluaran selalu bahasa Inggris
+        return h.returncode == 0, h.stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.TimeoutExpired):
+        return False, ""
+
+
+def cari_usb():
+    """Nama antrean CUPS untuk TM-U220 di USB komputer ini, atau None. Printer bagian dari PC lain dilewati."""
+    for baris in perintah("lpstat", "-v", batas=1.5)[1].splitlines():
+        m = re.match(r"device for (\S+): (\S+)", baris)
+        if m and re.match(r"tmbaprn:/|usb://EPSON/TM-U220", m.group(2), re.I):
+            return m.group(1)
+    return None
+
+
+def kirim_usb(baris):
+    antrean = cari_usb()
+    if not antrean:
+        return {"ok": False, "pesan": "TM-U220 USB tidak ditemukan di komputer ini", "mungkinTercetak": False}
+    if "disabled" in perintah("lpstat", "-p", antrean)[1]:
+        return {"ok": False, "pesan": "antrean printer sedang dijeda di komputer ini", "mungkinTercetak": False}
+    ok, keluaran = perintah("lp", "-d", antrean, "-o", "raw", "-t", "Struk baller", masukan=bytes(susun(baris)), batas=10)
+    m = re.search(r"request id is (\S+)", keluaran)
+    if not ok or not m:
+        return {"ok": False, "pesan": "printer USB menolak struk", "mungkinTercetak": not keluaran}
+    for _ in range(40):
+        time.sleep(0.5)
+        ok, sisa = perintah("lpstat", "-o", antrean)
+        if ok and m.group(1) not in sisa.split():
+            return {"ok": True}
+    perintah("cancel", m.group(1))  # jangan sampai tercetak tiba-tiba nanti
+    return {"ok": False, "pesan": "printer USB tidak merespons. Periksa daya, kertas, dan kabelnya", "mungkinTercetak": True}
 
 
 def kirim_struk(ip, port, baris):
@@ -48,18 +105,7 @@ def kirim_struk(ip, port, baris):
             if st[1] & 8 or st[2] & 0x40 or st[3] & 0x68:
                 raise PrinterGagal("printer offline atau error")
 
-            b = bytearray(b"\x1b\x40")
-            for r in baris:
-                b += bytes([0x1B, 0x61, 1 if r.get("tengah") else 0])
-                if "gambar" in r:  # logo label: bitmap 1 bit (printer thermal)
-                    g = base64.b64decode(r["gambar"])
-                    b += b"\x1d\x76\x30\x00" + struct.pack("<HH", r["lebar"], len(g) // r["lebar"]) + g
-                    continue
-                if "besar" in r:  # label: 1-8 kali ukuran normal (printer thermal); struk baller tidak memakainya
-                    b += bytes([0x1D, 0x21, (r["besar"] - 1) * 17])
-                # karakter kendali tidak boleh sampai ke printer
-                b += re.sub(r"[^\x20-\x7e]", "?", r["teks"]).encode("ascii") + b"\n"
-            b += b"\x1d\x56\x42\x00"  # majukan lalu potong kertas
+            b = susun(baris)
             s.settimeout(8)
             terkirim = True
             s.sendall(b)
@@ -92,12 +138,14 @@ def baris_valid(r):
 
 
 def baca_permintaan(isi, jumlah_printer):
-    """Kembalikan (nomor printer, baris) atau None jika tidak valid."""
+    """Kembalikan (nomor printer atau "usb", baris) atau None jika tidak valid."""
     try:
         data = json.loads(isi)
-        no, baris = int(data["printer"]), data["baris"]
+        no, baris = data["printer"], data["baris"]
+        if no != "usb":
+            no = int(no)
         valid = (
-            1 <= no <= jumlah_printer
+            (no == "usb" or 1 <= no <= jumlah_printer)
             and isinstance(baris, list)
             and 1 <= len(baris) <= 500
             and all(baris_valid(r) for r in baris)
@@ -141,7 +189,7 @@ class Penerus(BaseHTTPRequestHandler):
         if self.tolak():
             return
         if self.path == "/status":
-            self.jawab(200, {"program": "printer-struk", "versi": 3})
+            self.jawab(200, {"program": "printer-struk", "versi": 4, "usb": bool(cari_usb())})
         else:
             self.jawab(404, {"ok": False, "pesan": "alamat tidak dikenal"})
 
@@ -171,7 +219,10 @@ class Penerus(BaseHTTPRequestHandler):
             return
         no, baris = permintaan
         with kunci:
-            hasil = kirim_struk(self.server.printer[no - 1], self.server.printer_port, baris)
+            if no == "usb":
+                hasil = kirim_usb(baris)
+            else:
+                hasil = kirim_struk(self.server.printer[no - 1], self.server.printer_port, baris)
         self.jawab(200, hasil)
 
     def log_message(self, *a):

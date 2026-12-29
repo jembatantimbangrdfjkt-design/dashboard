@@ -1515,10 +1515,11 @@ th{height:26px}
     <div><label for="ballerTanggal">Tanggal Struk</label><input id="ballerTanggal" type="date"></div>
     <div><label for="ballerPrinter">Printer Struk</label><select id="ballerPrinter">
       <option value="">Jendela cetak Windows</option>
-      <option value="1">Timbangan 1</option>
-      <option value="2">Timbangan 2</option>
-      <option value="3">Timbangan 3</option>
-      <option value="4">Timbangan 4</option>
+      <option value="usb">TM-U220 (USB komputer ini)</option>
+      <option value="1">Thermal Timbangan 1</option>
+      <option value="2">Thermal Timbangan 2</option>
+      <option value="3">Thermal Timbangan 3</option>
+      <option value="4">Thermal Timbangan 4</option>
     </select></div>
   </div>
   <div class="baller-section-title">Rincian Penimbangan Baller</div>
@@ -1551,6 +1552,14 @@ th{height:26px}
           <option value="4">Timbangan 4</option>
         </select></div>
         <div><label for="labelJumlah">Jumlah label</label><input id="labelJumlah" type="number" min="1" max="20" value="1"></div>
+      </div>
+      <div class="baller-grid">
+        <div><label for="labelBarcode">Barcode</label><select id="labelBarcode" onchange="perbaruiLabel()">
+          <option value="tanggal">Tanggal</option>
+          <option value="bulan">Periode bulan</option>
+          <option value="">Tanpa barcode</option>
+        </select></div>
+        <div><label for="labelTanggal">Tanggal barcode</label><input id="labelTanggal" type="date" onchange="perbaruiLabel()"></div>
       </div>
       <label class="label-cek"><input type="checkbox" id="labelLogo" checked onchange="perbaruiLabel()">Tampilkan logo RDF Jakarta</label>
       <div class="baller-actions"><button type="button" class="baller-print" id="labelTombol" onclick="cetakLabel()">Cetak Label</button></div>
@@ -2983,15 +2992,38 @@ function pasangHuruf(teks, terbesar, maksBaris){
     if(besar === 1 || (muat && baris.length <= maksBaris)) return baris.map(teks => ({ teks, tengah: true, besar }));
   }
 }
+// Barcode Code 128 (set B), dikirim sebagai bitmap seperti logo. Tiap pola = lebar garis hitam/putih bergantian; urutan = nilai 0-106.
+const POLA_128 = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 '
+  + '223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 '
+  + '132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 '
+  + '312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 '
+  + '241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 '
+  + '411311 113141 114131 311141 411131 211412 211214 211232 2331112').split(' ');
+function barcodeLabel(isi){
+  const nilai = [104, ...[...isi].map(c => c.charCodeAt(0) - 32)]; // 104 = mulai set B
+  nilai.push(nilai.reduce((t, v, i) => t + v * (i || 1), 0) % 103, 106);
+  const garis = [...nilai.map(v => POLA_128[v]).join('')].map(Number);
+  const LEBAR = 60, TINGGI = 96, modul = garis.reduce((a, b) => a + b, 0), tebal = Math.min(4, Math.floor(LEBAR * 8 / modul));
+  const satu = new Uint8Array(LEBAR);
+  let x = Math.floor((LEBAR * 8 - modul * tebal) / 2);
+  garis.forEach((n, i) => { for(let k = 0; k < n * tebal; k++, x++) if(i % 2 === 0) satu[x >> 3] |= 128 >> (x & 7); });
+  return { teks: '', tengah: true, lebar: LEBAR, gambar: btoa(String.fromCharCode(...satu).repeat(TINGGI)) };
+}
+function isiBarcodeLabel(){ // 29-12-2026 atau 12-2026
+  const jenis = document.getElementById('labelBarcode').value, [t, b, h] = document.getElementById('labelTanggal').value.split('-');
+  return !jenis || !h ? '' : jenis === 'bulan' ? b + '-' + t : h + '-' + b + '-' + t;
+}
 function barisLabel(){
   const judul = document.getElementById('labelJudul').value.trim(), isi = document.getElementById('labelIsi').value.trim();
-  if(!judul && !isi) return [];
+  const barcode = isiBarcodeLabel();
+  if(!judul && !isi && !barcode) return [];
   const garis = { teks: '-'.repeat(40), tengah: true, besar: 1 };
   return [
     ...(document.getElementById('labelLogo').checked ? [LOGO_LABEL, garis] : []),
     ...(judul ? pasangHuruf(judul, 6, 2) : []),
     ...(judul && isi ? [garis] : []),
-    ...(isi ? pasangHuruf(isi, 3, isi.split('\n').length + 3) : [])
+    ...(isi ? pasangHuruf(isi, 3, isi.split('\n').length + 3) : []),
+    ...(barcode ? [...(judul || isi ? [garis] : []), { teks: '', tengah: true, besar: 1 }, barcodeLabel(barcode), { teks: barcode, tengah: true, besar: 2 }] : [])
   ];
 }
 // Bitmap printer -> gambar untuk pratinjau, supaya yang terlihat sama dengan yang dicetak
@@ -3005,11 +3037,15 @@ function gambarLabel({ gambar, lebar }){
 function perbaruiLabel(){
   const pilih = document.getElementById('labelPrinter');
   if(!pilih.value) pilih.value = localStorage.getItem(PRINTER_LABEL_KEY) || '';
+  // Tanggal bawaan = hari ini dan ikut berganti hari, kecuali sudah diganti sendiri
+  const tanggal = document.getElementById('labelTanggal'), kini = tanggalISOHariIni();
+  if(!tanggal.value || tanggal.value === tanggal.dataset.otomatis) tanggal.dataset.otomatis = tanggal.value = kini;
   document.getElementById('labelPratinjau').innerHTML = barisLabel()
-    .map(b => b.gambar ? `<img src="${gambarLabel(b)}" alt="Logo RDF Jakarta">` : `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
+    .map(b => b.gambar ? `<img src="${gambarLabel(b)}" alt="">` : `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
 }
 async function cetakLabel(){
   if(labelSedangDicetak) return;
+  perbaruiLabel();
   const baris = barisLabel(), printer = Number(document.getElementById('labelPrinter').value);
   const jumlah = Number(document.getElementById('labelJumlah').value);
   if(!baris.length){ showModal('Label Kosong', 'Isi judul atau isi label dulu.', 'warning'); return; }
@@ -3597,7 +3633,10 @@ async function simpanDanCetakBaller(){
 // ----- Cetak langsung ke printer LAN lewat PC perantara (alat/perantara-struk) atau program di komputer ini (alat/printer-struk) -----
 const PRINTER_STRUK_KEY = 'printerStrukBaller_RDF';
 const LEBAR_STRUK = 33; // karakter per baris TM-U220
-const printerStruk = () => Number(document.getElementById('ballerPrinter').value) || 0; // 0 = jendela cetak Windows
+const printerStruk = () => { // 0 = jendela cetak Windows, 'usb' = TM-U220 di komputer ini, 1-4 = printer thermal LAN
+  const v = document.getElementById('ballerPrinter').value;
+  return v === 'usb' ? v : Number(v) || 0;
+};
 
 function barisStrukBaller(data){
   const bersih = v => String(v ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
@@ -3648,7 +3687,12 @@ function barisStrukBaller(data){
 }
 async function kirimKePrinter(printer, baris){
   try{
-    if(window.cloudSync?.perantaraAktif()) return await window.cloudSync.cetakStruk(printer, baris);
+    if(printer === 'usb'){ // selalu lewat program di komputer ini, tidak pernah lewat perantara
+      const status = await fetch('http://localhost:8124/status', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).catch(() => null);
+      if(!status?.usb) return { ok: false, pesan: !status ? 'program printer belum terpasang di komputer ini'
+        : status.usb === false ? 'TM-U220 USB tidak ditemukan di komputer ini' : 'program printer di komputer ini belum mendukung TM-U220 USB. Pasang ulang programnya (khusus PC Linux)' };
+    }
+    else if(window.cloudSync?.perantaraAktif()) return await window.cloudSync.cetakStruk(printer, baris);
     // Perantara tidak aktif: coba program di komputer ini.
     const r = await fetch('http://localhost:8124/cetak', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3665,7 +3709,7 @@ async function kirimKePrinter(printer, baris){
 }
 async function cetakStrukLangsung(data, printer){
   if(ballerSedangDisimpan) return;
-  const nama = 'Timbangan ' + printer;
+  const nama = printer === 'usb' ? 'TM-U220' : 'Timbangan ' + printer;
   const tombol = document.querySelector('.baller-print');
   const label = tombol.textContent;
   ballerSedangDisimpan = true;

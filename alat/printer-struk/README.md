@@ -33,6 +33,11 @@ curl -fsSL https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer
    printer di kolom **Printer Struk**. Pilihan ini diingat.
 2. Jika browser meminta izin mengakses perangkat atau jaringan lokal, pilih **Izinkan**.
 
+## TM-U220 lewat USB (khusus Linux)
+
+Pilih **TM-U220 (USB komputer ini)** di kolom Printer Struk. Printer harus sudah terdaftar di CUPS; program mencarinya sendiri
+dari alamat `tmbaprn:/...` atau `usb://EPSON/TM-U220...`. Pilihan Thermal Timbangan 1-4 tetap lewat LAN.
+
 ## Jika tidak mencetak
 
 - "Perbarui Program Printer" saat mencetak label: jalankan lagi langkah pemasangan di atas. Label memerlukan versi 3
