@@ -677,7 +677,7 @@ th{height:26px}
  background:#1e293b;color:#e2e8f0;font-weight:800;font-size:15px;cursor:pointer}
 .main-tab.active{background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border-color:#60a5fa;
  box-shadow:0 6px 18px rgba(37,99,235,.25)}
-@media(max-width:640px){.main-tabs{gap:6px}.main-tab{min-width:0;padding:12px 4px;font-size:12px;line-height:1.35}}
+@media(max-width:640px){.main-tabs{gap:6px;flex-wrap:wrap}.main-tab{flex:1 1 40%;min-width:0;padding:12px 4px;font-size:12px;line-height:1.35}}
 
 /* ================= MODUL PENIMBANGAN BALLER ================= */
 .baller-panel{
@@ -810,6 +810,17 @@ th{height:26px}
 #sessionBar button:hover{background:rgba(15,23,42,.8)}
 #sessionBar button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 #sessionBar #quizTombol{background:#b45309}
+
+/* ===== Cetak label ===== */
+.label-tata{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start}
+.label-tata .baller-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.label-tata textarea{width:100%;box-sizing:border-box;min-height:140px;padding:12px 14px;border:1px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(255,255,255,.94);color:#0f172a;font:16px/1.4 Arial,sans-serif;resize:vertical}
+.label-tata textarea:focus{outline:3px solid #60a5fa}
+.baller-panel .label-cek{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-size:14px;cursor:pointer}
+.baller-panel .label-cek input{width:20px;height:20px;margin:0;padding:0}
+#labelPratinjau{font:11px/1.2 Consolas,"Liberation Mono","Courier New",monospace;box-sizing:content-box;width:42ch;min-height:120px;padding:18px 14px;background:#fff;color:#000;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#labelPratinjau div{white-space:pre;min-height:1.2em}
+@media(max-width:900px){.label-tata{grid-template-columns:minmax(0,1fr)}#labelPratinjau{justify-self:center}}
 
 /* ===== Menu samping: layar lebar saja. Di layar lebih sempit & HP tetap bar sapaan + tab di atas ===== */
 .menu-merek,.menu-judul,.main-tab svg,.tombol-menu svg,.main-tab.menu-riwayat{display:none}
@@ -1201,6 +1212,7 @@ th{height:26px}
   <button type="button" class="main-tab active" id="tabMonitor" onclick="switchMainTab('MONITOR')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19a9 9 0 1 1 16 0zM12 15l4-5"/></svg>Monitoring Harian</button>
   <button type="button" class="main-tab" id="tabSPJ" onclick="switchMainTab('SPJ')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Surat Perintah Jalan</button>
   <button type="button" class="main-tab" id="tabBaller" onclick="switchMainTab('BALLER')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/></svg>Penimbangan Baller</button>
+  <button type="button" class="main-tab" id="tabLabel" onclick="switchMainTab('LABEL')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/></svg>Cetak Label</button>
   <button type="button" class="main-tab menu-riwayat" onclick="lihatRiwayat()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/></svg>Riwayat SPJ</button>
 </div>
 </div>
@@ -1517,6 +1529,32 @@ th{height:26px}
   <div class="baller-actions">
     <button type="button" class="baller-add" onclick="tambahBarisBaller()">＋ Tambah Penimbangan</button>
     <button type="button" class="baller-print" onclick="simpanDanCetakBaller()">Simpan & Cetak Struk Baller</button>
+  </div>
+</section>
+<!-- TAB CETAK LABEL: teks bebas ke printer thermal timbangan, tidak disimpan ke server -->
+<section class="baller-panel" id="labelTabView" style="display:none;">
+  <h2>Cetak Label</h2>
+  <p class="baller-help">Langsung ke printer thermal di timbangan. Ukuran huruf menyesuaikan sendiri dengan panjang tulisan.</p>
+  <div class="label-tata">
+    <div>
+      <label for="labelJudul">Judul</label>
+      <input id="labelJudul" maxlength="80" placeholder="Contoh: RAK A-01" oninput="perbaruiLabel()">
+      <label for="labelIsi" style="margin-top:12px">Isi label</label>
+      <textarea id="labelIsi" maxlength="600" placeholder="Boleh lebih dari satu baris" oninput="perbaruiLabel()"></textarea>
+      <div class="baller-grid">
+        <div><label for="labelPrinter">Printer</label><select id="labelPrinter">
+          <option value="">Pilih printer</option>
+          <option value="1">Timbangan 1</option>
+          <option value="2">Timbangan 2</option>
+          <option value="3">Timbangan 3</option>
+          <option value="4">Timbangan 4</option>
+        </select></div>
+        <div><label for="labelJumlah">Jumlah label</label><input id="labelJumlah" type="number" min="1" max="20" value="1"></div>
+      </div>
+      <label class="label-cek"><input type="checkbox" id="labelKop" checked onchange="perbaruiLabel()">Tulis "RDF JAKARTA" di atas</label>
+      <div class="baller-actions"><button type="button" class="baller-print" id="labelTombol" onclick="cetakLabel()">Cetak Label</button></div>
+    </div>
+    <div id="labelPratinjau" aria-label="Pratinjau label"></div>
   </div>
 </section>
 <!-- TAB MONITORING HARIAN: rekap per hari + kendaraan yang sedang di luar -->
@@ -2905,14 +2943,94 @@ function switchMainTab(tab){
   const tabs = {
     SPJ: ['spjTabView', 'tabSPJ'],
     BALLER: ['ballerTabView', 'tabBaller'],
+    LABEL: ['labelTabView', 'tabLabel'],
     MONITOR: ['monitorTabView', 'tabMonitor']
   };
   Object.entries(tabs).forEach(([key, [viewId, btnId]]) => {
     document.getElementById(viewId).style.display = key === tab ? '' : 'none'; // '' = ikuti CSS (SPJ memakai grid)
     document.getElementById(btnId).classList.toggle('active', key === tab);
   });
-  document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' ? 'none' : ''; // khusus SPJ
+  document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' || tab === 'LABEL' ? 'none' : ''; // khusus SPJ
+  if(tab === 'LABEL') perbaruiLabel();
   if(tab === 'MONITOR'){ renderMonitor(); renderQuizHasil(); }
+}
+
+// ================= CETAK LABEL (printer thermal timbangan, kertas 80 mm) =================
+const PRINTER_LABEL_KEY = 'printerLabel_RDF';
+const KOLOM_LABEL = 42; // karakter ukuran normal per baris; huruf N kali lebih besar muat 42/N
+let labelSedangDicetak = false;
+
+// Ukuran terbesar yang muat dalam maksBaris tanpa memenggal kata. Hanya di ukuran terkecil kata panjang dipenggal.
+function pasangHuruf(teks, terbesar, maksBaris){
+  const paragraf = teks.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/×/g, 'x').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\x20-\x7e\n]/g, '?').split('\n').map(p => p.replace(/ +/g, ' ').trim());
+  for(let besar = terbesar; besar >= 1; besar--){
+    const lebar = besar === 1 ? 40 : Math.floor(KOLOM_LABEL / besar), baris = [];
+    let muat = true;
+    paragraf.forEach(p => {
+      let kini = '';
+      p.split(' ').forEach(kata => {
+        if(kata.length > lebar) muat = false;
+        if(kini && (kini + ' ' + kata).length > lebar){ baris.push(kini); kini = ''; }
+        kini = kini ? kini + ' ' + kata : kata;
+        while(kini.length > lebar){ baris.push(kini.slice(0, lebar)); kini = kini.slice(lebar); }
+      });
+      baris.push(kini);
+    });
+    if(besar === 1 || (muat && baris.length <= maksBaris)) return baris.map(teks => ({ teks, tengah: true, besar }));
+  }
+}
+function barisLabel(){
+  const judul = document.getElementById('labelJudul').value.trim(), isi = document.getElementById('labelIsi').value.trim();
+  if(!judul && !isi) return [];
+  const garis = { teks: '-'.repeat(40), tengah: true, besar: 1 };
+  return [
+    ...(document.getElementById('labelKop').checked ? [{ teks: 'RDF JAKARTA', tengah: true, besar: 2 }, garis] : []),
+    ...(judul ? pasangHuruf(judul, 6, 2) : []),
+    ...(judul && isi ? [garis] : []),
+    ...(isi ? pasangHuruf(isi, 3, isi.split('\n').length + 3) : [])
+  ];
+}
+function perbaruiLabel(){
+  const pilih = document.getElementById('labelPrinter');
+  if(!pilih.value) pilih.value = localStorage.getItem(PRINTER_LABEL_KEY) || '';
+  document.getElementById('labelPratinjau').innerHTML = barisLabel()
+    .map(b => `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
+}
+async function cetakLabel(){
+  if(labelSedangDicetak) return;
+  const baris = barisLabel(), printer = Number(document.getElementById('labelPrinter').value);
+  const jumlah = Number(document.getElementById('labelJumlah').value);
+  if(!baris.length){ showModal('Label Kosong', 'Isi judul atau isi label dulu.', 'warning'); return; }
+  if(!printer){ showModal('Pilih Printer', 'Pilih printer timbangan dulu.', 'warning'); return; }
+  if(!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 20){ showModal('Jumlah Label', 'Isi jumlah label dari 1 sampai 20.', 'warning'); return; }
+  localStorage.setItem(PRINTER_LABEL_KEY, printer);
+  const tombol = document.getElementById('labelTombol');
+  labelSedangDicetak = tombol.disabled = true;
+  let jadi = 0, hasil = { ok: true };
+  try{
+    if(!window.cloudSync?.perantaraAktif()){
+      // Program versi 1 belum mengenal huruf besar
+      const status = await fetch('http://localhost:8124/status', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).catch(() => null);
+      if(status && !(status.versi >= 2)){
+        showModal('Perbarui Program Printer', 'Program printer di komputer ini versi lama dan belum bisa mencetak label. Pasang ulang programnya sekali, lalu coba lagi.', 'warning');
+        return;
+      }
+    }
+    while(jadi < jumlah){
+      tombol.textContent = 'Mencetak ' + (jadi + 1) + ' dari ' + jumlah + '...';
+      hasil = await kirimKePrinter(printer, baris);
+      if(!hasil.ok) break;
+      jadi++;
+    }
+  }finally{
+    labelSedangDicetak = tombol.disabled = false;
+    tombol.textContent = 'Cetak Label';
+  }
+  if(hasil.ok) showModal('Label Tercetak', jadi + ' label dicetak di printer Timbangan ' + printer + '.', 'success');
+  else showModal(hasil.mungkinTercetak ? 'Periksa Printer Dulu' : 'Label Belum Tercetak',
+    'Printer Timbangan ' + printer + ': ' + hasil.pesan + '. ' + jadi + ' dari ' + jumlah + ' label sudah tercetak.'
+    + (hasil.mungkinTercetak ? ' Satu label lagi mungkin sudah keluar, periksa kertasnya sebelum mencetak ulang.' : ''), 'warning');
 }
 
 // ================= MONITORING HARIAN & KENDARAAN DI LUAR =================
@@ -3517,6 +3635,23 @@ function barisStrukBaller(data){
   tulis('Struk Penimbangan Baller', true);
   return hasil;
 }
+async function kirimKePrinter(printer, baris){
+  try{
+    if(window.cloudSync?.perantaraAktif()) return await window.cloudSync.cetakStruk(printer, baris);
+    // Perantara tidak aktif: coba program di komputer ini.
+    const r = await fetch('http://localhost:8124/cetak', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ printer, baris }),
+      signal: AbortSignal.timeout(45000)
+    });
+    return await r.json();
+  }catch(e){
+    console.error('Cetak langsung gagal:', e);
+    return e.name === 'TimeoutError'
+      ? { ok: false, pesan: 'program printer tidak menjawab', mungkinTercetak: true }
+      : { ok: false, pesan: 'PC perantara tidak aktif, dan komputer ini tidak punya program printer sendiri' };
+  }
+}
 async function cetakStrukLangsung(data, printer){
   if(ballerSedangDisimpan) return;
   const nama = 'Timbangan ' + printer;
@@ -3527,21 +3662,7 @@ async function cetakStrukLangsung(data, printer){
   tombol.textContent = 'Mencetak...';
   let hasil;
   try{
-    if(window.cloudSync?.perantaraAktif()) hasil = await window.cloudSync.cetakStruk(printer, barisStrukBaller(data));
-    else{
-      // Perantara tidak aktif: coba program di komputer ini.
-      const r = await fetch('http://localhost:8124/cetak', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ printer, baris: barisStrukBaller(data) }),
-        signal: AbortSignal.timeout(45000)
-      });
-      hasil = await r.json();
-    }
-  }catch(e){
-    console.error('Cetak langsung gagal:', e);
-    hasil = e.name === 'TimeoutError'
-      ? { ok: false, pesan: 'program printer tidak menjawab', mungkinTercetak: true }
-      : { ok: false, pesan: 'PC perantara tidak aktif, dan komputer ini tidak punya program printer sendiri' };
+    hasil = await kirimKePrinter(printer, barisStrukBaller(data));
   }finally{
     ballerSedangDisimpan = false;
     tombol.disabled = false;

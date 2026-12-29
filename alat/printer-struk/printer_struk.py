@@ -49,6 +49,8 @@ def kirim_struk(ip, port, baris):
             b = bytearray(b"\x1b\x40")
             for r in baris:
                 b += bytes([0x1B, 0x61, 1 if r.get("tengah") else 0])
+                if "besar" in r:  # label: 1-8 kali ukuran normal (printer thermal); struk baller tidak memakainya
+                    b += bytes([0x1D, 0x21, (r["besar"] - 1) * 17])
                 # karakter kendali tidak boleh sampai ke printer
                 b += re.sub(r"[^\x20-\x7e]", "?", r["teks"]).encode("ascii") + b"\n"
             b += b"\x1d\x56\x42\x00"  # majukan lalu potong kertas
@@ -74,7 +76,8 @@ def baca_permintaan(isi, jumlah_printer):
             1 <= no <= jumlah_printer
             and isinstance(baris, list)
             and 1 <= len(baris) <= 500
-            and all(isinstance(r["teks"], str) and len(r["teks"]) <= 40 for r in baris)
+            and all(isinstance(r["teks"], str) and len(r["teks"]) <= 40
+                    and type(r.get("besar", 1)) is int and 1 <= r.get("besar", 1) <= 8 for r in baris)
         )
     except (ValueError, KeyError, TypeError):
         return None
@@ -115,7 +118,7 @@ class Penerus(BaseHTTPRequestHandler):
         if self.tolak():
             return
         if self.path == "/status":
-            self.jawab(200, {"program": "printer-struk", "versi": 1})
+            self.jawab(200, {"program": "printer-struk", "versi": 2})
         else:
             self.jawab(404, {"ok": False, "pesan": "alamat tidak dikenal"})
 
