@@ -825,7 +825,8 @@ th{height:26px}
   #menuSamping #sessionBar{display:contents!important}
   #menuSamping .sapa-profil{order:1;gap:11px;margin-top:8px;padding:8px;font-size:12px;text-shadow:none}
   #menuSamping .avatar{width:46px;height:46px;font-size:16px}
-  #menuSamping #sapaanOperator{font-size:14px}
+  #menuSamping .sapa-profil > div:last-child{min-width:0}
+  #menuSamping #sapaanOperator{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* satu baris; nama sangat panjang dipotong "…" */
   #menuSamping .main-tabs{order:2;width:auto;margin:0;flex-direction:column;gap:4px}
   #menuSamping .session-aksi{order:3;margin-top:auto;padding-top:14px;flex-direction:column;flex-wrap:nowrap;gap:4px}
   #menuSamping .main-tab,#menuSamping .tombol-menu{flex:none;display:flex;align-items:center;gap:12px;padding:13px 12px;border:0;border-left:3px solid transparent;border-radius:10px;background:none;box-shadow:none;color:#d5deea;font-size:14px;font-weight:700;text-align:left}
@@ -3199,7 +3200,7 @@ function editDariMonitor(id){
 function perbaruiSapaan(){
   const teks = currentEmployee ? currentEmployee.nama : '';
   const el = document.getElementById('sapaanOperator');
-  if(el.textContent !== teks) el.textContent = teks;
+  if(el.textContent !== teks) el.textContent = el.title = teks;
   const foto = document.getElementById('sapaanAvatar');
   const kode = currentEmployee ? getEmployeeDatabase().find(x => x.rfid === currentEmployee.rfid)?.avatar || '' : '';
   const tanda = currentEmployee ? kode + '|' + currentEmployee.nama : '';
