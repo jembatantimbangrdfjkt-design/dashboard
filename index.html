@@ -573,6 +573,9 @@ th{height:26px}
   color:white;
 }
 
+.durasi-rit{font-weight:700;color:#2563eb}
+.durasi-rit.lama{color:#dc2626}
+.durasi-rit small{display:block;font-weight:500}
 .riwayat-badge-produk{background:#2563eb;}
 .riwayat-badge-nonproduk{background:#06b6d4;}
 
@@ -907,6 +910,26 @@ th{height:26px}
   #riwayatOverlay .riwayat-header{flex-shrink:0;margin-bottom:14px}
   #riwayatOverlay .riwayat-table-wrap{flex:1;min-height:0}
   #riwayatOverlay .riwayat-table-wrap th{z-index:2}
+}
+
+/* Cetak Riwayat: selama jendela Riwayat SPJ terbuka, yang dicetak hanya tabelnya (A4 mendatar, tanpa kolom Aksi). */
+@page riwayat{size:A4 landscape;margin:8mm}
+@media print{
+  body:has(#riwayatOverlay.show){background:#fff!important}
+  body:has(#riwayatOverlay.show)::before,body:has(#riwayatOverlay.show)::after{display:none!important}
+  body:has(#riwayatOverlay.show) > :not(#riwayatOverlay){display:none!important}
+  body #riwayatOverlay.show{display:block!important;position:static;page:riwayat;padding:0;background:none;backdrop-filter:none;overflow:visible;animation:none}
+  #riwayatOverlay .riwayat-box{max-width:none;padding:0;border-radius:0;box-shadow:none;animation:none}
+  #riwayatOverlay .riwayat-header{margin-bottom:8px}
+  #riwayatOverlay .riwayat-logo{width:42px;height:42px;border-radius:0;box-shadow:none}
+  #riwayatOverlay .riwayat-header-actions,#riwayatOverlay tr > :last-child:not([colspan]){display:none}
+  #riwayatOverlay .riwayat-table-wrap{overflow:visible;border:0;border-radius:0}
+  #riwayatOverlay table{width:100%;font-size:7.5px;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #riwayatOverlay th,#riwayatOverlay td{position:static;padding:3px 4px;font-size:7.5px;white-space:normal}
+  #riwayatOverlay td{min-width:0!important}
+  #riwayatOverlay tr{break-inside:avoid}
+  #riwayatOverlay .riwayat-badge{padding:1px 3px;font-size:6.5px;white-space:nowrap}
+  #riwayatOverlay .durasi-rit{white-space:nowrap}
 }
 
 /* ================= SPJ: FORM KIRI, PRATINJAU KANAN (layar lebar saja; cetak tidak berubah) ================= */
@@ -1670,7 +1693,7 @@ th{height:26px}
     <table>
       <thead><tr>
         <th>No</th><th>Tipe</th><th>Waktu Simpan</th><th>Nomor Polisi</th><th>Pengemudi</th>
-        <th>Tujuan</th><th>Netto</th><th>Keterangan</th><th>Petugas</th><th>Aksi</th>
+        <th>Tujuan</th><th>Netto</th><th>Total Durasi</th><th>Keterangan</th><th>Petugas</th><th>Aksi</th>
       </tr></thead>
       <tbody id="riwayatTerbaruTbody"></tbody>
     </table>
@@ -1890,6 +1913,7 @@ th{height:26px}
             <th>Brutto</th>
             <th>Tarre</th>
             <th>Netto</th>
+            <th>Total Durasi</th>
             <th>Keterangan / Uraian</th>
             <th>Petugas</th>
             <th>Mengetahui</th>
@@ -2699,15 +2723,29 @@ function printUlangSPJ(id){
   }, 300);
 }
 
+// Total durasi per SPJ produk (id -> HTML): keluar sampai kembali, atau sampai sekarang bila truk masih di luar.
+// Lebih dari 4 jam merah, selain itu biru. SPJ tanpa jam kembali tidak punya durasi.
+function petaDurasiRit(){
+  const peta = {};
+  statusKendaraanEfektif(getDatabase().filter(d => d.tipeSPJ !== 'NON_PRODUK')).forEach(d => {
+    const diLuar = d.statusKendaraan === 'DI_LUAR';
+    const menit = ((diLuar ? sekarangMs() : Date.parse(d.waktuKembali)) - Date.parse(d.waktuKeluar)) / 60000;
+    if(!(menit >= 0)) return;
+    peta[d.id] = `<span class="durasi-rit${menit > MONITOR_BATAS_LAMA_MENIT ? ' lama' : ''}">${formatDurasi(menit)}${diLuar ? '<small>masih di luar</small>' : ''}</span>`;
+  });
+  return peta;
+}
+
 function renderRiwayatTerbaru(){
   const tbody = document.getElementById('riwayatTerbaruTbody');
   const terbaru = getDatabase().slice(0, 5); // database sudah urut dari yang terbaru
 
   if(!terbaru.length){
-    tbody.innerHTML = '<tr><td colspan="10" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
     return;
   }
 
+  const durasi = petaDurasiRit();
   tbody.innerHTML = terbaru.map((d, i) => {
     const isNonProduk = d.tipeSPJ === 'NON_PRODUK';
     return `
@@ -2719,6 +2757,7 @@ function renderRiwayatTerbaru(){
       <td>${escAdmin(d.pengemudi || '-')}</td>
       <td>${escAdmin(d.lokasi || '-')}</td>
       <td>${escAdmin(d.netto || '-')}</td>
+      <td>${durasi[d.id] || '-'}</td>
       <td>${escAdmin((isNonProduk ? d.keteranganNonProduk : d.keterangan) || '-')}</td>
       <td>${escAdmin(d.petugas || '-')}</td>
       <td><button type="button" class="riwayat-btn riwayat-btn-print" data-id="${escAdmin(d.id)}" onclick="printUlangSPJ(this.dataset.id)">🖨 Print Ulang</button></td>
@@ -2740,10 +2779,11 @@ function renderRiwayatTable(){
   const tbody = document.getElementById('riwayatTbody');
 
   if(database.length === 0){
-    tbody.innerHTML = '<tr><td colspan="18" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="19" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
     return;
   }
 
+  const durasi = petaDurasiRit();
   tbody.innerHTML = database.map((d, i) => {
     const isNonProduk = d.tipeSPJ === 'NON_PRODUK';
     const badge = isNonProduk
@@ -2765,6 +2805,7 @@ function renderRiwayatTable(){
       <td>${d.brutto || '-'}</td>
       <td>${d.tarre || '-'}</td>
       <td>${d.netto || '-'}</td>
+      <td>${durasi[d.id] || '-'}</td>
       <td>${isNonProduk ? (d.keteranganNonProduk || '-') : (d.keterangan || '-')}</td>
       <td>${d.petugas || ''}</td>
       <td>${d.mengetahui || ''}</td>
@@ -3498,6 +3539,7 @@ function tickMonitor(){
 }
 setInterval(tickMonitor, 1000);
 setInterval(renderMonitor, 30000); // durasi "di luar" diperbarui tiap 30 detik
+setInterval(renderRiwayatTerbaru, 30000); // kolom Total Durasi untuk truk yang masih di luar
 // ================= PEMBARUAN DASHBOARD =================
 // Versi = waktu Last-Modified halaman dari server web. Jika server punya versi lebih baru: layar login dimuat ulang
 // otomatis; bila petugas sedang login muncul popup, karena isian SPJ/baller yang belum disimpan akan hilang.
