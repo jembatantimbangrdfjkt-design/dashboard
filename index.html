@@ -758,6 +758,11 @@ th{height:26px}
 .lg-jauh{animation:lgJauh 120s linear infinite}.lg-awan{animation:lgAwan 70s linear infinite}
 .lg-api{animation:lgApi 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 .lg-truk{animation:lgJalan 16s infinite}.lg-palang{animation:lgPalang 16s infinite;transform-origin:744px 378px}.lg-lampu{animation:lgLampu 16s infinite}.lg-sinyal{opacity:0;animation:lgSinyal 16s infinite}
+/* Layar timbangan: angka berat muncul selama truk berhenti di timbangan 1. */
+.lg-berat{opacity:0;animation:lgBerat 16s infinite}.lg-nol{animation:lgNol 16s infinite}
+/* Petugas gerbang, satu siklus dengan truk: menahan saat kartu dibaca, lalu mengayun ke dalam saat palang naik. */
+.lg-lengan-aba{transform:rotate(165deg);transform-origin:865px 373px;animation:lgAba 16s ease-in-out infinite}
+.lg-lengan-arah{transform-origin:875px 373px;animation:lgArah 16s ease-in-out infinite}
 .lg-tangan{animation:lgTap 2.6s ease-in-out infinite;transform-origin:1310px 745px}
 .lg-mata{animation:lgKedip 5s infinite;transform-box:fill-box;transform-origin:center}
 .lg-peci{display:none}:is(.season-ramadhan,.season-idulfitri) .lg-peci{display:block;animation:lgPeci 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -765,10 +770,14 @@ th{height:26px}
 @keyframes lgJauh{to{transform:translateX(-1400px)}}
 @keyframes lgAwan{from{transform:translateX(-1100px)}to{transform:translateX(1000px)}}
 @keyframes lgApi{50%{transform:scale(.94,1.1)}}
-@keyframes lgJalan{0%{transform:translateX(-640px);animation-timing-function:cubic-bezier(.3,.5,.4,1)}36%,50%{transform:translateX(112px);animation-timing-function:cubic-bezier(.5,0,.8,.7)}100%{transform:translateX(1000px)}}
+@keyframes lgJalan{0%{transform:translateX(-640px);animation-timing-function:cubic-bezier(.3,.5,.4,1)}36%,50%{transform:translateX(112px);animation-timing-function:cubic-bezier(.45,0,.4,1)}72%,87%{transform:translateX(477px);animation-timing-function:cubic-bezier(.5,0,.8,.7)}100%{transform:translateX(1000px)}}
+@keyframes lgBerat{0%,73%{opacity:0}74%,88%{opacity:1}89%,100%{opacity:0}}
+@keyframes lgNol{0%,73%{opacity:1}74%,88%{opacity:0}89%,100%{opacity:1}}
 @keyframes lgPalang{0%,45%{transform:none}50%,76%{transform:rotate(-78deg)}81%,100%{transform:none}}
 @keyframes lgLampu{0%,43%{fill:#ff5b3d}44%,76%{fill:#35c463}77%,100%{fill:#ff5b3d}}
 @keyframes lgSinyal{0%,36%{opacity:0}38%{opacity:1}40%{opacity:.2}42%,46%{opacity:1}48%,100%{opacity:0}}
+@keyframes lgAba{0%,8%{transform:rotate(8deg)}12%,20%,28%{transform:rotate(80deg)}16%,24%{transform:rotate(125deg)}33%,46%{transform:rotate(165deg)}50%,56%,62%,68%{transform:rotate(95deg)}53%,59%,65%,71%{transform:rotate(180deg)}77%,100%{transform:rotate(8deg)}}
+@keyframes lgArah{0%,46%{transform:rotate(-8deg)}50%,71%{transform:rotate(-82deg)}77%,100%{transform:rotate(-8deg)}}
 @keyframes lgTap{0%,55%,100%{transform:none}70%{transform:rotate(-7deg)}85%{transform:rotate(3deg)}}
 @keyframes lgKedip{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
 /* HP dan layar tegak: teks di atas, maskot di bawah. */
@@ -1135,13 +1144,21 @@ th{height:26px}
 <path d="M100 404V366h210l24 38zM350 404l0-32h144v32z" fill="#d8533a"/><path d="M100 366h210l24 38" fill="none" stroke="#fff" stroke-width="4"/><path d="M172 374h38v30h-38z" fill="#fff"/><path d="M112 376h48M112 385h48M112 394h48M222 376h48M222 385h48M222 394h48M362 382h30M362 393h30M402 382h30M402 393h30M442 382h40M442 393h40" stroke="#b93f28" stroke-width="3"/>
 <text x="114" y="357" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="19" fill="#fff">RDF<tspan font-size="11">JAKARTA</tspan></text>
 <!-- kantor --><path d="M506 334l26-32h84l26 32z" fill="#8a5a55"/><path d="M512 334h124v70H512z" fill="#f6f8f9"/><path d="M512 334h22v70h-22zM614 334h22v70h-22z" fill="#d8533a"/><path d="M542 346h64M542 368h64M542 390h64" stroke="#8d9da5" stroke-width="9" stroke-dasharray="13 4"/>
-<!-- jembatan timbang --><path d="M984 340l56-26 56 26 56-26 56 26v14H984z" fill="#cdd7db"/><path d="M992 354h8v50h-8zM1092 354h8v50h-8zM1192 354h8v50h-8z" fill="#a9b7be"/><path d="M1030 368h30v36h-30zM1130 368h30v36h-30z" fill="#d8533a"/><g font-family="Segoe UI" font-weight="700" font-size="18" fill="#fff"><text x="1040" y="392">1</text><text x="1140" y="392">2</text></g>
+<!-- jembatan timbang --><path d="M984 340l56-26 56 26 56-26 56 26v14H984z" fill="#cdd7db"/><path d="M964 372h6v32h-6z" fill="#2b3338"/><rect x="950" y="355" width="34" height="18" rx="3" fill="#2b3338"/><g font-family="Consolas,monospace" font-weight="700" font-size="11" fill="#5fe08a" text-anchor="end"><text class="lg-nol" x="981" y="368">0</text><text class="lg-berat" x="981" y="368">8.450</text></g><path d="M1030 368h30v36h-30zM1130 368h30v36h-30z" fill="#d8533a"/><g font-family="Segoe UI" font-weight="700" font-size="18" fill="#fff"><text x="1040" y="392">1</text><text x="1140" y="392">2</text></g>
 <!-- gerbang --><path d="M694 336h34v68h-34zM806 336h30v68h-30zM914 336h34v68h-34z" fill="#a9b7be"/><path d="M660 304h322l-26 30H686z" fill="#f6f8f9"/><path d="M660 301h322v6H660z" fill="#cdd7db"/><path d="M728 313h200l-10 13H738z" fill="#9a5348"/><path d="M688 334h266v4H688z" fill="#d8533a"/><path d="M688 340h266" stroke="#d8533a" stroke-width="6" stroke-dasharray="5 4"/>
 <text x="676" y="301" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="30" fill="#cf3b1b">RDF<tspan font-size="17" fill="#1c8038">JAKARTA</tspan></text>
 <path d="M0 404h2400v16H0z" fill="#a9b7be"/>
 <!-- palang dan pembaca RFID --><g class="lg-palang"><path d="M744 375h68v6h-68z" fill="#fff"/><path d="M752 375h12v6h-12zM776 375h12v6h-12zM800 375h12v6h-12z" fill="#cf3b1b"/></g><path d="M736 366h14v38h-14z" fill="#2b3338"/><circle class="lg-lampu" cx="743" cy="373" r="4" fill="#ff5b3d"/>
 <g class="lg-sinyal" fill="none" stroke="#1c8038" stroke-width="3" stroke-linecap="round"><path d="M731 358a12 12 0 0 1 12-9"/><path d="M724 355a20 20 0 0 1 18-14"/></g>
+<!-- petugas pengarah truk: digambar sebelum truk supaya truk lewat di depannya -->
+<g class="lg-petugas" transform="translate(-173.8 -80.8) scale(1.2)"><path d="M867 386v15M873 386v15" stroke="#24468c" stroke-width="5"/><path d="M862 402h7M869 402h7" stroke="#1d2529" stroke-width="4" stroke-linecap="round"/>
+<g class="lg-lengan-arah"><path d="M875 373v11" stroke="#d8401f" stroke-width="4.5" stroke-linecap="round"/><circle cx="875" cy="387" r="2.4" fill="#e0a27c"/></g>
+<rect x="862.5" y="369" width="15" height="20" rx="4.5" fill="#ff7a2f"/><path d="M862.5 381h15M867 369v12M873 369v12" stroke="#fff3b0" stroke-width="2"/>
+<circle cx="870" cy="362" r="5.5" fill="#e0a27c"/><circle cx="867" cy="362.5" r=".9" fill="#1d2529"/><path d="M864 360a6 6.5 0 0 1 12 0z" fill="#ffc647"/><path d="M861.5 360h14.5" stroke="#e5ab35" stroke-width="1.8" stroke-linecap="round"/>
+<g class="lg-lengan-aba"><path d="M865 387v11" stroke="#ff3b1f" stroke-width="3.2" stroke-linecap="round"/><path d="M865 373v11" stroke="#d8401f" stroke-width="4.5" stroke-linecap="round"/><circle cx="865" cy="386" r="2.4" fill="#e0a27c"/></g></g>
 <g class="lg-truk"><path d="M520 398v-24q0-6 7-7 25-5 50 0 5 1 5 6v25z" fill="#24468c"/><path d="M585 398v-27h17q5 0 7 5l5 11v11z" fill="#d8401f"/><path d="M594 375h8l5 10h-13z" fill="#e4f1f5"/><g fill="#1d2529"><circle cx="537" cy="400" r="7"/><circle cx="556" cy="400" r="7"/><circle cx="600" cy="400" r="7"/></g></g>
+<!-- tiang timbangan digambar setelah truk supaya truk terlihat masuk ke dalamnya -->
+<path d="M992 354h8v50h-8zM1092 354h8v50h-8zM1192 354h8v50h-8z" fill="#a9b7be"/>
 </svg>
 <svg class="login-gambar" viewBox="0 0 1920 1080" aria-hidden="true">
 <defs><clipPath id="lgLingkar"><circle cx="1610" cy="540" r="700"/></clipPath><clipPath id="lgFoto"><path d="M880-200H1930V742L880 826z"/></clipPath></defs>
