@@ -791,6 +791,20 @@ th{height:26px}
 .employee-row button{border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:4px 8px;cursor:pointer}
 #sessionBar{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;width:min(1100px,96%);margin:16px auto 0;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.65)}
 #sapaanOperator{font-size:22px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.sapa-profil{display:flex;align-items:center;gap:14px;min-width:0}
+.avatar{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#24468c;color:#fff;font:800 20px Arial,sans-serif;text-shadow:none}
+.avatar svg{display:block;width:100%;height:100%}
+#sapaanAvatar .avatar{box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#employeeList .employee-row{align-items:center;flex-wrap:wrap}
+#employeeList .employee-nama{flex:1;min-width:140px;display:flex;align-items:center;gap:10px}
+#employeeList .avatar{width:42px;height:42px;font-size:15px;border-color:#cbd5e1}
+#employeeList .btn-avatar{background:#e2e8f0;color:#1e293b}
+.pilih-avatar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+#employeeList .pilih-avatar button{padding:3px;background:none;border:2px solid transparent;border-radius:50%}
+#employeeList .pilih-avatar button .avatar{width:56px;height:56px;border-color:#fff}
+#employeeList .pilih-avatar button:hover{border-color:#94a3b8}
+#employeeList .pilih-avatar button[aria-pressed="true"]{border-color:#1d4ed8}
+#employeeList button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 .session-aksi{display:flex;flex-wrap:wrap;gap:8px}
 #sessionBar button{min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(15,23,42,.5);color:#fff;font:700 14px Arial,sans-serif;cursor:pointer}
 #sessionBar button:hover{background:rgba(15,23,42,.8)}
@@ -1133,7 +1147,7 @@ th{height:26px}
 </div>
 <div class="season-lampu" aria-hidden="true"></div>
 <div id="sessionBar">
-  <div><div id="sapaanOperator"></div><div id="sessionEmployeeId"></div></div>
+  <div class="sapa-profil"><div id="sapaanAvatar"></div><div><div id="sapaanOperator"></div><div id="sessionEmployeeId"></div></div></div>
   <div class="session-aksi">
     <button type="button" id="quizTombol" onclick="bukaQuiz()" style="display:none"></button>
     <button type="button" onclick="bukaMenuAdmin()">🔒 Menu Admin</button>
@@ -3097,6 +3111,10 @@ function perbaruiSapaan(){
   const teks = currentEmployee ? sapaanWaktu(Number(jamWIB(sekarangMs()).slice(0, 2))) + ', ' + currentEmployee.nama : '';
   const el = document.getElementById('sapaanOperator');
   if(el.textContent !== teks) el.textContent = teks;
+  const foto = document.getElementById('sapaanAvatar');
+  const kode = currentEmployee ? getEmployeeDatabase().find(x => x.rfid === currentEmployee.rfid)?.avatar || '' : '';
+  const tanda = currentEmployee ? kode + '|' + currentEmployee.nama : '';
+  if(foto.dataset.tanda !== tanda){ foto.dataset.tanda = tanda; foto.innerHTML = currentEmployee ? avatarHtml(kode, currentEmployee.nama) : ''; }
 }
 
 // ================= TEMA SEASON =================
@@ -3589,6 +3607,7 @@ async function simpanKaryawanRFID(){
   const existing=db.find(x=>normalizeRFID(x.rfid)===rfid);
   if(existing && !confirm('UID ini sudah terdaftar atas nama '+existing.nama+'. Ganti data karyawan tersebut?')) return;
   const record={id:buatIdUnik('KRY'),idKaryawan,nama,rfid,aktif:true,dibuatPada:sekarangISO()};
+  if(existing?.avatar && existing.nama===nama) record.avatar=existing.avatar;
   const updated=db.filter(x=>normalizeRFID(x.rfid)!==rfid);
   updated.push(record);
   setEmployeeDatabase(updated);
@@ -3605,7 +3624,53 @@ function renderDaftarKaryawan(){
   if(!wrap) return;
   const db=getEmployeeDatabase();
   if(!db.length){ wrap.textContent='Belum ada karyawan terdaftar.'; return; }
-  wrap.innerHTML='<strong>Daftar karyawan terdaftar</strong>'+db.map((x,i)=>`<div class="employee-row"><span>${i+1}. ${escapeHtmlAuth(x.nama)} (${escapeHtmlAuth(x.idKaryawan||'-')})</span><button type="button" onclick="hapusKaryawanRFID('${String(x.id).replace(/'/g,'')}')">Hapus</button></div>`).join('');
+  wrap.innerHTML='<strong>Daftar karyawan terdaftar</strong>'+db.map((x,i)=>`<div class="employee-row"><span class="employee-nama">${avatarHtml(x.avatar,x.nama)}<span>${i+1}. ${escapeHtmlAuth(x.nama)} (${escapeHtmlAuth(x.idKaryawan||'-')})</span></span><button type="button" class="btn-avatar" data-id="${escapeHtmlAuth(x.id)}" aria-expanded="${avatarDibuka===x.id}" onclick="bukaPilihAvatar(this.dataset.id)">Pilih Kartun</button><button type="button" onclick="hapusKaryawanRFID('${String(x.id).replace(/'/g,'')}')">Hapus</button>${avatarDibuka===x.id?pilihAvatarHtml(x):''}</div>`).join('');
+}
+// ----- Avatar kartun petugas: hanya kodenya (mis. "p2") yang disimpan di data karyawan -----
+const HELM = '<path d="M42 62q0-40 38-40t38 40z" fill="#f2c14e"/><path d="M74 22h12v38H74z" fill="#e0a92e"/><rect x="36" y="58" width="88" height="8" rx="4" fill="#e0a92e"/>';
+const KACAMATA = '<g fill="none" stroke="#1d2529" stroke-width="3"><circle cx="67" cy="78" r="10"/><circle cx="93" cy="78" r="10"/><path d="M77 78h6"/></g>';
+const RAMBUT = warna => `<path d="M44 78q-6-48 36-48t36 48q-4-22-16-26-24 6-42-2-12 8-14 28z" fill="${warna}"/>`;
+const HIJAB = (warna, lipat) => `<path fill-rule="evenodd" d="M80 24q-46 0-46 54 0 34-8 56 54 30 108 0-8-22-8-56 0-54-46-54zm0 24q27 0 27 30 0 32-27 32T53 78q0-30 27-30z" fill="${warna}"/><path d="M52 104q26 28 62 14" fill="none" stroke="${lipat}" stroke-width="4" stroke-linecap="round"/>`;
+const AVATAR = {
+  l1: { label: 'Laki-laki, rambut pendek', latar: '#cfe3ff', kulit: '#d9a07a', baju: '#d8401f', atas: RAMBUT('#1d2529') },
+  l2: { label: 'Laki-laki, kacamata', latar: '#ffe3a3', kulit: '#e3b08c', baju: '#24468c', atas: RAMBUT('#3b2a22') + KACAMATA },
+  l3: { label: 'Laki-laki, janggut', latar: '#d5efdc', kulit: '#c98f68', baju: '#1c8038', atas: '<path d="M46 82q2 34 34 34t34-34q-4 14-16 14-18-6-36 0-12 0-16-14z" fill="#1d2529"/>' + RAMBUT('#1d2529') },
+  l4: { label: 'Laki-laki, helm proyek', latar: '#e2e8eb', kulit: '#d9a07a', baju: '#d8401f', atas: HELM },
+  p1: { label: 'Perempuan, hijab hijau', latar: '#fde9b0', kulit: '#e3b08c', baju: '#1c8038', hijab: ['#1c8038', '#156129'] },
+  p2: { label: 'Perempuan, hijab biru', latar: '#d9ecff', kulit: '#d9a07a', baju: '#24468c', hijab: ['#24468c', '#1a356d'] },
+  p3: { label: 'Perempuan, hijab merah muda dan kacamata', latar: '#f3e3ee', kulit: '#e8b896', baju: '#b8527f', hijab: ['#d9779f', '#b8527f'], atas: KACAMATA },
+  p4: { label: 'Perempuan, hijab krem dan helm proyek', latar: '#d5efdc', kulit: '#d9a07a', baju: '#d8401f', hijab: ['#e9d8bd', '#c9b08a'], atas: HELM }
+};
+function avatarHtml(kode, nama){
+  const a = Object.hasOwn(AVATAR, kode || '') ? AVATAR[kode] : null;
+  if(!a){
+    const inisial = String(nama || '?').trim().split(/\s+/).slice(0, 2).map(k => k[0]).join('').toUpperCase();
+    return `<span class="avatar" aria-hidden="true">${escapeHtmlAuth(inisial)}</span>`;
+  }
+  return `<span class="avatar" aria-hidden="true"><svg viewBox="0 0 160 160"><path fill="${a.latar}" d="M0 0h160v160H0z"/><path d="M18 172q0-52 62-52t62 52z" fill="${a.baju}"/>
+    <path d="M67 100h26v26q-13 12-26 0z" fill="${a.kulit}"/><ellipse cx="80" cy="78" rx="34" ry="37" fill="${a.kulit}"/>${a.hijab ? HIJAB(...a.hijab) : ''}
+    <circle cx="67" cy="78" r="4" fill="#1d2529"/><circle cx="93" cy="78" r="4" fill="#1d2529"/><path d="M70 93q10 9 20 0" fill="none" stroke="#7a3420" stroke-width="3.5" stroke-linecap="round"/>${a.atas || ''}</svg></span>`;
+}
+let avatarDibuka = null; // id karyawan yang pilihan kartunnya sedang terbuka
+function bukaPilihAvatar(id){ avatarDibuka = avatarDibuka === id ? null : id; renderDaftarKaryawan(); }
+async function simpanAvatar(id, kode){
+  if(!adminAktif) return;
+  const db = getEmployeeDatabase();
+  const target = db.find(x => x.id === id);
+  if(!target) return;
+  if(kode) target.avatar = kode; else delete target.avatar;
+  setEmployeeDatabase(db);
+  avatarDibuka = null;
+  perbaruiSapaan();
+  const sync = window.cloudSync?.saveKaryawan(target);
+  renderDaftarKaryawan();
+  const status = await tungguSinkron(sync);
+  if(status === 'gagal') alert('GAGAL: ' + PESAN_SINKRON.gagal);
+  else if(status !== 'ok') alert('Kartun dipilih, tetapi belum tersinkron. ' + PESAN_SINKRON[status]);
+}
+function pilihAvatarHtml(x){
+  return '<div class="pilih-avatar" role="group" aria-label="Pilih kartun">' + [...Object.keys(AVATAR), ''].map(k =>
+    `<button type="button" data-id="${escapeHtmlAuth(x.id)}" data-kode="${k}" aria-pressed="${(x.avatar || '') === k}" aria-label="${k ? AVATAR[k].label : 'Tanpa kartun, pakai inisial'}" title="${k ? AVATAR[k].label : 'Tanpa kartun, pakai inisial'}" onclick="simpanAvatar(this.dataset.id,this.dataset.kode)">${avatarHtml(k, x.nama)}</button>`).join('') + '</div>';
 }
 function escapeHtmlAuth(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function hapusKaryawanRFID(id){
