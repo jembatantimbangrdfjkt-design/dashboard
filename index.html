@@ -1602,7 +1602,7 @@ th{height:26px}
       <img src="png/logo_RDF-.png" alt="Logo RDF">
       <div>
         <h2>Monitoring Harian</h2>
-        <p>Rekap SPJ Produk &amp; kendaraan yang sedang di luar</p>
+        <p>Rekap SPJ Produk per tanggal truk kembali &amp; kendaraan yang sedang di luar</p>
       </div>
     </div>
     <div class="monitor-head-right">
@@ -3151,7 +3151,7 @@ async function cetakLabel(){
 }
 
 // ================= MONITORING HARIAN & KENDARAAN DI LUAR =================
-// Sumber data: SPJ produk. Ritase/tonase/residu dihitung per tanggal SPJ (tanggalInput).
+// Sumber data: SPJ produk. Ritase, tonase, dan welling time dihitung per tanggal truk kembali (lihat tanggalRit).
 // Welling time = lama truk di luar: waktuKeluar (SPJ dibuat) -> waktuKembali (SPJ diedit & disimpan).
 const MONITOR_BATAS_LAMA_MENIT = 240; // di luar lebih dari 4 jam ditandai merah
 
@@ -3241,6 +3241,15 @@ function rentangMonitor(awalan = 'monitor'){ // awalan id isian: 'monitor' atau 
 }
 
 let monitorFilter = 'SEMUA';
+// Tanggal hitung satu rit: tanggal kembali, supaya rit lewat tengah malam masuk ke hari truk kembali.
+// Yang belum kembali, atau baru ditandai kembali lebih dari 24 jam setelah keluar (terlambat ditandai), memakai tanggal SPJ.
+function kembaliWajar(d){
+  const lama = Date.parse(d.waktuKembali) - Date.parse(d.waktuKeluar);
+  return lama >= 0 && lama <= 24 * 3600000;
+}
+const tanggalRit = d => kembaliWajar(d) ? tanggalWIB(d.waktuKembali) : d.tanggalInput;
+// Sejak jam berapa rit ikut terhitung di tanggal itu: jam keluar, atau jam kembali bila keluarnya di hari sebelumnya.
+const waktuRitTerhitung = d => kembaliWajar(d) && tanggalWIB(d.waktuKeluar) !== tanggalRit(d) ? d.waktuKembali : d.waktuKeluar;
 // Compactor bukan dump truck: tidak tampil di Standby dan tidak dihitung sebagai truk terdaftar.
 // Yang punya SPJ terbuka tetap tampil di Sudah Berangkat supaya bisa ditandai kembali.
 const bukanCompactor = t => !/compactor|kompaktor/i.test(t.jenis || '');
@@ -3250,7 +3259,7 @@ function renderMonitor(){
 
   const [dari, sampai] = rentangMonitor();
   const semua = statusKendaraanEfektif(getDatabase().filter(d => d.tipeSPJ !== 'NON_PRODUK'));
-  const hariIni = semua.filter(d => d.tanggalInput >= dari && d.tanggalInput <= sampai); // SPJ dalam rentang terpilih
+  const hariIni = semua.filter(d => tanggalRit(d) >= dari && tanggalRit(d) <= sampai); // rit dalam rentang terpilih
 
   // Ringkasan harian
   const ritase = hariIni.length;
@@ -3270,8 +3279,8 @@ function renderMonitor(){
   const adaArsip = dari < batasArsip || geserTanggal(dari, -jumlahHari) < batasArsip; // data tidak lengkap: jangan dibandingkan
   const dariLalu = adaArsip ? '' : geserTanggal(dari, -jumlahHari);
   const batasLalu = sekarangMs() - jumlahHari * 86400000;
-  const hariLalu = adaArsip ? [] : semua.filter(d => d.tanggalInput >= dariLalu && d.tanggalInput < dari);
-  const pembanding = hariLalu.filter(d => !berjalanHariIni || !d.waktuKeluar || new Date(d.waktuKeluar) <= batasLalu);
+  const hariLalu = adaArsip ? [] : semua.filter(d => tanggalRit(d) >= dariLalu && tanggalRit(d) < dari);
+  const pembanding = hariLalu.filter(d => !berjalanHariIni || !d.waktuKeluar || new Date(waktuRitTerhitung(d)) <= batasLalu);
   const kgLalu = pembanding.reduce((s, d) => s + angka(d.netto), 0);
   const ketLalu = iniHariIni ? 'dari kemarin jam segini' : jumlahHari === 1 ? 'dari hari sebelumnya' : 'dari ' + jumlahHari + ' hari sebelumnya';
   const pilBanding = (selisih, teks) => `<span class="monitor-pil ${selisih > 0 ? 'naik' : selisih < 0 ? 'turun' : ''}">${selisih > 0 ? '↑ ' : selisih < 0 ? '↓ ' : ''}${selisih ? teks : 'Sama'}</span><span>${ketLalu}</span>`;
