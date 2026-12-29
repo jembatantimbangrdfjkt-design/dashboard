@@ -902,6 +902,9 @@ th{height:26px}
 #adminOverlay #employeeList{max-height:none;font-size:13px;margin-top:14px}
 .admin-badge-konflik{background:#f59e0b;color:#fff;padding:2px 6px;border-radius:6px;font-size:10px;margin-left:4px}
 .admin-section .riwayat-table-wrap{max-height:60vh}
+.riwayat-periode{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.riwayat-periode label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#334155}
+.riwayat-periode select,.riwayat-periode input{width:auto;height:40px;box-sizing:border-box;margin:0;padding:0 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit;box-shadow:none}
 
 /* Riwayat SPJ pas satu layar: tabel scroll di dalam kotak, jadi scrollbar horizontal selalu terlihat di bawah layar */
 @media screen{
@@ -1889,8 +1892,23 @@ th{height:26px}
       <div>
         <h2>Riwayat Data SPJ</h2>
         <div class="riwayat-sub">RDF Plant Jakarta - Dinas Lingkungan Hidup DKI Jakarta</div>
+        <div class="riwayat-sub"><b id="riwayatKeterangan"></b></div>
       </div>
       <div class="riwayat-header-actions">
+        <div class="riwayat-periode">
+          <label>Periode
+            <select id="riwayatPeriode" onchange="renderRiwayatTable()">
+              <option value="semua">Semua</option>
+              <option value="hari">Hari ini</option>
+              <option value="kemarin">Kemarin</option>
+              <option value="7hari">7 hari terakhir</option>
+              <option value="bulan">Bulan ini</option>
+              <option value="bulanlalu">Bulan lalu</option>
+              <option value="pilih">Pilih tanggal</option>
+            </select></label>
+          <label>Dari <input type="date" id="riwayatDari" onchange="pilihRentangRiwayat()"></label>
+          <label>Sampai <input type="date" id="riwayatSampai" onchange="pilihRentangRiwayat()"></label>
+        </div>
         <button type="button" class="riwayat-btn riwayat-btn-print" onclick="window.print()">🖨 Cetak Riwayat</button>
         <button type="button" class="popup-btn popup-btn-secondary" onclick="tutupRiwayat()">🏠 Kembali ke Beranda</button>
       </div>
@@ -2775,11 +2793,20 @@ function tutupRiwayat(){
 }
 
 function renderRiwayatTable(){
-  const database = getDatabase();
+  const semua = getDatabase();
   const tbody = document.getElementById('riwayatTbody');
 
+  // Periode menyaring tabel di layar sekaligus hasil Cetak Riwayat (menurut tanggal SPJ)
+  const [dari, sampai] = rentangMonitor('riwayat');
+  const tanggal = d => d.tanggalInput || (waktuDariIdSPJ(d.id) ? tanggalWIB(waktuDariIdSPJ(d.id)) : '');
+  const database = dari ? semua.filter(d => tanggal(d) >= dari && tanggal(d) <= sampai) : semua;
+  const teks = t => new Date(t + 'T12:00:00+07:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA_WIB });
+  document.getElementById('riwayatKeterangan').textContent = 'Periode: '
+    + (!dari ? 'Semua' : dari === sampai ? teks(dari) : teks(dari) + ' - ' + teks(sampai)) + ' (' + database.length + ' SPJ)'
+    + (dari && dari < batasArsipSpj() ? ' - SPJ lebih dari 3 bulan ada di arsip' : '');
+
   if(database.length === 0){
-    tbody.innerHTML = '<tr><td colspan="19" style="padding:22px;text-align:center;">Belum ada data SPJ yang tersimpan.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="19" style="padding:22px;text-align:center;">' + (semua.length ? 'Tidak ada SPJ pada periode ini.' : 'Belum ada data SPJ yang tersimpan.') + '</td></tr>';
     return;
   }
 
@@ -3201,13 +3228,18 @@ function batasArsipSpj(){ // SPJ lebih lama dari ini sudah dipindah ke arsip (li
   d.setUTCMonth(d.getUTCMonth() - 3);
   return d.toISOString().slice(0, 10);
 }
+function pilihRentangRiwayat(){
+  document.getElementById('riwayatPeriode').value = 'pilih';
+  renderRiwayatTable();
+}
 function pilihRentangMonitor(){
   document.getElementById('monitorPeriode').value = 'pilih';
   renderMonitor();
 }
-function rentangMonitor(){
-  const elDari = document.getElementById('monitorDari'), elSampai = document.getElementById('monitorSampai');
-  const periode = document.getElementById('monitorPeriode').value, kini = tanggalISOHariIni();
+function rentangMonitor(awalan = 'monitor'){ // awalan id isian: 'monitor' atau 'riwayat'
+  const elDari = document.getElementById(awalan + 'Dari'), elSampai = document.getElementById(awalan + 'Sampai');
+  const periode = document.getElementById(awalan + 'Periode').value, kini = tanggalISOHariIni();
+  if(periode === 'semua'){ elDari.value = elSampai.value = ''; return ['', '']; }
   if(periode === 'pilih'){
     const a = elDari.value || elSampai.value || kini, b = elSampai.value || a;
     return a <= b ? [a, b] : [b, a];
