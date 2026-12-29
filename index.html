@@ -3184,6 +3184,9 @@ function rentangMonitor(){
 }
 
 let monitorFilter = 'SEMUA';
+// Compactor bukan dump truck: tidak tampil di Standby dan tidak dihitung sebagai truk terdaftar.
+// Yang punya SPJ terbuka tetap tampil di Sudah Berangkat supaya bisa ditandai kembali.
+const bukanCompactor = t => !/compactor|kompaktor/i.test(t.jenis || '');
 function renderMonitor(){
   const view = document.getElementById('monitorTabView');
   if(!view || view.style.display === 'none') return;
@@ -3197,7 +3200,7 @@ function renderMonitor(){
   const totalKg = hariIni.reduce((s, d) => s + angka(d.netto), 0);
   // Truk yang sedang berangkat (masih di luar), sama dengan daftar "Sudah Berangkat"
   const trukBerangkat = new Set(semua.filter(d => d.statusKendaraan === 'DI_LUAR').map(d => kunciNopol(d.nopol)).filter(Boolean));
-  const jumlahTerdaftar = getRFIDDatabase().length;
+  const jumlahTerdaftar = getRFIDDatabase().filter(bukanCompactor).length;
   const kembali = hariIni.filter(d => d.waktuKeluar && d.waktuKembali);
   const menitSelesai = kembali.reduce((s, d) => s + (new Date(d.waktuKembali) - new Date(d.waktuKeluar)) / 60000, 0);
   const berjalan = hariIni.filter(d => d.statusKendaraan === 'DI_LUAR' && d.waktuKeluar);
@@ -3253,6 +3256,7 @@ function renderMonitor(){
     .filter(d => d.statusKendaraan === 'DI_LUAR')
     .sort((a, b) => String(a.waktuKeluar).localeCompare(String(b.waktuKeluar)));
   const standby = rfidDb
+    .filter(bukanCompactor)
     .filter(t => !diLuar.some(d => samaNopol(d.nopol, t.nopol)))
     .map(t => {
       // Rit terakhir yang sudah kembali, untuk info "standby sejak"
