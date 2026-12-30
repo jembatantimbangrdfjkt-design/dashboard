@@ -766,6 +766,8 @@ th{height:26px}
 /* Petugas gerbang, satu siklus dengan truk: mengayun ke dalam selama truk masuk gerbang, lalu istirahat. */
 .lg-lengan-aba{transform:rotate(8deg);transform-origin:865px 373px;animation:lgAba 16s ease-in-out infinite}
 .lg-lengan-arah{transform-origin:875px 373px;animation:lgArah 16s ease-in-out infinite}
+/* Operator parkir: mengayun ke dalam saat palang terbuka dan truk lewat, lalu tangan turun. */
+.lg-lengan-masuk{transform:rotate(-95deg);transform-origin:875px 373px;animation:lgMasuk 16s ease-in-out infinite}
 .lg-tangan{animation:lgTap 2.6s ease-in-out infinite;transform-origin:1310px 745px}
 .lg-mata{animation:lgKedip 5s infinite;transform-box:fill-box;transform-origin:center}
 .lg-peci{display:none}:is(.season-ramadhan,.season-idulfitri) .lg-peci{display:block;animation:lgPeci 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -781,6 +783,7 @@ th{height:26px}
 @keyframes lgSinyal{0%,51%{opacity:0}53%{opacity:1}55%{opacity:.2}57%,61%{opacity:1}63%,100%{opacity:0}}
 @keyframes lgAba{0%,8%,16%,24%,100%{transform:rotate(95deg)}4%,12%,20%,28%{transform:rotate(180deg)}35%,92%{transform:rotate(8deg)}}
 @keyframes lgArah{0%,28%,100%{transform:rotate(-82deg)}35%,92%{transform:rotate(-8deg)}}
+@keyframes lgMasuk{0%,60%,97%,100%{transform:rotate(-6deg)}64%,72%,80%,88%{transform:rotate(-100deg)}68%,76%,84%,92%{transform:rotate(-45deg)}}
 @keyframes lgTap{0%,55%,100%{transform:none}70%{transform:rotate(-7deg)}85%{transform:rotate(3deg)}}
 @keyframes lgKedip{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
 /* HP dan layar tegak: teks di atas, maskot di bawah. */
@@ -1156,8 +1159,8 @@ th{height:26px}
 <g transform="translate(-28)"><path class="lg-api" d="M834 74q-22-12-10-32 6-8 6-20 18 12 17 28 5 14-13 24z" fill="#ffc647"/></g>
 <g stroke="#fff" stroke-width="5"><path d="M96 332v88M124 332v88M152 332v88M204 332v88M232 332v88M260 332v88M378 220v200M395 210v210M412 220v200"/><path d="M458 254h26M458 272h26M458 290h26M458 308h26M520 226h28M520 244h28M520 262h28M520 280h28M520 298h28"/></g>
 </g><path d="M0 350h2400v70H0z" fill="#e2e8eb"/>
-<!-- Kawasan RDF: cerobong, pipa, hanggar -->
-<g stroke="#a9b7be" stroke-width="3" fill="none"><path d="M36 404V206M56 404V206M36 206h20M36 230l20 24-20 24 20 24-20 24 20 24-20 24 20 24M56 230l-20 24 20 24-20 24 20 24-20 24 20 24-20 24"/></g><path d="M41 200h10v204H41z" fill="#a9b7be"/>
+<!-- Kawasan RDF: cerobong, pipa, hanggar. Digeser ke kiri supaya ada tempat untuk operator parkir setelah palang --><g transform="translate(-90)">
+<g transform="translate(94)"><g stroke="#a9b7be" stroke-width="3" fill="none"><path d="M36 404V206M56 404V206M36 206h20M36 230l20 24-20 24 20 24-20 24 20 24-20 24 20 24M56 230l-20 24 20 24-20 24 20 24-20 24 20 24-20 24"/></g><path d="M41 200h10v204H41z" fill="#a9b7be"/></g>
 <path d="M78 404V318Q270 214 486 318V404z" fill="#cdd7db"/><path d="M140 292v30M200 272v50M260 264v58M320 268v54M380 281v41M436 299v23" stroke="#fff" stroke-width="4"/>
 <path d="M66 396V318q0-20 20-20h16q14 0 14 14v20" fill="none" stroke="#dfe6e9" stroke-width="13"/>
 <path d="M100 404V328q0-14 14-14h366q14 0 14 14v76z" fill="#dfe6e9"/><path d="M100 330h394v74H100z" fill="#8d9da5"/><path d="M100 330h394v4H100z" fill="#d8533a"/>
@@ -1170,16 +1173,22 @@ th{height:26px}
 <path d="M0 404h2400v16H0z" fill="#a9b7be"/>
 <!-- palang dan pembaca RFID di ujung timbangan 1 --><g class="lg-palang"><path d="M1047 371h63v6h-63z" fill="#fff"/><path d="M1056 371h11v6h-11zM1078 371h11v6h-11zM1099 371h11v6h-11z" fill="#cf3b1b"/></g><path d="M1040 362h13v42h-13z" fill="#2b3338"/><circle class="lg-lampu" cx="1046.5" cy="369" r="4" fill="#ff5b3d"/>
 <g class="lg-sinyal" fill="none" stroke="#1c8038" stroke-width="3" stroke-linecap="round"><path d="M1024 355q-5 5 0 11"/><path d="M1016 352q-8 8 0 16"/></g>
-<!-- satpam pengarah truk (kemeja krem, celana cokelat tua): digambar sebelum truk supaya truk lewat di depannya -->
+<!-- satpam pengarah truk (helm safety putih, kemeja krem, celana cokelat tua): digambar sebelum truk supaya truk lewat di depannya -->
 <g class="lg-petugas" transform="translate(-210.8 -80.8) scale(1.2)"><path d="M867 386v15M873 386v15" stroke="#4a3426" stroke-width="5"/><path d="M862 402h7M869 402h7" stroke="#1d2529" stroke-width="4" stroke-linecap="round"/>
 <g class="lg-lengan-arah"><path d="M875 373v11" stroke="#cfb27a" stroke-width="4.5" stroke-linecap="round"/><circle cx="875" cy="387" r="2.4" fill="#e0a27c"/></g>
 <rect x="862.5" y="369" width="15" height="19" rx="4" fill="#e6cf9c"/><path d="M867.5 369l2.5 3.5 2.5-3.5z" fill="#4a3426"/><path d="M870 373v11" stroke="#b99a60" stroke-width=".8"/><path d="M864.5 375h3.5" stroke="#4a3426" stroke-width="1.4"/><circle cx="874" cy="375.5" r="1.5" fill="#f0b429"/><path d="M862.5 385h15v3h-15z" fill="#1d2529"/><path d="M868.5 385h3v3h-3z" fill="#f0b429"/>
-<circle cx="870" cy="362" r="5.5" fill="#e0a27c"/><circle cx="867" cy="362.5" r=".9" fill="#1d2529"/><path d="M864.5 360v-3q-1.5-3.5 5-4 7 0 7 3.5l-.7 3.5z" fill="#4a3426"/><path d="M861 360.3h7" stroke="#1d2529" stroke-width="1.8" stroke-linecap="round"/><circle cx="867" cy="356.5" r="1.3" fill="#f0b429"/>
+<circle cx="870" cy="362" r="5.5" fill="#e0a27c"/><circle cx="867" cy="362.5" r=".9" fill="#1d2529"/><path d="M873.5 360.5q.5 4-2.5 6.5" fill="none" stroke="#48545a" stroke-width=".8"/><path d="M863.3 360q0-8.2 6.9-8.2t6.9 8.2z" fill="#fff" stroke="#8d9da5" stroke-width=".7"/><path d="M868.7 352.2q1.5-.9 3 0v5.3h-3z" fill="#dfe6e9"/><path d="M861 360.2h16.4" stroke="#8d9da5" stroke-width="2.6" stroke-linecap="round"/><path d="M861 360h16.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
 <g class="lg-lengan-aba"><path d="M865 387v11" stroke="#ff3b1f" stroke-width="3.2" stroke-linecap="round"/><path d="M865 373v11" stroke="#cfb27a" stroke-width="4.5" stroke-linecap="round"/><circle cx="865" cy="386" r="2.4" fill="#e0a27c"/></g></g>
+<!-- operator tim parkir setelah palang timbangan (helm safety kuning, rompi hijau, kemeja biru tua): mengarahkan truk ke dalam -->
+<g class="lg-parkir" transform="translate(110 -80.8) scale(1.2)"><path d="M867 386v15M873 386v15" stroke="#3a4650" stroke-width="5"/><path d="M862 402h7M869 402h7" stroke="#1d2529" stroke-width="4" stroke-linecap="round"/>
+<rect x="862.5" y="369" width="15" height="19" rx="4" fill="#24468c"/><path d="M864.5 369.5h3l2.5 4 2.5-4h3v18.5h-11z" fill="#a6d92f"/><path d="M870 373.5V388" stroke="#6f9a17" stroke-width=".8"/><path d="M864.5 380h11M864.5 384.5h11" stroke="#fff" stroke-width="1.6"/>
+<path d="M865 373v11" stroke="#1a356d" stroke-width="4.5" stroke-linecap="round"/><circle cx="865" cy="386" r="2.4" fill="#d9a07a"/>
+<circle cx="870" cy="362" r="5.5" fill="#d9a07a"/><circle cx="867" cy="362.5" r=".9" fill="#1d2529"/><path d="M873.5 360.5q.5 4-2.5 6.5" fill="none" stroke="#48545a" stroke-width=".8"/><path d="M863.3 360q0-8.2 6.9-8.2t6.9 8.2z" fill="#ffc61a" stroke="#b98200" stroke-width=".7"/><path d="M868.7 352.2q1.5-.9 3 0v5.3h-3z" fill="#e5a800"/><path d="M861 360.2h16.4" stroke="#b98200" stroke-width="2.6" stroke-linecap="round"/><path d="M861 360h16.4" stroke="#ffc61a" stroke-width="1.4" stroke-linecap="round"/>
+<g class="lg-lengan-masuk"><path d="M875 387v10" stroke="#1fb254" stroke-width="3.2" stroke-linecap="round"/><path d="M875 373v11" stroke="#1a356d" stroke-width="4.5" stroke-linecap="round"/><circle cx="875" cy="386" r="2.4" fill="#d9a07a"/></g></g>
 
 <g class="lg-truk"><path d="M520 398v-24q0-6 7-7 25-5 50 0 5 1 5 6v25z" fill="#24468c"/><path d="M585 398v-27h17q5 0 7 5l5 11v11z" fill="#d8401f"/><path d="M594 375h8l5 10h-13z" fill="#e4f1f5"/><g fill="#1d2529"><circle cx="537" cy="400" r="7"/><circle cx="556" cy="400" r="7"/><circle cx="600" cy="400" r="7"/></g></g>
 <!-- tiang timbangan digambar setelah truk supaya truk terlihat masuk ke dalamnya -->
-<path transform="translate(-64)" d="M992 354h8v50h-8zM1092 354h8v50h-8zM1192 354h8v50h-8z" fill="#a9b7be"/>
+<path transform="translate(-64)" d="M992 354h8v50h-8zM1092 354h8v50h-8zM1192 354h8v50h-8z" fill="#a9b7be"/></g>
 </svg>
 <svg class="login-gambar" viewBox="0 0 1920 1080" aria-hidden="true">
 <defs><clipPath id="lgLingkar"><circle cx="1610" cy="540" r="700"/></clipPath><clipPath id="lgFoto"><path d="M880-200H1930V742L880 826z"/></clipPath></defs>
@@ -1211,7 +1220,7 @@ th{height:26px}
 <g transform="rotate(-9 1120 580)"><rect x="985" y="490" width="270" height="170" rx="18" fill="#fff"/><path d="M985 604h270v38q0 18-18 18h-234q-18 0-18-18z" fill="#1c8038"/><text x="1008" y="546" font-family="Plus Jakarta Sans,Segoe UI" font-weight="800" font-size="38" fill="#cf3b1b">RDF<tspan font-size="21" fill="#1c8038">JAKARTA</tspan></text><text x="1008" y="582" font-family="Plus Jakarta Sans,Segoe UI" font-weight="500" font-size="19" fill="#48545a">Kartu RFID</text><text x="1008" y="640" font-family="Consolas,monospace" font-size="21" fill="#fff">0001234567</text></g>
 <circle cx="1204" cy="656" r="25" fill="#d8401f"/></g>
 <!-- lembar SPJ -->
-<g transform="rotate(-5 1130 900)"><path d="M990 800h280v196l-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13z" fill="#d9ecff"/><g font-family="Consolas,monospace" font-size="21" fill="#1d2529"><text x="1012" y="840" font-weight="700">SURAT PERINTAH JALAN</text><path d="M1012 858h236" stroke="#8b979d" stroke-width="2" stroke-dasharray="6 5"/><text x="1012" y="892">Truk</text><text x="1248" y="892" text-anchor="end">B 1234 XYZ</text><text x="1012" y="926">Jam</text><text x="1248" y="926" text-anchor="end">07.30</text><text x="1012" y="960">Ritase</text><text x="1248" y="960" text-anchor="end">1</text></g></g>
+<g transform="translate(0 -26) rotate(-5 1130 900)"><path d="M990 800h280v196l-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13-14 13-14-13z" fill="#d9ecff"/><g font-family="Consolas,monospace" font-size="21" fill="#1d2529"><text x="1012" y="840" font-weight="700">SURAT PERINTAH JALAN</text><path d="M1012 858h236" stroke="#8b979d" stroke-width="2" stroke-dasharray="6 5"/><text x="1012" y="892">Truk</text><text x="1248" y="892" text-anchor="end">B 1234 XYZ</text><text x="1012" y="926">Jam</text><text x="1248" y="926" text-anchor="end">07.30</text><text x="1012" y="960">Ritase</text><text x="1248" y="960" text-anchor="end">1</text></g></g>
 </svg>
     <div class="season-lampu" aria-hidden="true"></div>
     <div class="login-merek">RDF<span>JAKARTA</span></div>
