@@ -901,12 +901,14 @@ th{height:26px}
 .riwayat-periode{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .riwayat-periode label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#334155}
 .riwayat-periode select,.riwayat-periode input{width:auto;height:40px;box-sizing:border-box;margin:0;padding:0 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font:inherit;box-shadow:none}
+.riwayat-filter select{max-width:190px}.riwayat-filter input{width:210px}
+.riwayat-filter .aktif{border-color:#2563eb;background:#eff6ff}
 
 /* Riwayat SPJ pas satu layar: tabel scroll di dalam kotak, jadi scrollbar horizontal selalu terlihat di bawah layar */
 @media screen{
   #riwayatOverlay{padding:16px;overflow:hidden}
   #riwayatOverlay .riwayat-box{max-width:1800px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:20px 22px}
-  #riwayatOverlay .riwayat-header{flex-shrink:0;margin-bottom:14px}
+  #riwayatOverlay .riwayat-header,#riwayatOverlay .riwayat-filter{flex-shrink:0;margin-bottom:14px}
   #riwayatOverlay .riwayat-table-wrap{flex:1;min-height:0}
   #riwayatOverlay .riwayat-table-wrap th{z-index:2}
 }
@@ -921,7 +923,7 @@ th{height:26px}
   #riwayatOverlay .riwayat-box{max-width:none;padding:0;border-radius:0;box-shadow:none;animation:none}
   #riwayatOverlay .riwayat-header{margin-bottom:8px}
   #riwayatOverlay .riwayat-logo{width:42px;height:42px;border-radius:0;box-shadow:none}
-  #riwayatOverlay .riwayat-header-actions,#riwayatOverlay tr > :last-child:not([colspan]){display:none}
+  #riwayatOverlay .riwayat-header-actions,#riwayatOverlay .riwayat-filter,#riwayatOverlay tr > :last-child:not([colspan]){display:none}
   #riwayatOverlay .riwayat-table-wrap{overflow:visible;border:0;border-radius:0}
   #riwayatOverlay table{width:100%;font-size:7.5px;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #riwayatOverlay th,#riwayatOverlay td{position:static;padding:3px 4px;font-size:7.5px;white-space:normal}
@@ -1946,6 +1948,18 @@ th{height:26px}
       </div>
     </div>
 
+    <!-- Pilihan tiap saringan diisi dari data SPJ (lihat FILTER_RIWAYAT) -->
+    <div class="riwayat-periode riwayat-filter" id="riwayatFilter">
+      <label>Tipe <select data-filter="tipe" onchange="renderRiwayatTable()"></select></label>
+      <label>Asal Produk <select data-filter="asal" onchange="renderRiwayatTable()"></select></label>
+      <label>Produk <select data-filter="produk" onchange="renderRiwayatTable()"></select></label>
+      <label>Tujuan <select data-filter="tujuan" onchange="renderRiwayatTable()"></select></label>
+      <label>No Polisi <select data-filter="nopol" onchange="renderRiwayatTable()"></select></label>
+      <label>Petugas <select data-filter="petugas" onchange="renderRiwayatTable()"></select></label>
+      <label>Cari <input type="search" id="riwayatCari" placeholder="Pengemudi, no pintu, dll." oninput="renderRiwayatTable()"></label>
+      <button type="button" class="popup-btn popup-btn-secondary" onclick="resetFilterRiwayat()">Reset Filter</button>
+    </div>
+
     <div class="riwayat-table-wrap">
       <table>
         <thead>
@@ -1959,6 +1973,7 @@ th{height:26px}
             <th>Jenis</th>
             <th>Pengemudi</th>
             <th>Ritasi</th>
+            <th>Asal Produk</th>
             <th>Lokasi / Tujuan</th>
             <th>Brutto</th>
             <th>Tarre</th>
@@ -2824,6 +2839,48 @@ function tutupRiwayat(){
   document.getElementById('riwayatOverlay').classList.remove('show');
 }
 
+// Saringan Riwayat SPJ: nama -> nilai yang disaring. Huruf besar/kecil dan spasi berlebih dianggap sama.
+const asalProdukSPJ = d => d.tipeSPJ === 'NON_PRODUK' ? '' : d.vol; // disimpan di kolom lama "vol"
+const FILTER_RIWAYAT = {
+  tipe: ['Tipe', d => d.tipeSPJ === 'NON_PRODUK' ? 'NON PRODUK' : 'PRODUK'],
+  asal: ['Asal Produk', asalProdukSPJ],
+  produk: ['Produk', d => d.tipeSPJ === 'NON_PRODUK' ? '' : d.keterangan],
+  tujuan: ['Tujuan', d => d.lokasi],
+  nopol: ['No Polisi', d => d.nopol],
+  petugas: ['Petugas', d => d.petugas]
+};
+const rapikanFilter = v => String(v ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+
+// Menyaring daftar SPJ dan memperbarui pilihan tiap saringan. Hasil: [daftar, teks saringan yang aktif]
+function saringRiwayat(daftar){
+  const aktif = [];
+  let hasil = daftar;
+  document.querySelectorAll('#riwayatFilter select').forEach(el => {
+    const [judul, ambil] = FILTER_RIWAYAT[el.dataset.filter], dipilih = el.value;
+    const nilai = [...new Set(daftar.map(d => rapikanFilter(ambil(d))).filter(Boolean).concat(dipilih || []))]
+      .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    const isi = '<option value="">Semua</option>' + nilai.map(v => `<option value="${escAdmin(v)}">${escAdmin(v)}</option>`).join('');
+    if(el.isiTerakhir !== isi){ el.innerHTML = el.isiTerakhir = isi; el.value = dipilih; } // tidak diganti bila sama, supaya pilihan yang sedang terbuka tidak tertutup
+    el.classList.toggle('aktif', !!dipilih);
+    if(!dipilih) return;
+    aktif.push(judul + ': ' + dipilih);
+    hasil = hasil.filter(d => rapikanFilter(ambil(d)) === dipilih);
+  });
+  const elCari = document.getElementById('riwayatCari'), cari = rapikanFilter(elCari.value);
+  elCari.classList.toggle('aktif', !!cari);
+  if(cari){
+    aktif.push('Cari: ' + cari);
+    hasil = hasil.filter(d => rapikanFilter([d.nopol, d.nopin, d.jenis, d.pengemudi, d.ritasi, asalProdukSPJ(d), d.lokasi,
+      d.tipeSPJ === 'NON_PRODUK' ? d.keteranganNonProduk : d.keterangan, d.petugas, d.mengetahui, d.tanggalSPJ].join(' ')).includes(cari));
+  }
+  return [hasil, aktif.join(' | ')];
+}
+function resetFilterRiwayat(){
+  document.querySelectorAll('#riwayatFilter select, #riwayatCari').forEach(el => { el.value = ''; });
+  document.getElementById('riwayatPeriode').value = 'semua';
+  renderRiwayatTable();
+}
+
 function renderRiwayatTable(){
   const semua = getDatabase();
   const tbody = document.getElementById('riwayatTbody');
@@ -2831,14 +2888,15 @@ function renderRiwayatTable(){
   // Periode menyaring tabel di layar sekaligus hasil Cetak Riwayat (menurut tanggal SPJ)
   const [dari, sampai] = rentangMonitor('riwayat');
   const tanggal = d => d.tanggalInput || (waktuDariIdSPJ(d.id) ? tanggalWIB(waktuDariIdSPJ(d.id)) : '');
-  const database = dari ? semua.filter(d => tanggal(d) >= dari && tanggal(d) <= sampai) : semua;
+  const [database, saringan] = saringRiwayat(dari ? semua.filter(d => tanggal(d) >= dari && tanggal(d) <= sampai) : semua);
   const teks = t => new Date(t + 'T12:00:00+07:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA_WIB });
   document.getElementById('riwayatKeterangan').textContent = 'Periode: '
     + (!dari ? 'Semua' : dari === sampai ? teks(dari) : teks(dari) + ' - ' + teks(sampai)) + ' (' + database.length + ' SPJ)'
+    + (saringan ? ' | ' + saringan : '')
     + (dari && dari < batasArsipSpj() ? ' - SPJ lebih dari 3 bulan ada di arsip' : '');
 
   if(database.length === 0){
-    tbody.innerHTML = '<tr><td colspan="19" style="padding:22px;text-align:center;">' + (semua.length ? 'Tidak ada SPJ pada periode ini.' : 'Belum ada data SPJ yang tersimpan.') + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="20" style="padding:22px;text-align:center;">' + (semua.length ? 'Tidak ada SPJ yang cocok dengan periode dan filter ini.' : 'Belum ada data SPJ yang tersimpan.') + '</td></tr>';
     return;
   }
 
@@ -2860,6 +2918,7 @@ function renderRiwayatTable(){
       <td>${d.jenis || '-'}</td>
       <td>${d.pengemudi || '-'}</td>
       <td>${d.ritasi || '-'}</td>
+      <td>${escAdmin(asalProdukSPJ(d) || '-')}</td>
       <td>${d.lokasi || ''}</td>
       <td>${d.brutto || '-'}</td>
       <td>${d.tarre || '-'}</td>
