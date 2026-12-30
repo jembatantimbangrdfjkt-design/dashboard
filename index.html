@@ -608,7 +608,7 @@ th{height:26px}
 @media print{
   body{background:white}
   body::before{display:none}
-  #sessionBar, .toolbar, .main-tabs, .baller-panel, .monitor-panel, .riwayat-terbaru, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
+  #sessionBar, .toolbar, .main-tabs, .baller-panel, #strukTabView, .monitor-panel, .riwayat-terbaru, .rfid-popup, .modal-popup, .riwayat-overlay{display:none !important;}
   .page{
     margin:0;
     width:210mm;
@@ -823,17 +823,10 @@ th{height:26px}
 #sessionBar button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 #sessionBar #quizTombol{background:#b45309}
 
-/* ===== Cetak label ===== */
-.label-tata{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start}
-.label-tata .baller-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
-.label-tata textarea{width:100%;box-sizing:border-box;min-height:140px;padding:12px 14px;border:1px solid rgba(255,255,255,.35);border-radius:14px;background:rgba(255,255,255,.94);color:#0f172a;font:16px/1.4 Arial,sans-serif;resize:vertical}
-.label-tata textarea:focus{outline:3px solid #60a5fa}
-.baller-panel .label-cek{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-size:14px;cursor:pointer}
-.baller-panel .label-cek input{width:20px;height:20px;margin:0;padding:0}
-#labelPratinjau{font:11px/1.2 Consolas,"Liberation Mono","Courier New",monospace;box-sizing:content-box;width:42ch;min-height:120px;padding:18px 14px;background:#fff;color:#000;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-#labelPratinjau img{display:block;width:40ch;margin:0 auto}
-#labelPratinjau div{white-space:pre;min-height:1.2em}
-@media(max-width:900px){.label-tata{grid-template-columns:minmax(0,1fr)}#labelPratinjau{justify-self:center}}
+/* ===== Cetak struk penimbangan: form seperti SPJ, pratinjau struk di kanan ===== */
+.struk-pasangan{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.toolbar .struk-label{color:#fff;font-size:12px;font-weight:bold;display:block;margin-bottom:4px}
+#strukPratinjau{position:relative;z-index:1;font:13px/1.3 Consolas,"Liberation Mono","Courier New",monospace;box-sizing:content-box;width:33ch;margin:20px auto 28px;padding:22px 18px;background:#fff;color:#000;box-shadow:0 12px 40px rgba(0,0,0,.45);white-space:pre}
 
 /* ===== Menu samping: layar lebar saja. Di layar lebih sempit & HP tetap bar sapaan + tab di atas ===== */
 .menu-merek,.menu-judul,.main-tab svg,.tombol-menu svg,.main-tab.menu-riwayat{display:none}
@@ -937,9 +930,10 @@ th{height:26px}
 
 /* ================= SPJ: FORM KIRI, PRATINJAU KANAN (layar lebar saja; cetak tidak berubah) ================= */
 @media screen and (min-width:1200px){
-  #spjTabView{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;width:min(1640px,97%);margin:0 auto}
-  #spjTabView > .toolbar{width:auto;margin:20px 0 28px}
+  #spjTabView,#strukTabView{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;width:min(1640px,97%);margin:0 auto}
+  #spjTabView > .toolbar,#strukTabView > .toolbar{width:auto;margin:20px 0 28px}
   #spjTabView > .page{zoom:.72;margin:28px 0;position:sticky;top:12px}
+  #strukPratinjau{position:sticky;top:12px;margin:20px 0 28px}
 }
 @media screen and (min-width:1200px) and (max-width:1439px){
   #spjTabView > .page{zoom:.52}
@@ -1257,7 +1251,7 @@ th{height:26px}
   <button type="button" class="main-tab active" id="tabMonitor" onclick="switchMainTab('MONITOR')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19a9 9 0 1 1 16 0zM12 15l4-5"/></svg>Monitoring Harian</button>
   <button type="button" class="main-tab" id="tabSPJ" onclick="switchMainTab('SPJ')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Surat Perintah Jalan</button>
   <button type="button" class="main-tab" id="tabBaller" onclick="switchMainTab('BALLER')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/></svg>Penimbangan Baller</button>
-  <button type="button" class="main-tab" id="tabLabel" onclick="switchMainTab('LABEL')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/></svg>Cetak Label</button>
+  <button type="button" class="main-tab" id="tabStruk" onclick="switchMainTab('STRUK')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Cetak Struk</button>
   <button type="button" class="main-tab menu-riwayat" onclick="lihatRiwayat()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/></svg>Riwayat SPJ</button>
 </div>
 </div>
@@ -1577,40 +1571,69 @@ th{height:26px}
     <button type="button" class="baller-print" onclick="simpanDanCetakBaller()">Simpan & Cetak Struk Baller</button>
   </div>
 </section>
-<!-- TAB CETAK LABEL: teks bebas ke printer thermal timbangan, tidak disimpan ke server -->
-<section class="baller-panel" id="labelTabView" style="display:none;">
-  <h2>Cetak Label</h2>
-  <p class="baller-help">Langsung ke printer thermal di timbangan. Ukuran huruf menyesuaikan sendiri dengan panjang tulisan.</p>
-  <div class="label-tata">
+<!-- TAB CETAK STRUK PENIMBANGAN (KELUAR): dicetak saja, tidak disimpan ke server -->
+<div id="strukTabView" style="display:none;">
+<div class="toolbar" id="strukForm" oninput="perbaruiStruk()">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:15px;">
+    <img src="png/logo_RDF-.png" style="width:120px;height:auto;object-fit:contain;" alt="Logo RDF">
     <div>
-      <label for="labelJudul">Judul</label>
-      <input id="labelJudul" maxlength="80" placeholder="Contoh: RAK A-01" oninput="perbaruiLabel()">
-      <label for="labelIsi" style="margin-top:12px">Isi label</label>
-      <textarea id="labelIsi" maxlength="600" placeholder="Boleh lebih dari satu baris" oninput="perbaruiLabel()"></textarea>
-      <div class="baller-grid">
-        <div><label for="labelPrinter">Printer</label><select id="labelPrinter">
-          <option value="">Pilih printer</option>
-          <option value="1">Timbangan 1</option>
-          <option value="2">Timbangan 2</option>
-          <option value="3">Timbangan 3</option>
-          <option value="4">Timbangan 4</option>
-        </select></div>
-        <div><label for="labelJumlah">Jumlah label</label><input id="labelJumlah" type="number" min="1" max="20" value="1"></div>
-      </div>
-      <div class="baller-grid">
-        <div><label for="labelBarcode">Barcode</label><select id="labelBarcode" onchange="perbaruiLabel()">
-          <option value="tanggal">Tanggal</option>
-          <option value="bulan">Periode bulan</option>
-          <option value="">Tanpa barcode</option>
-        </select></div>
-        <div><label for="labelTanggal">Tanggal barcode</label><input id="labelTanggal" type="date" onchange="perbaruiLabel()"></div>
-      </div>
-      <label class="label-cek"><input type="checkbox" id="labelLogo" checked onchange="perbaruiLabel()">Tampilkan logo RDF Jakarta</label>
-      <div class="baller-actions"><button type="button" class="baller-print" id="labelTombol" onclick="cetakLabel()">Cetak Label</button></div>
+      <div style="background:linear-gradient(90deg,#ffffff,#dbeafe,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:26px;font-weight:800;">Struk Penimbangan RDF Jakarta</div>
+      <div style="color:rgba(255,255,255,.85);font-size:13px;margin-top:2px;">Struk Penimbangan Sampah (Keluar)</div>
     </div>
-    <div id="labelPratinjau" aria-label="Pratinjau label"></div>
   </div>
-</section>
+  <div class="form-grid-fix">
+    <div class="form-column">
+      <div class="form-column-title">🚚 Data Kendaraan & Penugasan</div>
+      <input id="strukRfid" placeholder="Tap RFID Truck di sini" aria-label="Tap RFID Truck" autocomplete="off">
+      <input id="strukNo" placeholder="Nomor Struk" aria-label="Nomor Struk" maxlength="20" autocomplete="off">
+      <input id="strukNopol" placeholder="Nomor Truk / Polisi (ketik untuk melihat referensi)" aria-label="Nomor Truk" list="nopolList" maxlength="20" autocomplete="off">
+      <input id="strukNopin" placeholder="Nomor Pintu" aria-label="Nomor Pintu" maxlength="20" autocomplete="off">
+      <input id="strukPenugasan" placeholder="Penugasan (contoh: Pademangan)" aria-label="Penugasan" maxlength="60">
+      <select id="strukWilayah" aria-label="Wilayah">
+        <option value="">📍 Pilih Wilayah</option>
+        <option>Jakarta Pusat</option>
+        <option>Jakarta Utara</option>
+        <option>Jakarta Barat</option>
+        <option>Jakarta Selatan</option>
+        <option>Jakarta Timur</option>
+        <option>Kepulauan Seribu</option>
+      </select>
+      <input id="strukProduk" placeholder="Produk (contoh: TPS 3R)" aria-label="Produk" maxlength="60">
+      <input id="strukLine" placeholder="Line (contoh: Line 3)" aria-label="Line" maxlength="30">
+    </div>
+    <div class="form-column">
+      <div class="form-column-title">⚖️ Data Penimbangan</div>
+      <span class="struk-label">Masuk (tanggal & jam):</span>
+      <div class="struk-pasangan">
+        <input type="date" id="strukTglMasuk" aria-label="Tanggal masuk">
+        <input type="time" step="1" id="strukJamMasuk" aria-label="Jam masuk">
+      </div>
+      <span class="struk-label">Keluar (tanggal & jam):</span>
+      <div class="struk-pasangan">
+        <input type="date" id="strukTglKeluar" aria-label="Tanggal keluar">
+        <input type="time" step="1" id="strukJamKeluar" aria-label="Jam keluar">
+      </div>
+      <input type="number" min="1" step="1" id="strukBeratMasuk" placeholder="Berat Masuk (KG)" aria-label="Berat Masuk (KG)">
+      <input type="number" min="1" step="1" id="strukBeratKeluar" placeholder="Berat Keluar (KG)" aria-label="Berat Keluar (KG)">
+      <input id="strukNetto" placeholder="Berat Nett Otomatis" aria-label="Berat Nett" readonly>
+      <input id="strukPetugas" placeholder="Nama Petugas (otomatis dari login RFID)" aria-label="Petugas" readonly>
+      <select id="strukPrinter" aria-label="Printer">
+        <option value="">🖨 Jendela cetak Windows</option>
+        <option value="usb">TM-U220 (USB komputer ini)</option>
+        <option value="1">Thermal Timbangan 1</option>
+        <option value="2">Thermal Timbangan 2</option>
+        <option value="3">Thermal Timbangan 3</option>
+        <option value="4">Thermal Timbangan 4</option>
+      </select>
+    </div>
+  </div>
+  <div class="action-buttons">
+    <button class="btn-reset btn-action" type="button" onclick="resetStruk()">🔄 Reset</button>
+    <button class="btn-print btn-action" type="button" id="strukTombol" onclick="cetakStrukTimbang()">🖨 Cetak Struk</button>
+  </div>
+</div>
+<div id="strukPratinjau" aria-label="Pratinjau struk"></div>
+</div>
 <!-- TAB MONITORING HARIAN: rekap per hari + kendaraan yang sedang di luar -->
 <section class="monitor-panel" id="monitorTabView" style="display:none;">
   <div class="monitor-head">
@@ -2880,16 +2903,16 @@ function resetForm(){
   petugasAsliEdit = null;
   document.getElementById('btnUpdate').style.display = 'none';
 
-  document.querySelectorAll('.toolbar input').forEach(input => {
+  document.querySelectorAll('#spjTabView .toolbar input').forEach(input => {
     if(input.id !== 'ttdPetugas') input.value = '';
   });
   if(currentEmployee) document.getElementById('ttdPetugas').value=currentEmployee.nama;
 
-  document.querySelectorAll('.toolbar textarea').forEach(textarea => {
+  document.querySelectorAll('#spjTabView .toolbar textarea').forEach(textarea => {
     textarea.value = '';
   });
 
-  document.querySelectorAll('.toolbar select').forEach(select => {
+  document.querySelectorAll('#spjTabView .toolbar select').forEach(select => {
     select.selectedIndex = 0;
   });
 
@@ -3039,131 +3062,155 @@ function switchMainTab(tab){
   const tabs = {
     SPJ: ['spjTabView', 'tabSPJ'],
     BALLER: ['ballerTabView', 'tabBaller'],
-    LABEL: ['labelTabView', 'tabLabel'],
+    STRUK: ['strukTabView', 'tabStruk'],
     MONITOR: ['monitorTabView', 'tabMonitor']
   };
   Object.entries(tabs).forEach(([key, [viewId, btnId]]) => {
     document.getElementById(viewId).style.display = key === tab ? '' : 'none'; // '' = ikuti CSS (SPJ memakai grid)
     document.getElementById(btnId).classList.toggle('active', key === tab);
   });
-  document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' || tab === 'LABEL' ? 'none' : ''; // khusus SPJ
-  if(tab === 'LABEL') perbaruiLabel();
+  document.getElementById('riwayatTerbaru').style.display = tab === 'BALLER' || tab === 'STRUK' ? 'none' : ''; // khusus SPJ
+  if(tab === 'STRUK') perbaruiStruk();
   if(tab === 'MONITOR'){ renderMonitor(); renderQuizHasil(); }
 }
 
-// ================= CETAK LABEL (printer thermal timbangan, kertas 80 mm) =================
-const PRINTER_LABEL_KEY = 'printerLabel_RDF';
-const KOLOM_LABEL = 42; // karakter ukuran normal per baris; huruf N kali lebih besar muat 42/N
-// png/logo_RDF-.png sebagai bitmap 1 bit untuk printer: 60 byte per baris, 85 baris titik
-const LOGO_LABEL = { teks: '', tengah: true, lebar: 60, gambar: 'AAAAAQAAAAAAAAAAAAAAAwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAADAAAAAAAAAAAhoeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAADgAAAAAAAAAEhAYEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAABAAAAAAAAAAGhIcEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAABCAAAAAAAAGHhIcMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOAAABiAAAAAAAAIHxsQIHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8OAAABmMAAAAAAAICw4YIMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+MAAAB8eAAAAAAAPCQQcYJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfMAAAD4cAAAAAAMECAAAcZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPMAAADw4AAAAAAaGAAAAATDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQHsACADw4AAAAAAbDgAAAAaCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4DsAfgDg4AAAAAAPCAAAAAOEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8B/4Dh4EAAAAAGAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0P//nB4OAAAAAGAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZ2P//nB58AAAAADAAAAAAAYBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAP2P//jB/4AAAAAAAAAAAAAMHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfADyP9/jB/8QAAAgAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwA6P9/jB//wAABgAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOfAaP9/jB/g4AABgAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGB+aP9/jB8AAAAAYAAAAAAAAAMAAAB///AAAA//8AAAAP///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAfOP5/jDwAAAAAMAAAAAAAAAIAAAD///+AAB///4AAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAPuP6/jngAGAAAGAAAAAAAAAAAAAD////gAB////AAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgHuP//jvAP8AAAAAAAAAAAAAAAAAD////4AB////wAAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDwDvP//j+AfxAAMAAAAAAAAAAAAAAD////8AB////8AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/4D/P//j8B4DAAHAAAAAAAAAAAAAAD////+AB////+AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+B2P//D4DwGAABwAAAD//wAAAAAAD/////AB/////AAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//2D/8DwHgeAAAQAAAH//4AAAAAAD/////AB/////gAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//yAfwHwP/8gAAAAAAP//4AAAAAAD/////gB/////wAf////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/7AGAP/4PxwA4AAAAP//4////wAD/8D//gB/////4Af///+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB9gAAf/AADwAPAAAAf//z////wAD/4A//gB/8D//8Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAA/wAA/4AAPAB/AAAAf//z////gAD/4Af/wB/8Af/8Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/4AB/+AB/wAA/wBwAAAA/7/n////AAD/4AP/wB/8AP/+Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4f//wH/8AD/4AeAA8A/x/n////AAD/4AP/wB/8AD//Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////4AAAB+B/x/v///+AAD/4AP/wB/8AB//Af/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////D/+H////4AAAB+B/j/P///8AAD/4AP/wB/8AB//gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwB//wD/+AD///AAAAD+D/v/f///4AAD/4AP/wB/8AA//gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAD4AD/D/f+f4f4AAAD/4AP/wB/8AAf/gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/+AAAAAAAMAH+H/f+/4/4AAAD/4AP/wB/8AAf/gf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/8AAAAAAAGAH+H+/8/w/wAAAD/4Af/gB/8AAP/wf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AP+P+/9/w/wAAAD/4A//gB/8AAP/wf///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAP8P9/5/h/gAAAD/4B//gB/8AAP/wf///8AH8AD+AA/gB/gAfwAH//gH///gB/AAAAAAAB/8AAAAAAAAAf8f9/7/h/gAAAD/////AB/8AAP/wf///8AH8AD/AA/gD/AAf4AH//wH///gB/gAAAAAAB/8AAAAAAAAAf4f5/z/D/AAAAD////+AB/8AAP/wf///8AH8AH/AA/gH+AA/4AH//8H///gD/gAAAAAAB/8AAAAAAAAA/4/7/3/D/AAAAD////+AB/8AAP/wf///8AH8AH/gA/gP8AA/8AH//8H///gD/wAD//4AD/+AH/wAAAAA/w/z/n+H+AAAAD////8AB/8AAP/wf///8AH8AH/gA/gf8AA/8AH//+H///gD/wAf///8D/+B////4AAB/w/3/v+H+AAAAD////4AB/8AAP/wf///8AH8AP/gA/g/4AB/8AH8P+D///AH/wA//gH////////8AAAB/h/n/P8P8AAAAD////gAB/8AAP/wf///8AH8AP/wA/g/wAB/+AH8D/AD+AAH/4A/8AB//////AH8AAAD/h/v/f8P8ADAAD///+AAB/8AAP/wf///8AH8Af/wA/h/gAD/+AH8D/AD+AAP/4APwAAf////4AAfwAAD/D/P+f4P4AB8AD///8AAB/8AAP/wf///8AH8Af/4A/j/AAD//AH8D/AD+AAP/8AHAAB/////wAADwAB////f+f4P4AAEAD///+AAB/8AAf/wf/AAAAH8Af/4A/n+AAD//AH8D/AD+AAP/8AOAAH/////4AAAAAH////f4/wPwAHEAD/5//AAB/8AAf/gf/AAAAH8A/v4A/v+AAH9/AH8D/AD+AAf3+AYfg4f//4//fwAAAP///+/4/gHwAD8AD/4//gAB/8AA//gf/AAAAH8A/n8A//8AAH8/gH8D+AD+AAfz+AB8fgf//4H///AAAf///+/x/gDgAAAAD/4//gAB/8AA//gf/AAAAH8B/n8A//4AAP8/gH8P+AD+AA/z+ADgOAeD/4B///wAAf///9/z/AAAAAAAD/4f/wAB/8AB//Af/AAAAH8B/D+A//wAAP4fwH//+AD+AA/h/AGAMA4D/8A+P/8AA////5///AAAAAAAD/4P/4AB/8AD//Af/AAAAH8B/D+A//wAAP4fwH//8AD+AA/h/AEA4BgD/+AQB+eAA////7//+AAAAfAAD/4H/8AB/8AH/+Af/AAAAH8D+D+A//4AAfwf4H//4AD+AB/B/gAfwBgH//AYAcCAB////z//+AAAARgAD/4D/+AB/8AP/+Af/AAAAH8D+B/A//8AAfwP4H//gAD+AB/A/gB8ADAH//gMAOAAAAAAAD//8AAAAYQAD/4D//AB/8A//8Af/AAAAH8H+B/A//+AA/wP4H//AAD+AD/A/gCAAGAH/74OAGAAAAAAAD//8AAAAPwAD/4B//AB/+P//8Af/AAAAH8H///g/v/AA///8H//gAD+AD///wAAAcAP/w+HACAAAAAAAB//4AAAABgAD/4A//gB/////4Af/AAAAH8H///g/n/gA///8H9/wAD+AD///wAAA8Af/wfzwDAAAAAAAA//wAAAAAAAD/4Af/wB/////wAf/AAAAH8P///g/j/wB///8H8/wAD+AH///4AwH8A//wP8DjAAAAYAAAAAAAAACAAAD/4Af/4B/////gAf/AAAAH8P///w/h/wB///+H8f4AD+AH///4A//4H//wH+AfAAAA8AAAAAAAAADwAAD/4AP/8B/////AAf/AAAYP8f///w/g/4D///+H8P8AD+AP///4AA/4///wH/AHgAAA0AAAAAAAAADeAAD/4AH/+B////+AAf/AAAf/8f///4/gf8D////H8P+AD+AP///8AA/5/7/4H/gBgAAG0AAAAAAAAABwAAD/4AD/+B////4AAf/AAA//4fwAP4/gP+D+AB/H8H/AD+AP4AH8AB47/R/4D8gAAAAGwAAAAAAAAAAwAAD/4AB//B////gAAf/AAA//4/wAP8/gP/H+AB/n8D/gD+Af4AH8ADg7+B/8D8AAAAADgAAAAAAAAA4YAAD/4AB//h///+AAAf/AAA//4/gAP8/gH/n8AA/n8B/gD+AfwAD+AAA78B78D8AAAAAAAQAAAAAAABsAAAD/4AA//x///wAAAf/AAA//x/gAH8/gD//8AA/n8B/wD+A/wAD+AAA58B4+B+AwAAAABwAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAf/h/AAH+/gB//4AA/38A/4D+A/wAD/AAA5mBwfA+AQAAAAHwAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAH+B/AAD+/gA//4AAfz8Af4B+A/gAB/AAB5GB4PgfAAAAAAPgAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABxCA4HwPgAAAAABBgAAAAAAcEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADiCA4HwH8AAAAADBgAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABiCAcD4D4AAAAACDMAAAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCAMD8BgAAAAAAH4AAAAAIeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGGAOB+AAAAAAAAF4wAAAAwNgAAAD////////////////////////////////////////////////+AAAAGAHB/AAAAAAAAIw4AAAIwEAAAAD////////////////////////////////////////////////+AAAAGAHB/AAAAAAAAAgsYAA4cAAAAAD////////////////////////////////////////////////+AAAAAADg8AAAAAAAABhoYSAIYAAAAAD////////////////////////////////////////////////+AAAAAADggAAAAAAAAAB44SAIJAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAADAoSAIPAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAACB4eAMEAAAAAD////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAAAB4SAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
-let labelSedangDicetak = false;
+// ================= CETAK STRUK PENIMBANGAN (KELUAR) =================
+const PRINTER_TIMBANG_KEY = 'printerStrukTimbang_RDF';
+const elStruk = nama => document.getElementById('struk' + nama);
+let strukSedangDicetak = false;
 
-// Ukuran terbesar yang muat dalam maksBaris tanpa memenggal kata. Hanya di ukuran terkecil kata panjang dipenggal.
-function pasangHuruf(teks, terbesar, maksBaris){
-  const paragraf = teks.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/×/g, 'x').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[^\x20-\x7e\n]/g, '?').split('\n').map(p => p.replace(/ +/g, ' ').trim());
-  for(let besar = terbesar; besar >= 1; besar--){
-    const lebar = besar === 1 ? 40 : Math.floor(KOLOM_LABEL / besar), baris = [];
-    let muat = true;
-    paragraf.forEach(p => {
-      let kini = '';
-      p.split(' ').forEach(kata => {
-        if(kata.length > lebar) muat = false;
-        if(kini && (kini + ' ' + kata).length > lebar){ baris.push(kini); kini = ''; }
-        kini = kini ? kini + ' ' + kata : kata;
-        while(kini.length > lebar){ baris.push(kini.slice(0, lebar)); kini = kini.slice(lebar); }
-      });
-      baris.push(kini);
+function dataStruk(){
+  const v = nama => elStruk(nama).value.trim();
+  return {
+    no: v('No'), nopol: v('Nopol').toUpperCase(), nopin: v('Nopin').toUpperCase(), penugasan: v('Penugasan'), wilayah: v('Wilayah'),
+    produk: v('Produk'), line: v('Line'), tglMasuk: v('TglMasuk'), jamMasuk: v('JamMasuk'), tglKeluar: v('TglKeluar'), jamKeluar: v('JamKeluar'),
+    masuk: Number(v('BeratMasuk')), keluar: Number(v('BeratKeluar')), petugas: currentEmployee?.nama || ''
+  };
+}
+// Susunan sama dengan struk timbangan: 33 karakter per baris, isi panjang dilanjutkan di bawah nilainya.
+function barisStrukTimbang(d){
+  const hasil = [];
+  const tulis = (teks = '') => hasil.push({ teks });
+  const tengah = teks => tulis(' '.repeat(Math.floor((LEBAR_STRUK - teks.length) / 2)) + teks);
+  const bidang = (nama, ...nilai) => {
+    const lebar = LEBAR_STRUK - 16;
+    let depan = nama.padEnd(14) + ': ';
+    nilai.filter((isi, i) => isi || i === 0).forEach(isi => {
+      let sisa = String(isi).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '?').replace(/ +/g, ' ').trim();
+      do{
+        let n = sisa.length <= lebar ? sisa.length : sisa.lastIndexOf(' ', lebar);
+        if(n <= 0) n = Math.min(lebar, sisa.length);
+        tulis((depan + sisa.slice(0, n)).trimEnd());
+        sisa = sisa.slice(n).trim();
+        depan = ' '.repeat(16);
+      }while(sisa);
     });
-    if(besar === 1 || (muat && baris.length <= maksBaris)) return baris.map(teks => ({ teks, tengah: true, besar }));
-  }
+  };
+  // Browser membuang detik jika :00
+  const jam = j => j && (j.length === 5 ? j + ':00' : j.slice(0, 8)).replace(/:/g, '.') + ' WIB';
+  const kg = n => n > 0 ? n + ' KG' : '';
+  tulis('No Struk : ' + d.no.replace(/[^\x20-\x7e]/g, '?'));
+  tulis();
+  tengah('Struk Penimbangan Sampah');
+  tengah('STRUK PENIMBANGAN (KELUAR)');
+  tengah('RDF Jakarta');
+  tulis();
+  bidang('No Truk', d.nopol);
+  bidang('No Pintu', d.nopin);
+  bidang('Penugasan', d.penugasan, d.wilayah && '(' + d.wilayah + ')');
+  bidang('Produk', d.produk);
+  bidang('Line', d.line);
+  bidang('Masuk', d.tglMasuk, jam(d.jamMasuk));
+  bidang('Keluar', d.tglKeluar, jam(d.jamKeluar));
+  bidang('Berat Masuk', kg(d.masuk));
+  bidang('Berat Keluar', kg(d.keluar));
+  bidang('Berat Nett', d.keluar > 0 ? kg(d.masuk - d.keluar) : '');
+  tulis();
+  bidang('Paraf Petugas', '');
+  for(let i = 0; i < 4; i++) tulis();
+  bidang('Petugas', d.petugas);
+  for(let i = 0; i < 7; i++) tulis(); // tempat cap
+  return hasil;
 }
-// Barcode Code 128 (set B), dikirim sebagai bitmap seperti logo. Tiap pola = lebar garis hitam/putih bergantian; urutan = nilai 0-106.
-const POLA_128 = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 '
-  + '223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 '
-  + '132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 '
-  + '312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 '
-  + '241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 '
-  + '411311 113141 114131 311141 411131 211412 211214 211232 2331112').split(' ');
-function barcodeLabel(isi){
-  const nilai = [104, ...[...isi].map(c => c.charCodeAt(0) - 32)]; // 104 = mulai set B
-  nilai.push(nilai.reduce((t, v, i) => t + v * (i || 1), 0) % 103, 106);
-  const garis = [...nilai.map(v => POLA_128[v]).join('')].map(Number);
-  const LEBAR = 60, TINGGI = 96, modul = garis.reduce((a, b) => a + b, 0), tebal = Math.min(4, Math.floor(LEBAR * 8 / modul));
-  const satu = new Uint8Array(LEBAR);
-  let x = Math.floor((LEBAR * 8 - modul * tebal) / 2);
-  garis.forEach((n, i) => { for(let k = 0; k < n * tebal; k++, x++) if(i % 2 === 0) satu[x >> 3] |= 128 >> (x & 7); });
-  return { teks: '', tengah: true, lebar: LEBAR, gambar: btoa(String.fromCharCode(...satu).repeat(TINGGI)) };
-}
-function isiBarcodeLabel(){ // 29-12-2026 atau 12-2026
-  const jenis = document.getElementById('labelBarcode').value, [t, b, h] = document.getElementById('labelTanggal').value.split('-');
-  return !jenis || !h ? '' : jenis === 'bulan' ? b + '-' + t : h + '-' + b + '-' + t;
-}
-function barisLabel(){
-  const judul = document.getElementById('labelJudul').value.trim(), isi = document.getElementById('labelIsi').value.trim();
-  const barcode = isiBarcodeLabel();
-  if(!judul && !isi && !barcode) return [];
-  const garis = { teks: '-'.repeat(40), tengah: true, besar: 1 };
-  return [
-    ...(document.getElementById('labelLogo').checked ? [LOGO_LABEL, garis] : []),
-    ...(judul ? pasangHuruf(judul, 6, 2) : []),
-    ...(judul && isi ? [garis] : []),
-    ...(isi ? pasangHuruf(isi, 3, isi.split('\n').length + 3) : []),
-    ...(barcode ? [...(judul || isi ? [garis] : []), { teks: '', tengah: true, besar: 1 }, barcodeLabel(barcode), { teks: barcode, tengah: true, besar: 2 }] : [])
-  ];
-}
-// Bitmap printer -> gambar untuk pratinjau, supaya yang terlihat sama dengan yang dicetak
-function gambarLabel({ gambar, lebar }){
-  const bit = atob(gambar), k = document.createElement('canvas');
-  k.width = lebar * 8; k.height = bit.length / lebar;
-  const x = k.getContext('2d');
-  for(let i = 0; i < bit.length * 8; i++) if(bit.charCodeAt(i >> 3) & (128 >> (i & 7))) x.fillRect(i % k.width, Math.floor(i / k.width), 1, 1);
-  return k.toDataURL();
-}
-function perbaruiLabel(){
-  const pilih = document.getElementById('labelPrinter');
-  if(!pilih.value) pilih.value = localStorage.getItem(PRINTER_LABEL_KEY) || '';
+function perbaruiStruk(){
   // Tanggal bawaan = hari ini dan ikut berganti hari, kecuali sudah diganti sendiri
-  const tanggal = document.getElementById('labelTanggal'), kini = tanggalISOHariIni();
-  if(!tanggal.value || tanggal.value === tanggal.dataset.otomatis) tanggal.dataset.otomatis = tanggal.value = kini;
-  document.getElementById('labelPratinjau').innerHTML = barisLabel()
-    .map(b => b.gambar ? `<img src="${gambarLabel(b)}" alt="">` : `<div style="font-size:${b.besar}em;text-align:center">${escapeHtmlBaller(b.teks)}</div>`).join('');
+  const kini = tanggalISOHariIni();
+  ['TglMasuk', 'TglKeluar'].forEach(nama => {
+    const t = elStruk(nama);
+    if(!t.value || t.value === t.dataset.otomatis) t.dataset.otomatis = t.value = kini;
+  });
+  const d = dataStruk();
+  elStruk('Netto').value = d.keluar > 0 && d.masuk > d.keluar ? d.masuk - d.keluar + ' KG' : '';
+  elStruk('Petugas').value = d.petugas;
+  elStruk('Pratinjau').textContent = barisStrukTimbang(d).map(b => b.teks).join('\n');
 }
-async function cetakLabel(){
-  if(labelSedangDicetak) return;
-  perbaruiLabel();
-  const baris = barisLabel(), printer = Number(document.getElementById('labelPrinter').value);
-  const jumlah = Number(document.getElementById('labelJumlah').value);
-  if(!baris.length){ showModal('Label Kosong', 'Isi judul atau isi label dulu.', 'warning'); return; }
-  if(!printer){ showModal('Pilih Printer', 'Pilih printer timbangan dulu.', 'warning'); return; }
-  if(!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 20){ showModal('Jumlah Label', 'Isi jumlah label dari 1 sampai 20.', 'warning'); return; }
-  localStorage.setItem(PRINTER_LABEL_KEY, printer);
-  const tombol = document.getElementById('labelTombol');
-  labelSedangDicetak = tombol.disabled = true;
-  let jadi = 0, hasil = { ok: true };
+function resetStruk(){
+  document.querySelectorAll('#strukForm input, #strukForm select').forEach(el => { if(el.id !== 'strukPrinter') el.value = ''; });
+  perbaruiStruk();
+}
+(function(){
+  const nopol = elStruk('Nopol'), rfid = elStruk('Rfid'), printer = elStruk('Printer');
+  const isiTruk = t => { nopol.value = t.nopol || ''; elStruk('Nopin').value = t.nopin || ''; perbaruiStruk(); };
+  rfid.addEventListener('change', () => {
+    const kode = rfid.value.trim();
+    rfid.value = '';
+    if(!kode) return;
+    const truk = getRFIDDatabase().find(t => t.rfid === kode);
+    if(truk) isiTruk(truk); else tampilPopupRFID();
+  });
+  nopol.addEventListener('focus', perbaruiSaranNopol);
+  nopol.addEventListener('input', () => {
+    const k = nopol.value.replace(/\s/g, '').toUpperCase();
+    const ref = k && daftarReferensiTruk().find(t => String(t.nopol).replace(/\s/g, '').toUpperCase() === k);
+    const pintu = ref?.nopin || nomorPintuMap[nopol.value.toUpperCase().trim()];
+    if(pintu) elStruk('Nopin').value = pintu;
+  });
+  printer.value = localStorage.getItem(PRINTER_TIMBANG_KEY) || '';
+  printer.addEventListener('change', () => localStorage.setItem(PRINTER_TIMBANG_KEY, printer.value));
+})();
+function salahStruk(d){ // '' = siap dicetak
+  const wajib = { no: 'Nomor Struk', nopol: 'Nomor Truk', nopin: 'Nomor Pintu', penugasan: 'Penugasan', produk: 'Produk', line: 'Line',
+    tglMasuk: 'Tanggal Masuk', jamMasuk: 'Jam Masuk', tglKeluar: 'Tanggal Keluar', jamKeluar: 'Jam Keluar', masuk: 'Berat Masuk', keluar: 'Berat Keluar' };
+  const kosong = Object.keys(wajib).filter(k => !d[k]).map(k => wajib[k]);
+  if(kosong.length) return 'Isi dulu: ' + kosong.join(', ') + '.';
+  if(![d.masuk, d.keluar].every(n => Number.isInteger(n) && n > 0)) return 'Berat diisi angka bulat dalam KG tanpa titik, contoh: 15210.';
+  if(d.masuk <= d.keluar) return 'Berat Masuk harus lebih besar dari Berat Keluar.';
+  if(new Date(d.tglKeluar + 'T' + d.jamKeluar) < new Date(d.tglMasuk + 'T' + d.jamMasuk)) return 'Waktu Keluar tidak boleh lebih awal dari waktu Masuk.';
+  return '';
+}
+async function cetakStrukTimbang(){
+  if(strukSedangDicetak) return;
+  if(!currentEmployee){ showModal('Akses Ditolak', 'Silakan login menggunakan ID Card RFID.', 'danger'); return; }
+  perbaruiStruk();
+  const d = dataStruk(), salah = salahStruk(d);
+  if(salah){ showModal('Periksa Isian', salah, 'warning'); return; }
+  const baris = barisStrukTimbang(d), pilihan = elStruk('Printer').value;
+  if(!pilihan){ jendelaStrukTimbang(baris, d.no); return; }
+  const nama = pilihan === 'usb' ? 'TM-U220' : 'Timbangan ' + pilihan;
+  const tombol = elStruk('Tombol'), teks = tombol.textContent;
+  let hasil;
+  strukSedangDicetak = tombol.disabled = true;
+  tombol.textContent = 'Mencetak...';
   try{
-    if(!window.cloudSync?.perantaraAktif()){
-      // Program di bawah versi 3 belum mengenal huruf besar dan logo
-      const status = await fetch('http://localhost:8124/status', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).catch(() => null);
-      if(status && !(status.versi >= 3)){
-        showModal('Perbarui Program Printer', 'Program printer di komputer ini versi lama dan belum bisa mencetak label. Pasang ulang programnya sekali, lalu coba lagi.', 'warning');
-        return;
-      }
-    }
-    while(jadi < jumlah){
-      tombol.textContent = 'Mencetak ' + (jadi + 1) + ' dari ' + jumlah + '...';
-      hasil = await kirimKePrinter(printer, baris);
-      if(!hasil.ok) break;
-      jadi++;
-    }
+    hasil = await kirimKePrinter(pilihan === 'usb' ? pilihan : Number(pilihan), baris);
   }finally{
-    labelSedangDicetak = tombol.disabled = false;
-    tombol.textContent = 'Cetak Label';
+    strukSedangDicetak = tombol.disabled = false;
+    tombol.textContent = teks;
   }
-  if(hasil.ok) showModal('Label Tercetak', jadi + ' label dicetak di printer Timbangan ' + printer + '.', 'success');
-  else showModal(hasil.mungkinTercetak ? 'Periksa Printer Dulu' : 'Label Belum Tercetak',
-    'Printer Timbangan ' + printer + ': ' + hasil.pesan + '. ' + jadi + ' dari ' + jumlah + ' label sudah tercetak.'
-    + (hasil.mungkinTercetak ? ' Satu label lagi mungkin sudah keluar, periksa kertasnya sebelum mencetak ulang.' : ''), 'warning');
+  if(hasil.ok){ showModal('Struk Tercetak', 'Struk No ' + d.no + ' dicetak di printer ' + nama + '.', 'success'); return; }
+  showModal(hasil.mungkinTercetak ? 'Periksa Printer Dulu' : 'Struk Belum Tercetak',
+    'Printer ' + nama + ': ' + hasil.pesan + '. ' + (hasil.mungkinTercetak ? 'Struk mungkin sudah keluar, periksa kertasnya. Jika belum keluar, cetak lewat jendela Windows?' : 'Cetak lewat jendela Windows?'),
+    'warning', () => jendelaStrukTimbang(baris, d.no));
+}
+function jendelaStrukTimbang(baris, no){
+  const popup = window.open('', '_blank', 'width=420,height=700');
+  if(!popup){ showModal('Pop-up Diblokir', 'Izinkan pop-up untuk situs ini, kemudian tekan tombol cetak kembali.', 'warning'); return; }
+  popup.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Struk Penimbangan ${escapeHtmlBaller(no)}</title>
+    <style>@page{margin:2mm 6.4mm}html,body{margin:0;background:#fff;color:#000}
+    pre{width:33ch;margin:0 auto;font:bold 12px/1.25 Consolas,"Courier New",monospace}</style></head>
+    <body><pre>${escapeHtmlBaller(baris.map(b => b.teks).join('\n'))}</pre>
+    <script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300)};<\/script></body></html>`);
+  popup.document.close();
 }
 
 // ================= MONITORING HARIAN & KENDARAAN DI LUAR =================
@@ -3952,6 +3999,7 @@ function tampilkanAplikasiSetelahLogin(){
 
   const ballerPetugas=document.getElementById('ballerPetugas');
   if(ballerPetugas){ ballerPetugas.value=currentEmployee.nama; ballerPetugas.readOnly=true; }
+  perbaruiStruk();
   setLoginStatus('Login berhasil. Selamat bekerja, '+currentEmployee.nama+'.','ok');
   quizPerbarui();
 }

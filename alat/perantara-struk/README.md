@@ -3,7 +3,7 @@
 Satu PC Linux yang menyala 24 jam meneruskan cetakan dari semua komputer dan HP ke printer thermal Timbangan 1-4.
 Komputer lain cukup membuka dashboard, tanpa memasang program.
 
-Yang lewat perantara: **label** dan struk baller dengan pilihan **Thermal Timbangan 1-4**.
+Yang lewat perantara: struk penimbangan dan struk baller dengan pilihan **Thermal Timbangan 1-4**.
 Struk baller ke **TM-U220 (USB komputer ini)** tetap memerlukan program di PC timbangan masing-masing:
 [panduannya di sini](https://jembatantimbangrdfjkt-design.github.io/dashboard/alat/printer-struk/).
 
@@ -31,7 +31,7 @@ Masukkan email dan password akun perantara. Password tidak terlihat saat diketik
 
 ## 3. Coba
 
-Dari komputer atau HP yang belum dipasangi program, buka dashboard > **Cetak Label**, pilih printer, lalu cetak satu label.
+Dari komputer atau HP yang belum dipasangi program, buka dashboard > **Cetak Struk**, pilih printer, lalu cetak satu struk.
 Jika muncul layar "Aktifkan Komputer Ini", pilih **Lewati sementara**.
 Perantara terbaca aktif paling lambat satu menit setelah dipasang.
 
