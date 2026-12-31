@@ -1,9 +1,9 @@
 # Quiz karyawan
 
 Popup quiz muncul setelah karyawan tap kartu dan hilang setelah jawabannya terkirim. Quiz ditutup 31 Desember 2026
-pukul 23.59 WIB. Ranking tampil di Monitoring Harian untuk semua karyawan mulai 1 Januari 2027.
+pukul 23.59 WIB. Ranking tampil di Monitoring Harian untuk semua karyawan mulai 31 Desember 2026 pukul 17.00 WIB, sebelum quiz ditutup.
 Mulai saat itu, tiap karyawan juga melihat popup nilainya sendiri satu kali, saat login pertama setelah nilainya keluar.
-Yang tidak mengisi quiz mendapat popup ucapan tanpa nilai, juga satu kali, sampai 31 Januari 2027.
+Yang tidak mengisi quiz mendapat popup ucapan tanpa nilai, juga satu kali, mulai 1 sampai 31 Januari 2027.
 
 Kerjakan langkah 1 dulu. Selama aturan database masih terbuka untuk umum, quiz tetap berjalan, tetapi siapa pun di
 internet bisa membaca dan mengubah jawaban, nilai, serta data dashboard lainnya.
@@ -27,8 +27,8 @@ Jangan menaruh file kunci di folder project: isi repository ini terbit di GitHub
 ## 3. Menilai
 
 - Pilihan ganda dinilai otomatis. Essay dinilai PIC lewat tombol **Nilai**; kunci tampil di bawah tiap jawaban.
-- Selesaikan penilaian sebelum 1 Januari 2027. Karyawan yang essay-nya belum dinilai tampil sebagai
-  "Menunggu penilaian", dan yang tidak mengisi tampil dengan nilai 0.
+- Nilai langsung terlihat karyawan begitu disimpan. Karyawan yang essay-nya belum dinilai tampil sebagai
+  "Menunggu penilaian", dan yang tidak mengisi tampil dengan nilai 0 setelah quiz ditutup.
 - **Buka Ulang** menghapus jawaban seorang karyawan agar ia bisa mengisi dari awal. Hanya tersedia sebelum quiz ditutup.
 - Siapa pun yang tahu PIN admin bisa melihat jawaban dan nilai. Ganti PIN bawaan di tab **Pengaturan** sebelum quiz dimulai.
 - PIN menjaga tampilan dashboard, bukan server: orang yang paham teknis di komputer petugas masih bisa membaca datanya.

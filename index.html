@@ -1702,7 +1702,7 @@ th{height:26px}
     </div>
   </div>
 
-  <!-- RANKING QUIZ: tampil mulai 1 Januari 2027 -->
+  <!-- RANKING QUIZ: tampil mulai QUIZ_UMUM -->
   <details class="quiz-grafik" id="quizHasil" open style="display:none">
     <summary>🏆 Ranking Quiz Karyawan</summary>
     <p>Quiz Operator Jembatan Timbang 2026, nilai 0 sampai 100</p>
@@ -4194,7 +4194,8 @@ async function hapusKaryawanRFID(id){
 // ================= QUIZ KARYAWAN =================
 // Popup muncul setelah tap kartu selama karyawan belum mengisi. Jawaban dan nilai dibuka PIC lewat Menu Admin (PIN).
 // Kunci jawaban TIDAK ditulis di sini karena halaman ini publik: PIC mengunggahnya lewat Menu Admin > Quiz.
-const QUIZ_TUTUP = Date.parse('2027-01-01T00:00:00+07:00'); // sekaligus waktu nilai diumumkan; sama dengan angka di firebase-rules.json
+const QUIZ_TUTUP = Date.parse('2027-01-01T00:00:00+07:00'); // sama dengan angka di firebase-rules.json
+const QUIZ_UMUM = Date.parse('2026-12-31T17:00:00+07:00'); // nilai diumumkan, lebih awal dari penutupan quiz
 const QUIZ_DURASI = 30 * 60000;
 const QUIZ_PIC = 'AHMAD RAFI'; // tidak ikut quiz karena memegang kunci jawaban
 const QUIZ_POIN_PG = 7.5;
@@ -4265,14 +4266,14 @@ function quizPerbarui(){
     quizKid = kid; quizLayar = ''; quizDitunda = false; quizCobaLagi = 0; quizNilaiDicek = false;
     elQuiz('quizOverlay').classList.remove('show');
   }
-  if(sekarangMs() >= QUIZ_TUTUP) window.quizSync?.pantauHasil();
+  if(sekarangMs() >= QUIZ_UMUM) window.quizSync?.pantauHasil();
   const belum = quizBelumDiisi();
   const sudahMulai = belum && !!quizData.mulai[quizKid];
   const buka = belum && (sekarangMs() < QUIZ_TUTUP || (sudahMulai && !!bacaDraf() && sekarangMs() < QUIZ_TUTUP + 120000));
   const tombol = elQuiz('quizTombol');
   tombol.style.display = buka ? '' : 'none';
   if(!belum && !quizMengirim && quizLayar && !['terkirim', 'nilai'].includes(quizLayar)) tutupQuiz(); // sudah diisi dari komputer lain
-  if(quizKid && !quizNilaiDicek && quizData.hasil && quizData.selesai && !quizLayar && !buka && sekarangMs() >= QUIZ_TUTUP){ quizNilaiDicek = true; tampilNilaiQuiz(); }
+  if(quizKid && !quizNilaiDicek && quizData.hasil && quizData.selesai && !quizLayar && !buka && sekarangMs() >= QUIZ_UMUM){ quizNilaiDicek = true; tampilNilaiQuiz(); }
   if(!buka) return;
   if(!quizLayar && !quizDitunda) bukaQuiz();
   if(!sudahMulai){ tombol.textContent = '📝 Isi Quiz'; return; }
@@ -4313,7 +4314,7 @@ function layarAwalQuiz(){
       <li>8 pilihan ganda dan 2 essay, nilai maksimal 100.</li>
       <li>Waktu <b>30 menit</b>, dihitung sejak tombol Mulai ditekan dan tidak bisa dijeda.</li>
       <li>Quiz hanya bisa dikirim satu kali.</li>
-      <li>Batas pengisian <b>31 Desember 2026 pukul 23.59 WIB</b>. Nilai diumumkan 1 Januari 2027.</li>
+      <li>Batas pengisian <b>31 Desember 2026 pukul 23.59 WIB</b>. Nilai tampil di dashboard setelah dinilai PIC.</li>
     </ul>
     <div class="quiz-aksi">
       <button type="button" class="admin-btn" id="quizMulai" onclick="mulaiQuiz()">Mulai Quiz</button>
@@ -4402,7 +4403,7 @@ async function kirimQuiz(otomatis){
   if(r.ok){
     tampilQuiz('terkirim', `
       <h2>✅ Jawaban Terkirim</h2>
-      <p style="font-size:15px;line-height:1.6">${otomatis ? 'Waktu habis, jadi jawaban Anda dikirim otomatis. ' : ''}Terima kasih, ${escAdmin(nama)}. Nilai diumumkan di dashboard pada 1 Januari 2027.</p>
+      <p style="font-size:15px;line-height:1.6">${otomatis ? 'Waktu habis, jadi jawaban Anda dikirim otomatis. ' : ''}Terima kasih, ${escAdmin(nama)}. Nilai tampil di dashboard setelah dinilai PIC.</p>
       <button type="button" class="admin-btn" onclick="tutupQuiz()">Tutup</button>`);
     return;
   }
@@ -4417,14 +4418,14 @@ function layarHabisQuiz(){
     <button type="button" class="admin-btn secondary" onclick="tundaQuiz()">Tutup</button>`);
 }
 
-// ----- Popup nilai: mulai 1 Januari 2027, sekali per karyawan saat login pertama setelah nilainya tersedia (yang libur melihatnya saat masuk) -----
+// ----- Popup nilai: mulai QUIZ_UMUM, sekali per karyawan saat login pertama setelah nilainya tersedia (yang libur melihatnya saat masuk) -----
 // Tanda "dilihat" disimpan di server supaya tidak muncul lagi di komputer lain; localStorage cadangan jika gagal terkirim.
-// Yang tidak mengisi quiz mendapat ucapan tanpa nilai, hanya sampai akhir Januari agar karyawan baru tidak ikut menerimanya.
+// Yang tidak mengisi quiz mendapat ucapan tanpa nilai setelah quiz ditutup, hanya sampai akhir Januari agar karyawan baru tidak ikut menerimanya.
 function tampilNilaiQuiz(){
   const h = quizData.hasil[quizKid], kunci = 'nilaiQuiz2026Dilihat_' + quizKid;
   if(h?.dilihat || localStorage.getItem(kunci)) return;
   const adaNilai = typeof h?.nilai === 'number';
-  if(!adaNilai && (quizData.selesai[quizKid] || namaPicQuiz(currentEmployee.nama) || sekarangMs() >= QUIZ_TUTUP + 31 * 86400000)) return;
+  if(!adaNilai && (quizData.selesai[quizKid] || namaPicQuiz(currentEmployee.nama) || sekarangMs() < QUIZ_TUTUP || sekarangMs() >= QUIZ_TUTUP + 31 * 86400000)) return;
   tampilQuiz('nilai', `
     <div style="text-align:center">
       ${adaNilai ? `<h2>Nilai Quiz Anda</h2>
@@ -4461,7 +4462,7 @@ function grafikQuiz(hasil){
   }).join('') + '</div>';
 }
 function renderQuizHasil(){
-  const tampil = !!quizData.hasil && !!quizData.selesai && sekarangMs() >= QUIZ_TUTUP;
+  const tampil = !!quizData.hasil && !!quizData.selesai && sekarangMs() >= QUIZ_UMUM;
   elQuiz('quizHasil').style.display = tampil ? '' : 'none';
   if(!tampil) return;
   const html = grafikQuiz(quizData.hasil);
@@ -4505,7 +4506,7 @@ function renderQuizAdmin(){
   Object.entries(quizPic.jawaban).forEach(([kid, j]) => { if(!semua.has(kid)) semua.set(kid, j.nama); });
   const terisi = Object.keys(quizPic.jawaban).length, dinilai = Object.keys(quizPic.nilai).length;
   isi.insertAdjacentHTML('beforeend', `
-    <p class="admin-note">Sudah mengisi: <b>${terisi} dari ${semua.size}</b>. Essay sudah dinilai: <b>${dinilai}</b>. Grafik terlihat oleh semua karyawan mulai 1 Januari 2027.</p>
+    <p class="admin-note">Sudah mengisi: <b>${terisi} dari ${semua.size}</b>. Essay sudah dinilai: <b>${dinilai}</b>. Grafik terlihat oleh semua karyawan mulai 31 Desember 2026 pukul 17.00 WIB.</p>
     <div class="riwayat-table-wrap"><table>
       <thead><tr><th>Nama</th><th>Jabatan</th><th>Tim</th><th>Status</th><th>Lama</th><th>PG</th><th>Essay</th><th>Total</th><th>Kategori</th><th>Aksi</th></tr></thead>
       <tbody>${[...semua].sort((a, b) => String(a[1]).localeCompare(String(b[1]))).map(([kid, nama]) => {
@@ -5575,7 +5576,7 @@ window.quizSync = {
     ['jawaban/' + kid]: { ...data, kirim: serverTimestamp() },
     ['selesai/' + kid]: serverTimestamp()
   })),
-  // Dipanggil script utama mulai 1 Januari 2027 00.00 WIB; jika gagal, dicoba lagi tiap menit.
+  // Dipanggil script utama mulai QUIZ_UMUM; jika gagal, dicoba lagi tiap menit.
   pantauHasil: () => {
     if(!online || Date.now() < hasilQuizDicoba) return;
     hasilQuizDicoba = Infinity;
