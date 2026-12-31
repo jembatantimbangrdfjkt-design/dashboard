@@ -1327,6 +1327,12 @@ th{height:26px}
 
       <!-- Input Khusus Produk Kanan -->
       <div id="sectionProdukKanan">
+        <select id="shift" aria-label="Shift">
+          <option value="">🕒 Pilih Shift</option>
+          <option>Shift 1</option>
+          <option>Shift 2</option>
+          <option>Shift 3</option>
+        </select>
         <input id="ritasi" placeholder="Ritasi">
         <input id="vol" placeholder="Asal Produk">
         <input id="brutto" placeholder="Brutto">
@@ -1882,6 +1888,16 @@ th{height:26px}
               <option value="mati">Tanpa tema season</option>
             </select></div>
         </div>
+        <h3 style="margin-top:22px">Google Sheets</h3>
+        <p class="admin-note">SPJ produk yang disimpan, diedit, atau dihapus otomatis ikut berubah di tab "SPJ Dashboard" pada Google Sheets. Cukup dipasang sekali untuk semua komputer: salin skrip ke Ekstensi &gt; Apps Script, terapkan sebagai Aplikasi web (jalankan sebagai: Saya, akses: Siapa saja), lalu tempel URL-nya di sini. Kosongkan URL untuk menghentikan. <a href="https://github.com/jembatantimbangrdfjkt-design/dashboard/blob/main/alat/spreadsheet/README.md" target="_blank" rel="noopener">Panduan lengkap</a></p>
+        <div class="admin-form" style="max-width:420px;grid-template-columns:1fr">
+          <div><label for="sheetUrl">URL aplikasi web</label><input id="sheetUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
+        </div>
+        <button type="button" class="admin-btn secondary sheet-btn" onclick="salinSkripSheet()">📋 Salin Skrip</button>
+        <button type="button" class="admin-btn sheet-btn" onclick="simpanSheet()">💾 Simpan &amp; Tes</button>
+        <button type="button" class="admin-btn secondary sheet-btn" onclick="kirimSemuaSheet()">⬆ Kirim Semua SPJ</button>
+        <div id="sheetStatus" class="admin-status" role="status"></div>
+        <textarea id="sheetSkrip" readonly aria-label="Skrip Apps Script" style="display:none;width:100%;height:140px;margin-top:8px;font:12px monospace"></textarea>
         <h3 style="margin-top:22px">Akses Komputer Ini</h3>
         <p class="admin-note">Akun petugas komputer ini: <b id="akunKomputer">-</b>. Jika dicabut, komputer harus diaktifkan lagi sebelum bisa membaca atau menyimpan data.</p>
         <button type="button" class="admin-btn secondary" onclick="cabutAksesKomputer()">🔌 Cabut Akses Komputer Ini</button>
@@ -2444,6 +2460,7 @@ function ambilDataSPJ(){
     nopin: document.getElementById('nopin').value,
     jenis: document.getElementById('jenis').value,
     pengemudi: document.getElementById('pengemudi').value,
+    shift: currentMode === 'PRODUK' ? document.getElementById('shift').value : '',
     ritasi: document.getElementById('ritasi').value,
     vol: document.getElementById('vol').value,
     lokasi: document.getElementById('lokasi').value,
@@ -2466,8 +2483,8 @@ function validasiDataSPJ(){
     const lokasi = document.getElementById('lokasi').value.trim();
     const tanggal = document.getElementById('tanggal').value;
 
-    if(!nopol || !pengemudi || !lokasi || !tanggal){
-      return 'Lengkapi dulu Nomor Polisi, Nama Pengemudi, Lokasi/Tujuan, dan Tanggal SPJ sebelum menyimpan.';
+    if(!nopol || !pengemudi || !lokasi || !tanggal || !document.getElementById('shift').value){
+      return 'Lengkapi dulu Nomor Polisi, Nama Pengemudi, Lokasi/Tujuan, Tanggal SPJ, dan Shift sebelum menyimpan.';
     }
   } else {
     const lokasi = document.getElementById('lokasi').value.trim();
@@ -2727,6 +2744,7 @@ function editSPJ(id){
     document.getElementById('nopin').value = data.nopin || '';
     document.getElementById('jenis').value = data.jenis || '';
     document.getElementById('pengemudi').value = data.pengemudi || '';
+    document.getElementById('shift').value = data.shift || '';
     document.getElementById('ritasi').value = data.ritasi || '';
     document.getElementById('vol').value = data.vol || '';
     document.getElementById('brutto').value = data.brutto || '';
@@ -4678,6 +4696,7 @@ function renderTabAdmin(tab){
   else if(tab === 'baller') renderBallerAdmin();
   else if(tab === 'arsip') renderArsipAdmin();
   else if(tab === 'quiz'){ renderQuizAdmin(); if(!quizPic) muatPicQuiz(); }
+  else if(tab === 'pengaturan') document.getElementById('sheetUrl').value = window.sheetSync?.cfg()?.url || '';
 }
 // Dipanggil modul Firebase setiap ada data baru dari server.
 window.adminRefresh = function(path){
@@ -4863,6 +4882,101 @@ async function gantiPinAdmin(){
     tombol.disabled = false;
   }
 }
+
+// ----- Pengaturan: Google Sheets (skrip penerima: alat/spreadsheet/Code.gs) -----
+// "22.230" dan "22230" sama-sama 22230 kg; kosong tetap kosong.
+function beratSheet(v){
+  const t = String(v ?? '').trim();
+  if(!t) return '';
+  return angka(/^\d{1,3}([.,]\d{3})+(\D|$)/.test(t) ? t.replace(/[.,]/g, '') : t) || '';
+}
+// Isi kolom A-O. d harus sudah lewat statusKendaraanEfektif. Tanggal dan jam berupa angka serial spreadsheet dalam WIB.
+function barisSheet(d){
+  const menit = w => w ? Math.floor((Date.parse(w) + 7 * 3600000) / 60000) : NaN;
+  const jam = m => isNaN(m) ? '' : (m % 1440) / 1440;
+  const keluar = menit(d.waktuKeluar), kembali = d.statusKendaraan === 'KEMBALI' ? menit(d.waktuKembali) : NaN;
+  const tanggal = d.tanggalInput || (d.waktuKeluar ? tanggalWIB(d.waktuKeluar) : '');
+  const ket = rapikanFilter(d.keterangan);
+  const gross = beratSheet(d.brutto), tare = beratSheet(d.tarre);
+  return [
+    tanggal ? Date.parse(tanggal + 'T00:00:00Z') / 86400000 + 25569 : '',
+    d.shift || '', /^RESIDU/.test(ket) ? 'RESIDU' : /^RDF/.test(ket) ? 'RDF' : ket,
+    rapikanFilter(d.nopol), rapikanFilter(d.nopin) || '-', 'JAKARTA UTARA', 'CILINCING', rapikanFilter(d.lokasi),
+    jam(keluar), jam(kembali), kembali >= keluar ? (kembali - keluar) / 1440 : '',
+    gross, tare, gross && tare ? gross - tare : beratSheet(d.netto), ket
+  ];
+}
+// Pasangan [id, baris] untuk dikirim, selalu dari data terbaru. SPJ yang diubah menjadi non-produk dihapus dari spreadsheet.
+function barisSheetDariId(ids, arsip = []){
+  const semua = getDatabase().concat(arsip);
+  const produk = new Map(statusKendaraanEfektif(semua.filter(d => d.tipeSPJ !== 'NON_PRODUK')).map(d => [d.id, d]));
+  const ada = new Set(semua.map(d => d.id));
+  return ids.filter(id => ada.has(id)).map(id => [id, produk.has(id) ? barisSheet(produk.get(id)) : null]);
+}
+function statusSheet(teks, ok = false){
+  const st = document.getElementById('sheetStatus');
+  st.style.color = ok ? '#15803d' : '#b91c1c';
+  st.textContent = teks;
+}
+async function jalankanSheet(kerja){
+  if(!adminAktif) return;
+  if(!window.cloudSync?.isOnline()){ statusSheet('Harus online untuk pengaturan ini.'); return; }
+  const tombol = document.querySelectorAll('.sheet-btn');
+  tombol.forEach(b => { b.disabled = true; });
+  statusSheet('Memproses...', true);
+  try { await kerja(); }
+  catch(e){ console.error('Google Sheets:', e); statusSheet('Gagal: ' + (e && e.message || e)); }
+  finally { tombol.forEach(b => { b.disabled = false; }); }
+}
+async function simpanCfgSheet(cfg){
+  const status = await tungguSinkron(window.sheetSync.simpan(cfg));
+  if(status !== 'ok') throw new Error(status === 'gagal' ? 'server menolak pengaturan ini' : 'server belum mengonfirmasi, coba lagi');
+}
+const salinSkripSheet = () => jalankanSheet(async () => {
+  const r = await fetch('alat/spreadsheet/Code.gs', { cache: 'no-store' });
+  if(!r.ok) throw new Error('skrip tidak ditemukan di situs');
+  const templat = await r.text();
+  // Kunci lama dipakai lagi supaya skrip yang sudah terpasang tetap diterima.
+  const lama = window.sheetSync.cfg();
+  if(lama === undefined) throw new Error('pengaturan belum terbaca dari server, coba lagi');
+  const kunci = lama?.kunci || bufKeHex(crypto.getRandomValues(new Uint8Array(24)));
+  if(!lama?.kunci) await simpanCfgSheet({ url: '', kunci });
+  const skrip = templat.replace('__KUNCI__', kunci);
+  const kotak = document.getElementById('sheetSkrip');
+  try {
+    await navigator.clipboard.writeText(skrip);
+    kotak.style.display = 'none';
+    statusSheet('Skrip tersalin. Tempel di Google Sheets: Ekstensi > Apps Script.', true);
+  } catch(e){
+    kotak.value = skrip;
+    kotak.style.display = 'block';
+    kotak.select();
+    statusSheet('Salin skrip di bawah ini dengan Ctrl+C.', true);
+  }
+});
+const simpanSheet = () => jalankanSheet(async () => {
+  const url = document.getElementById('sheetUrl').value.trim();
+  const kunci = window.sheetSync.cfg()?.kunci;
+  if(!kunci) throw new Error('klik Salin Skrip dan pasang skripnya dulu');
+  if(url){
+    if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/.test(url)) throw new Error('URL harus dari script.google.com dan berakhiran /exec');
+    await window.sheetSync.kirim({ url, kunci }, []);
+  }
+  await simpanCfgSheet({ url, kunci });
+  statusSheet(url ? 'Tersambung. Klik Kirim Semua SPJ untuk memasukkan data yang sudah ada.' : 'Pengiriman ke Google Sheets dihentikan.', true);
+});
+const kirimSemuaSheet = () => jalankanSheet(async () => {
+  const cfg = window.sheetSync.cfg();
+  if(!cfg?.url) throw new Error('simpan URL aplikasi web dulu');
+  const arsip = await window.cloudSync.ambilArsipSpj();
+  const ids = [...new Set(getDatabase().concat(arsip).filter(d => d.tipeSPJ !== 'NON_PRODUK').map(d => d.id))]
+    .sort((a, b) => String(waktuDariIdSPJ(a)).localeCompare(String(waktuDariIdSPJ(b))));
+  for(let i = 0; i < ids.length; i += 100){
+    statusSheet('Mengirim ' + i + ' dari ' + ids.length + ' SPJ. Jangan tutup halaman ini.', true);
+    await window.sheetSync.kirim(cfg, barisSheetDariId(ids.slice(i, i + 100), arsip));
+  }
+  statusSheet(ids.length + ' SPJ sudah masuk ke Google Sheets.', true);
+});
 
 // ----- Pengaturan: akses komputer -----
 function cabutAksesKomputer(){
@@ -5139,9 +5253,64 @@ function kirimAntrean(item){
   const p = item.op === 'remove' ? remove(node) : set(node, item.value);
   return lacak(item.label, p).then(r => {
     tulisAntrean(bacaAntrean().filter(x => x.qid !== item.qid));
+    if(r.ok && item.path.startsWith('spj/')) antreSheet(item);
     return r;
   });
 }
+
+// ===== Google Sheets =====
+// SPJ yang sudah dikonfirmasi server dicatat ID-nya di antrean localStorage, lalu dikirim ke Apps Script.
+// Isi baris dibaca saat mengirim, jadi kiriman ulang tidak pernah membawa data lama.
+const SHEET_KEY = 'antreanSheet_RDF';
+let sheetCfg; // undefined = belum terbaca dari server, null = belum dipasang
+let sheetSibuk = false;
+let sheetGagal = false;
+const tulisAntreanSheet = q => localStorage.setItem(SHEET_KEY, JSON.stringify(q));
+
+function antreSheet(item){
+  if(sheetCfg !== undefined && !sheetCfg?.url) return;
+  const id = item.op === 'remove' ? item.path.slice(4) : item.value.id;
+  try { tulisAntreanSheet([...localList(SHEET_KEY).filter(x => x.id !== id), { id, hapus: item.op === 'remove', qid: item.qid }]); }
+  catch(e){ console.error('Antrean Google Sheets gagal disimpan', e); }
+  kosongkanAntreanSheet();
+}
+
+async function kirimSheet(cfg, baris){
+  let r;
+  try {
+    // Isi berupa teks biasa: Apps Script tidak menjawab preflight CORS.
+    r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ kunci: cfg.kunci, baris }), signal: AbortSignal.timeout(120000) });
+    r = await r.json();
+  } catch(e){
+    console.warn('Google Sheets:', e);
+    throw new Error('Google Sheets tidak menjawab. Periksa internet, dan pastikan akses aplikasi web "Siapa saja"');
+  }
+  if(!r.ok) throw new Error(r.pesan || 'ditolak Google Sheets');
+}
+
+async function kosongkanAntreanSheet(){
+  if(sheetSibuk || !online || !sheetCfg?.url) return;
+  sheetSibuk = true;
+  try {
+    for(let q; (q = localList(SHEET_KEY).slice(0, 100)).length;){
+      const baris = q.filter(x => x.hapus).map(x => [x.id, null]).concat(window.barisSheetDariId(q.filter(x => !x.hapus).map(x => x.id)));
+      if(baris.length) await kirimSheet(sheetCfg, baris);
+      const terkirim = new Set(q.map(x => x.qid));
+      tulisAntreanSheet(localList(SHEET_KEY).filter(x => !terkirim.has(x.qid)));
+      sheetGagal = false;
+    }
+  } catch(e){
+    if(!sheetGagal) notif('SPJ aman di server, tetapi belum masuk ke Google Sheets: ' + e.message + '. Dicoba lagi otomatis.', 'warning');
+    sheetGagal = true;
+  } finally { sheetSibuk = false; }
+}
+setInterval(kosongkanAntreanSheet, 60000);
+
+window.sheetSync = {
+  cfg: () => sheetCfg,
+  kirim: kirimSheet,
+  simpan: cfg => tulisTercatat('Simpan pengaturan Google Sheets', 'set', 'config/spreadsheet', cfg)
+};
 
 // Satu path hanya perlu entri terakhirnya: perubahan lama untuk path yang sama dibuang dari antrean.
 function tulisTercatat(label, op, path, value){
@@ -5208,6 +5377,12 @@ bindList('rfidTruck', RFID_KEY, x => x.rfid,
 onValue(ref(db, 'config/adminPin'), snap => {
   if(snap.exists()) localStorage.setItem('adminPinRDF', JSON.stringify(snap.val()));
 }, laporGagal('Gagal membaca konfigurasi admin'));
+
+onValue(ref(db, 'config/spreadsheet'), snap => {
+  sheetCfg = snap.val();
+  if(sheetCfg?.url) kosongkanAntreanSheet();
+  else localStorage.removeItem(SHEET_KEY);
+}, laporGagal('Gagal membaca pengaturan Google Sheets'));
 
 // ===== Counter nomor struk baller =====
 // Nilai counter = nomor struk BERIKUTNYA yang akan dipakai.
