@@ -4906,12 +4906,16 @@ function barisSheet(d){
     gross, tare, gross && tare ? gross - tare : beratSheet(d.netto), ket
   ];
 }
-// Pasangan [id, baris] untuk dikirim, selalu dari data terbaru. SPJ yang diubah menjadi non-produk dihapus dari spreadsheet.
+const VERSI_SHEET = 2; // sama dengan VERSI di alat/spreadsheet/Code.gs
+const PESAN_SKRIP_LAMA = 'skrip di Google Sheets masih versi lama: kolom Petugas dan Log Edit belum terisi. Klik Salin Skrip, ganti isi Apps Script, lalu Terapkan > Kelola deployment > Edit > Versi baru.';
+// Kolom Q-R dikirim terpisah dari A-O supaya skrip versi 1 tetap bisa menerima.
+const tambahanSheet = d => [d.petugas || '', logEditSPJ(d).map((e, i) => (i + 1) + '. ' + (e.oleh || '-') + ' (' + (e.waktu || '-') + ')').join('\n')];
+// [id, kolom A-O, kolom Q-R] untuk dikirim, selalu dari data terbaru. SPJ yang diubah menjadi non-produk dihapus dari spreadsheet.
 function barisSheetDariId(ids, arsip = []){
   const semua = getDatabase().concat(arsip);
   const produk = new Map(statusKendaraanEfektif(semua.filter(d => d.tipeSPJ !== 'NON_PRODUK')).map(d => [d.id, d]));
   const ada = new Set(semua.map(d => d.id));
-  return ids.filter(id => ada.has(id)).map(id => [id, produk.has(id) ? barisSheet(produk.get(id)) : null]);
+  return ids.filter(id => ada.has(id)).map(id => produk.has(id) ? [id, barisSheet(produk.get(id)), tambahanSheet(produk.get(id))] : [id, null]);
 }
 function statusSheet(teks, ok = false){
   const st = document.getElementById('sheetStatus');
@@ -4958,16 +4962,19 @@ const simpanSheet = () => jalankanSheet(async () => {
   const url = document.getElementById('sheetUrl').value.trim();
   const kunci = window.sheetSync.cfg()?.kunci;
   if(!kunci) throw new Error('klik Salin Skrip dan pasang skripnya dulu');
+  let lama = false;
   if(url){
     if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/.test(url)) throw new Error('URL harus dari script.google.com dan berakhiran /exec');
-    await window.sheetSync.kirim({ url, kunci }, []);
+    lama = !((await window.sheetSync.kirim({ url, kunci }, [])).versi >= VERSI_SHEET);
   }
   await simpanCfgSheet({ url, kunci });
+  if(lama) throw new Error(PESAN_SKRIP_LAMA);
   statusSheet(url ? 'Tersambung. Klik Kirim Semua SPJ untuk memasukkan data yang sudah ada.' : 'Pengiriman ke Google Sheets dihentikan.', true);
 });
 const kirimSemuaSheet = () => jalankanSheet(async () => {
   const cfg = window.sheetSync.cfg();
   if(!cfg?.url) throw new Error('simpan URL aplikasi web dulu');
+  if(!((await window.sheetSync.kirim(cfg, [])).versi >= VERSI_SHEET)) throw new Error(PESAN_SKRIP_LAMA);
   const arsip = await window.cloudSync.ambilArsipSpj();
   const ids = [...new Set(getDatabase().concat(arsip).filter(d => d.tipeSPJ !== 'NON_PRODUK').map(d => d.id))]
     .sort((a, b) => String(waktuDariIdSPJ(a)).localeCompare(String(waktuDariIdSPJ(b))));
@@ -5286,6 +5293,7 @@ async function kirimSheet(cfg, baris){
     throw new Error('Google Sheets tidak menjawab. Periksa internet, dan pastikan akses aplikasi web "Siapa saja"');
   }
   if(!r.ok) throw new Error(r.pesan || 'ditolak Google Sheets');
+  return r;
 }
 
 async function kosongkanAntreanSheet(){

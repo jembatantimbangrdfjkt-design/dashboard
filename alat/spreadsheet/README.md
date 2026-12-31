@@ -27,8 +27,13 @@ dan alamat itu tidak bisa dipakai untuk membaca data. Jangan membagikan skrip ya
 | Jam Masuk, Jam Keluar | Jam truk berangkat, jam truk kembali. Jam Keluar kosong sampai SPJ diperbarui saat truk kembali |
 | Berat Isi, Berat Kosong, Netto | Brutto, Tarre, selisihnya |
 | Keterangan | Keterangan SPJ |
+| Petugas | Petugas yang membuat SPJ |
+| Log Edit | Setiap edit: nama petugas dan waktunya |
 
 Selain kolom wilayah, koreksi harus dilakukan di dashboard: isi baris ditimpa saat SPJ-nya diedit.
 Kolom P (tersembunyi) berisi ID SPJ, jangan dihapus.
 
-Jika skrip diubah, terapkan lewat **Kelola deployment > Edit > Versi baru** agar URL-nya tetap sama.
+## Memperbarui skrip
+
+Klik **Salin Skrip** di dashboard, ganti seluruh isi Apps Script, simpan, lalu terapkan lewat
+**Terapkan > Kelola deployment > Edit > Versi baru** agar URL-nya tetap sama. Setelah itu klik **Simpan & Tes** dan **Kirim Semua SPJ**.
